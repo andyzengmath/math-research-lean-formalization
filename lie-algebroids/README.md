@@ -8,8 +8,8 @@ September manuscripts use the same affine example.
 | Manuscript | Results formalized in Lean |
 | --- | --- |
 | *Homotopy Theory of L∞-Algebroids and Higher Smooth Groupoids* | The [coordinate anchor](GlobalResolutions/BodyAnchor.lean) on arbitrary open charts, [section coefficients and fiberwise linearity](GlobalResolutions/FiniteAnchor.lean) for arbitrary generator sets, and the affine results below. |
-| *Full Maurer–Cartan Integration and Regular Coefficients for an Affine Singular Foliation* | The [exact section resolution](GlobalResolutions/AffineResolution.lean), [square-zero CE differential](GlobalResolutions/AffineCE.lean), [graded cohomology](GlobalResolutions/AffineGrading.lean), [crossed module and smooth horn maps](GlobalResolutions/AffineSource.lean), [Kan fillers](GlobalResolutions/AffineKan.lean) and [rank-uniform flat correction](GlobalResolutions/AffineManifold.lean) with smooth manifold parameters. |
-| *Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration* | [Comparison of resolutions](#resolution-comparison), [framed cochain equations](#from-the-bar-sums-to-the-framed-equations), and [variable edge transport](#the-edge-as-inverse-transport). In a fixed graded frame the flat edge and its inverse give a chain isomorphism of the endpoint complexes on the chosen summand. |
+| *Full Maurer–Cartan Integration and Regular Coefficients for an Affine Singular Foliation* | The [exact section resolution](GlobalResolutions/AffineResolution.lean), [square-zero CE differential](GlobalResolutions/AffineCE.lean), [graded cohomology](GlobalResolutions/AffineGrading.lean), [crossed module and smooth horn maps](GlobalResolutions/AffineSource.lean), [Kan fillers](GlobalResolutions/AffineKan.lean), [rank-uniform flat correction](GlobalResolutions/AffineManifold.lean), and [edge holonomy](GlobalResolutions/AffineHolonomy.lean) with smooth manifold parameters. |
+| *Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration* | [Comparison of resolutions](#resolution-comparison), [framed cochain equations](#from-the-bar-sums-to-the-framed-equations), [variable edge transport](#the-edge-as-inverse-transport), and [morphism units in a fixed frame](#morphism-units-in-a-fixed-frame). In a fixed graded frame the flat edge and its inverse give a chain isomorphism of the endpoint complexes on the chosen summand. |
 
 In the affine example the scalar cohomology ring is
 
@@ -38,10 +38,15 @@ primitive of $3kR\,dR\wedge dT$ on $0\le T\le R\le 1$. Its period on the
 opposite edge is $k$. A smooth family crosses the origin with nonzero
 two-form data and identity corrected potential.
 
+The [edge holonomy example](examples/LeanAffineHolonomy.lean) uses
+$L=R+T$, base $(r\exp L,0)$ and $\beta=2\,dR\wedge dT$. The original
+transport from $(1,0)$ to $(1,1)$ has scale $e$ and translation $e^2r$.
+At $r=0$ its base is the singular origin and its scale is still $e$.
+
 ## Remaining formalization
 
-The full affine comparison also needs the holonomy formula, Stokes
-identities and compatible boundary lifts. The regular-coefficient
+The full affine comparison needs the signed triangle and tetrahedron
+Stokes identities and compatible boundary lifts. The regular-coefficient
 reconstruction remains open. The general theory requires
 [geometric inputs](#geometric-inputs), including higher-dimensional
 identities, changes of frame and descent.
@@ -72,21 +77,48 @@ import GlobalResolutions
 #check GlobalResolutions.Affine.manifold_flat_correction
 #check GlobalResolutions.Affine.simplex_two_form_primitive
 #check GlobalResolutions.Affine.MCSimplex.flat_solution
+#check GlobalResolutions.Affine.edgeSolution_unique
+#check GlobalResolutions.Affine.MCSimplex.gauged_holonomy_matrix
 #print axioms GlobalResolutions.Affine.manifold_flat_potential
 ```
 
 Run any of the [application files](examples/) directly after the build.
-For example, the following checks cover the singular axis and changes
-of parameter charts.
+The following files cover the singular axis, changes of parameter charts,
+noncommuting transport, and identities on graded summands.
 
 ```sh
 lake env lean examples/LeanAffineFlat.lean
 lake env lean examples/LeanAffineManifold.lean
 lake env lean examples/LeanAffinePrimitive.lean
-lake env leanchecker --verbose GlobalResolutions.AffineManifold
+lake env lean examples/LeanAffineHolonomy.lean
+lake env lean examples/UnitChecks.lean
+lake env leanchecker --verbose GlobalResolutions.AffineHolonomy
 ```
 
 ## Results and verification
+
+The [edge holonomy proof](https://github.com/andyzengmath/singularfol/commit/464139f66094c7b93023a13768596aa88dde80c6)
+and its [independent review](https://github.com/andyzengmath/singularfol/commit/10023a62e5b5f0d15f31f8de1634d73b6f15d796)
+cover the original left matrix equation, uniqueness, smooth parameter
+families, and the signed gauge product. This version also includes the
+[fixed-frame unit laws](https://github.com/andyzengmath/singularfol/commit/942291c71300140e7cede97e9ea2e3f11e895b05).
+
+The current library has **340 modules**. The build passed with warnings
+treated as errors using the pinned dependencies and matching build
+caches. The axiom guard examined 6,709 entries and printed 595 named
+theorem reports. It found only `propext`, `Classical.choice` and
+`Quot.sound`. The direct and Lake reports matched the report from
+this project. Both dependency-ordered kernel replays checked 6,703 safe
+total entries and matched 46 repeated theorem declarations. The axiom
+guard covers the six generated helpers described below.
+
+The five modules for [edge holonomy](GlobalResolutions/AffineHolonomy.lean)
+and the root passed replay against their imports. The signed triangle
+application passed its own kernel check. All nine application files
+compiled and printed 90 named axiom reports. The Lean snippet above
+also compiled.
+
+### Earlier two-form check
 
 The [closed two-form update](https://github.com/andyzengmath/singularfol/commit/b00c6244e14067a7f4ed7b7ec43f72ced68a6c54)
 adds eight proof modules and a seventh application file. The direct and Lake
@@ -239,6 +271,27 @@ incident edge](GlobalResolutions/AffineRootEdge.lean) vanishes for either
 endpoint as center. [MCSimplex.flat_solution](GlobalResolutions/AffineMC.lean)
 applies the correction to the original five Maurer–Cartan equations with
 this same primitive.
+
+[AffineEdgeODE](GlobalResolutions/AffineEdgeODE.lean) constructs transport
+directly from the two original forms on an oriented segment $p\to q$.
+It proves $P'=A(\dot\gamma)P$, $P(0)=1$ and smooth dependence on time and
+the parameter manifold through both endpoints. The
+[uniqueness proof](GlobalResolutions/AffineEdgeMatrix.lean) works against
+arbitrary real $2\times 2$ matrix solutions.
+
+With $g(o)=1$, $m=\sigma(o)$ and the primitive $u$ based at $o$,
+[MCSimplex.gauged_holonomy_matrix](GlobalResolutions/AffineHolonomy.lean)
+identifies this transport at time one as
+
+$$
+g(q)\exp\!\left(Z_m\int_{[p,q]}u\right)g(p)^{-1}.
+$$
+
+The same formula holds up to each intermediate time. The action takes
+$\sigma(p)$ to $\sigma(q)$. Reversing the segment gives the inverse, and
+a constant segment gives the identity. The rooted composition law uses
+the negative opposite-edge integral. Relating it to the triangle integral
+of $\beta$ and proving the tetrahedron identity remain open.
 
 The local anchor argument starts in coordinates. Its use for abstract
 bundles still requires the local CE presentation and the transition maps.
@@ -616,8 +669,40 @@ In one graded family frame with flatness at every parameter,
 the [two matrices](GlobalResolutions/BarChartEdge.lean) of the chain
 isomorphism vary smoothly over the parameter manifold with corners.
 
-The higher-dimensional finite identities, vanishing of the actual kernel
-under degeneracy, strict units and gluing across frames remain open.
+## Morphism units in a fixed frame
+
+In the proof of Lemma 9.6, a change of graded frame is a zero-form.
+At one parameter it suffices that the marked morphism have no positive
+form component on the closed simplex. The [slot calculation](GlobalResolutions/BarZeroForm.lean)
+gives zero for every homogeneous assignment in positive simplex dimension.
+Each integral, every inserted word and the full sum therefore vanish.
+On [injective faces](GlobalResolutions/BarZeroFormFaces.lean) the unary
+map retains the function's vertex values. All higher maps vanish.
+
+For Theorem 9.2, use the same graded frame at both occurrences of
+an object. On its summand the [identity input](GlobalResolutions/BarIdentityForm.lean)
+is a [constant zero-form](GlobalResolutions/BarConstantForm.lean).
+The same structure form occurs at both ends, so the source Hom
+differential of the identity vanishes. Its unary value is the
+[vertex projector](GlobalResolutions/BarVertexProjector.lean) onto the
+object. On a mixed block, the target projector acts on the left and
+the source projector on the right. The [Taylor unit laws](GlobalResolutions/BarTaylorUnit.lean)
+allow repeated object labels and zero summands. They use no finite
+word equations. The [twisted differential](GlobalResolutions/BarObjectUnit.lean)
+kills the identity whenever the object word identities give the framed
+twisting. For a flat framed input, the unary vertex value induces the
+[identity chain map](GlobalResolutions/BarUnitValues.lean) on each
+object complex. On the auxiliary object cochain the projector occurs
+on degenerate edges.
+
+The [unit examples](examples/UnitChecks.lean) exercise a nonzero
+zero-form in an interior slot, a proper summand on an edge, the role
+of the structure form, and two copies of a graded summand. The
+[fixed-frame review](https://github.com/andyzengmath/singularfol/commit/f56ad49c678475a5c45ef13da703b24aa01d7c28)
+records the common-frame hypothesis and the individual checks.
+
+Higher-dimensional finite word identities, normalization of the actual
+integral on degenerate pullbacks and gluing across frames remain open.
 
 ## Geometric inputs
 
@@ -636,6 +721,7 @@ the covered passages of each source. The comparison of resolutions uses
 a strict presentation. The edge proof sums ordered integrals directly
 and derives composition on subintervals from the ODE.
 
-Cite the paper and GlobalResolutions 0.4.0 when referring to this
-formalization. The project imports the pinned third-party dependencies
+Cite the paper and the version of the formalization used. The two-form,
+holonomy and morphism unit proofs extend version 0.4.0. The project
+imports the pinned third-party dependencies
 under their respective licenses.

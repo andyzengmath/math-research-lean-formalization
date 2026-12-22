@@ -333,6 +333,69 @@ run_cmd do
 #check GlobalResolutions.Affine.MCSimplex.flat_solution
 #print axioms GlobalResolutions.Affine.MCSimplex.flat_solution
 
+#check GlobalResolutions.Affine.edgeForm_face
+#print axioms GlobalResolutions.Affine.edgeForm_face
+
+#check GlobalResolutions.Affine.edgeForm_smooth
+#print axioms GlobalResolutions.Affine.edgeForm_smooth
+
+#check GlobalResolutions.Affine.matrix_solution_unique
+#print axioms GlobalResolutions.Affine.matrix_solution_unique
+
+#check GlobalResolutions.Affine.edgeSolution_entries
+#print axioms GlobalResolutions.Affine.edgeSolution_entries
+
+#check GlobalResolutions.Affine.edgeSolution_zero
+#print axioms GlobalResolutions.Affine.edgeSolution_zero
+
+#check GlobalResolutions.Affine.edgeSolution_deriv
+#print axioms GlobalResolutions.Affine.edgeSolution_deriv
+
+#check GlobalResolutions.Affine.edgeSolution_unique
+#print axioms GlobalResolutions.Affine.edgeSolution_unique
+
+#check GlobalResolutions.Affine.edgeSolution_smooth
+#print axioms GlobalResolutions.Affine.edgeSolution_smooth
+
+#check GlobalResolutions.Affine.edgeHolonomy_smooth
+#print axioms GlobalResolutions.Affine.edgeHolonomy_smooth
+
+#check GlobalResolutions.Affine.edgeHolonomy_refl
+#print axioms GlobalResolutions.Affine.edgeHolonomy_refl
+
+#check GlobalResolutions.Affine.edgeIntegral_deriv
+#print axioms GlobalResolutions.Affine.edgeIntegral_deriv
+
+#check GlobalResolutions.Affine.gauge_product_deriv
+#print axioms GlobalResolutions.Affine.gauge_product_deriv
+
+#check GlobalResolutions.Affine.edgeSolution_gauge
+#print axioms GlobalResolutions.Affine.edgeSolution_gauge
+
+#check GlobalResolutions.Affine.MCSimplex.holonomy_smooth
+#print axioms GlobalResolutions.Affine.MCSimplex.holonomy_smooth
+
+#check GlobalResolutions.Affine.MCSimplex.gauged_edge
+#print axioms GlobalResolutions.Affine.MCSimplex.gauged_edge
+
+#check GlobalResolutions.Affine.MCSimplex.gauged_holonomy
+#print axioms GlobalResolutions.Affine.MCSimplex.gauged_holonomy
+
+#check GlobalResolutions.Affine.MCSimplex.gauged_holonomy_matrix
+#print axioms GlobalResolutions.Affine.MCSimplex.gauged_holonomy_matrix
+
+#check GlobalResolutions.Affine.MCSimplex.root_holonomy
+#print axioms GlobalResolutions.Affine.MCSimplex.root_holonomy
+
+#check GlobalResolutions.Affine.MCSimplex.holonomy_base
+#print axioms GlobalResolutions.Affine.MCSimplex.holonomy_base
+
+#check GlobalResolutions.Affine.MCSimplex.holonomy_reverse
+#print axioms GlobalResolutions.Affine.MCSimplex.holonomy_reverse
+
+#check GlobalResolutions.Affine.MCSimplex.rooted_composition
+#print axioms GlobalResolutions.Affine.MCSimplex.rooted_composition
+
 #check GlobalResolutions.Affine.closed_iff
 #print axioms GlobalResolutions.Affine.closed_iff
 
@@ -1589,6 +1652,156 @@ run_cmd do
 
 #check GlobalResolutions.Kernel.Bar.FramedAt.chart_edge_isomorphism
 #print axioms GlobalResolutions.Kernel.Bar.FramedAt.chart_edge_isomorphism
+
+#check GlobalResolutions.Kernel.Bar.ZeroFormAt
+#print axioms GlobalResolutions.Kernel.Bar.ZeroFormAt
+
+#check GlobalResolutions.Kernel.Bar.ZeroFormAt.pull
+#print axioms GlobalResolutions.Kernel.Bar.ZeroFormAt.pull
+
+#check GlobalResolutions.Kernel.Bar.topValue_zeroForm_ae
+#print axioms GlobalResolutions.Kernel.Bar.topValue_zeroForm_ae
+
+#check GlobalResolutions.Kernel.Bar.rawTerm_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.rawTerm_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.expanded_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.expanded_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.word_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.word_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.hasSum_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.hasSum_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.series_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.series_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.taylor_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.taylor_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.taylor_zeroForm_face
+#print axioms GlobalResolutions.Kernel.Bar.taylor_zeroForm_face
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_zeroForm_positive
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_zeroForm_positive
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_zeroForm_higher
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_zeroForm_higher
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_zeroForm_unary
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_zeroForm_unary
+
+#check GlobalResolutions.Kernel.Bar.constantForm
+#print axioms GlobalResolutions.Kernel.Bar.constantForm
+
+#check GlobalResolutions.Kernel.Bar.constantForm_zero
+#print axioms GlobalResolutions.Kernel.Bar.constantForm_zero
+
+#check GlobalResolutions.Kernel.Bar.constantForm_of_ne
+#print axioms GlobalResolutions.Kernel.Bar.constantForm_of_ne
+
+#check GlobalResolutions.Kernel.Bar.constantForm_zeroFormAt
+#print axioms GlobalResolutions.Kernel.Bar.constantForm_zeroFormAt
+
+#check GlobalResolutions.Kernel.Bar.Face.pull_constantForm
+#print axioms GlobalResolutions.Kernel.Bar.Face.pull_constantForm
+
+#check GlobalResolutions.Kernel.Bar.smoothForms_constantForm
+#print axioms GlobalResolutions.Kernel.Bar.smoothForms_constantForm
+
+#check GlobalResolutions.Kernel.Bar.differential_constantForm
+#print axioms GlobalResolutions.Kernel.Bar.differential_constantForm
+
+#check GlobalResolutions.Kernel.Bar.product_constantForm
+#print axioms GlobalResolutions.Kernel.Bar.product_constantForm
+
+#check GlobalResolutions.Kernel.Bar.constantForm_product
+#print axioms GlobalResolutions.Kernel.Bar.constantForm_product
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex_singleton
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex_singleton
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex_normalized
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex_normalized
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex_grade
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex_grade
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex_mul
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex_mul
+
+#check GlobalResolutions.Kernel.Bar.mul_projectorVertex
+#print axioms GlobalResolutions.Kernel.Bar.mul_projectorVertex
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex_idem
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex_idem
+
+#check GlobalResolutions.Kernel.Bar.projectorVertex_closed
+#print axioms GlobalResolutions.Kernel.Bar.projectorVertex_closed
+
+#check GlobalResolutions.Kernel.Bar.unaryConstant
+#print axioms GlobalResolutions.Kernel.Bar.unaryConstant
+
+#check GlobalResolutions.Kernel.Bar.smoothForms_unaryConstant
+#print axioms GlobalResolutions.Kernel.Bar.smoothForms_unaryConstant
+
+#check GlobalResolutions.Kernel.Bar.flatAt_unaryConstant
+#print axioms GlobalResolutions.Kernel.Bar.flatAt_unaryConstant
+
+#check GlobalResolutions.Kernel.Bar.FramedAt.unary_identity
+#print axioms GlobalResolutions.Kernel.Bar.FramedAt.unary_identity
+
+#check GlobalResolutions.Kernel.Bar.FramedAt.update_identity
+#print axioms GlobalResolutions.Kernel.Bar.FramedAt.update_identity
+
+#check GlobalResolutions.Kernel.Bar.FramedAt.homDifferential_identity
+#print axioms GlobalResolutions.Kernel.Bar.FramedAt.homDifferential_identity
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_identity_of_slice
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_identity_of_slice
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_identity
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_identity
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_identity_singleton
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_identity_singleton
+
+#check GlobalResolutions.Kernel.Bar.faceSeries_update_identity
+#print axioms GlobalResolutions.Kernel.Bar.faceSeries_update_identity
+
+#check GlobalResolutions.Kernel.Bar.series_update_identity
+#print axioms GlobalResolutions.Kernel.Bar.series_update_identity
+
+#check GlobalResolutions.Kernel.Bar.FramedAt.taylor_unit_laws
+#print axioms GlobalResolutions.Kernel.Bar.FramedAt.taylor_unit_laws
+
+#check GlobalResolutions.Kernel.Bar.objectCochain_degenerate
+#print axioms GlobalResolutions.Kernel.Bar.objectCochain_degenerate
+
+#check GlobalResolutions.Kernel.Bar.objectCochain_strictUnit
+#print axioms GlobalResolutions.Kernel.Bar.objectCochain_strictUnit
+
+#check GlobalResolutions.Kernel.Bar.FramedAt.taylor_identity_closed
+#print axioms GlobalResolutions.Kernel.Bar.FramedAt.taylor_identity_closed
+
+#check GlobalResolutions.Kernel.Bar.integrable_topValue_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.integrable_topValue_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.hasSum_expanded_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.hasSum_expanded_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.Face.originalExpanded_zeroForm
+#print axioms GlobalResolutions.Kernel.Bar.Face.originalExpanded_zeroForm
+
+#check GlobalResolutions.Kernel.Bar.blockComplexMap_projector
+#print axioms GlobalResolutions.Kernel.Bar.blockComplexMap_projector
+
+#check GlobalResolutions.Kernel.Bar.FramedAt.identity_chainMap
+#print axioms GlobalResolutions.Kernel.Bar.FramedAt.identity_chainMap
 
 #check GlobalResolutions.Kernel.Bar.ChartSmooth.edge_family
 #print axioms GlobalResolutions.Kernel.Bar.ChartSmooth.edge_family

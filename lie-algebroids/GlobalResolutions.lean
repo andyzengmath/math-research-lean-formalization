@@ -1,6 +1,7 @@
 module
 
 public import GlobalResolutions.AffineGrading
+public import GlobalResolutions.AffineHolonomy
 public import GlobalResolutions.AffineMC
 public import GlobalResolutions.AffineRootEdge
 public import GlobalResolutions.AffineSource
@@ -12,6 +13,7 @@ public import GlobalResolutions.BarCharts
 public import GlobalResolutions.BarEdgeEquations
 public import GlobalResolutions.BarFramedEquations
 public import GlobalResolutions.BarMorphismSupportCochain
+public import GlobalResolutions.BarUnitValues
 public import GlobalResolutions.BarRearrange
 public import GlobalResolutions.BarSumSupport
 public import GlobalResolutions.BodyAnchor
