@@ -1,16 +1,86 @@
 # Topological K-theory of cohesive modules
 
-The [project overview](../README.md) covers the formalized results,
-verification, and remaining work. The two entry points are
+This folder contains a partial Lean 4 formalization of Qingyun Zeng’s
+*Topological K-theory of cohesive modules*. The two entry points are
 [SecondKind.lean](CohesiveK/SecondKind.lean) for the ordinary localization
 comparison and [Ordinary.lean](CohesiveK/Ordinary.lean) for the point calculation.
 
-Use Lean and mathlib v4.37.1. Run these commands in this directory.
+## Build and inspect the proofs
+
+The project pins Lean 4.37.1 and Mathlib v4.37.1. With Git and elan installed,
+run these commands in this directory.
 
 ```sh
 lake exe cache get
 lake --wfail build CohesiveK.SecondKind CohesiveK.Ordinary
 ```
+
+To inspect the main statements in Lean, import the two entry points.
+
+```lean
+import CohesiveK.SecondKind
+import CohesiveK.Ordinary
+
+#check CohesiveK.Dga.projective_retract
+#check CohesiveK.Dga.morita
+#check CohesiveK.Dga.secondKindEquivalence
+#check CohesiveK.Dga.regularImage
+#check CohesiveK.point_ordinary
+```
+
+## Results by section
+
+### §2. Cohesive modules and twisted modules
+
+The proofs work over a field and allow a noncommutative degree-zero algebra.
+
+- `Dga.projective_retract` extends finite projective coefficient frames to
+  the dg algebra. A curvature correction on the complementary summand gives
+  a finite free twist containing the original module as a closed summand.
+  [Projective retract](CohesiveK/ProjectiveRetract.lean#L140)
+- `Dga.morita` proves Proposition 2.3. Restriction along the inclusion of
+  finite free twists induces an equivalence of derived categories of right
+  dg modules. [Morita equivalence](CohesiveK/Morita.lean#L54)
+- `Dga.secondKindEquivalence` proves the ordinary localization comparison
+  used in Theorem I. The left adjoint evaluates at the rank-one free module.
+  Its inverse tests Hom complexes from all finite free twists.
+  `Dga.regularImage` tracks the rank-one representable through the composite
+  equivalence. [Localization and representables](CohesiveK/SecondKind.lean#L65)
+
+### §§4–5. Cohesive modules over a point
+
+Assume $A^0=\mathbb C$ and $A^1$ is finite dimensional. Higher forms can
+have arbitrary dimensions and degrees. The proofs cover the coefficient
+test for homotopy equivalences, exact triangles, truncations, and the
+signed Euler formula. [Coefficient complex and generators](CohesiveK/Paper.lean)
+
+The heart of flat connections is abelian of finite length. The ordinary
+part of Theorem II identifies its Grothendieck group with that of the
+homotopy category of cohesive modules. Both groups are free abelian on
+the simple flat connections. The unit and augmentation are isomorphisms
+exactly when every flat connection has a filtration with trivial
+one-dimensional quotients. [Heart and ordinary comparison](CohesiveK/Ordinary.lean#L43)
+
+## Verification and remaining work
+
+Seven commits added 86 modules and 11,051 lines of Lean to the original
+calculation. The verified source snapshot contains 108 Lean modules.
+[Source revision 418d3ade](https://github.com/andyzengmath/singularfol/commit/418d3ade3136c62dc547a517da63430a5262e1e6)
+
+- Kernel replay accepted 3,229 constants.
+- The compiled axiom audit covered 2,075 declarations, including 1,193 theorems.
+  The only dependencies on axioms were `propext`, `Classical.choice`, and `Quot.sound`.
+- All 52 standalone examples passed, including a noncommutative example
+  over $\operatorname{End}_{\mathbb C}(\mathbb C^2)$.
+- The source scan found zero `sorry` or `admit` placeholders.
+
+The remaining steps for Theorem I include enhanced localization, compact
+generation, the comparison with perfect modules, and Blanc’s topological
+K-theory. Theorem II still requires the full semisimple case, arbitrary
+one-forms, and spectral dévissage. The de Rham and Dolbeault comparisons
+of Theorem III remain open in Lean. The private source repository records
+the scope and evidence for each stage.
+[Research graph](https://github.com/andyzengmath/singularfol/blob/418d3ade3136c62dc547a517da63430a5262e1e6/dgc-ktheory/deep-think-transcripts/cohesive-topological-k/research-graph.json)
 
 ## The cubic example
 
