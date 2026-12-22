@@ -1,12 +1,15 @@
 module
 
 public import HomDescent.BalancedEquiv
+public import HomDescent.Cohesive
+public import HomDescent.CornerTopology
 public import HomDescent.Examples
 public import HomDescent.FreeConnection
 public import HomDescent.InducedCorner
 public import HomDescent.Jets
 public import HomDescent.Nonclosed
 public import HomDescent.PairDescent
+public import HomDescent.PresentationTopology
 public import HomDescent.ScalarSummand
 public import HomDescent.TensorBaseChange
 public import HomDescent.TensorCompletion
@@ -14,10 +17,13 @@ public import HomDescent.TensorCompletion
 /-!
 # Homotopy descent through shifted Banach completions
 
-The shifted application takes the actual Banach Hom coordinates, a coefficient
-parametrix, a compatible connection decomposition, and smoothing. For a split
-summand one also gives the smooth and completed retracts. The comparison supplies
-the inverse and both homotopies used by `ModuleProjection.descent`.
+The constructions in `FormScale` start with the homogeneous seminorms and
+smooth connections. `FormScale.Estimates.comparison` and `descent` treat free
+modules. Their corner versions apply to closed summands, with `FormScale.cohesive`
+constructing the enlargement for a graded summand of a finite free module.
+
+For an existing presentation of the operator tower, the following results
+give access to comparison and descent at the intermediate stages.
 `BalancedFamily.OperatorPair.comparison` identifies balanced scalar extension
 with evaluation on the generator blocks. `BalancedFamily.descentFromOperators`
 recovers the two supplied homotopy classes at the prescribed level.

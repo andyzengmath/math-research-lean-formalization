@@ -1,146 +1,158 @@
 # Homotopy descent through shifted Banach completions for curved modules
 
-This Lean 4 library formalizes the central comparison and descent arguments
-of the December 21, 2026 manuscript. For a realized pair of curved modules
-and any level `j ≥ b + N`, it constructs a continuous chain homotopy inverse
-to extension of scalars and both homotopies. A supplied equivalence at that
-level descends to **one smooth equivalence** whose two maps recover the
-supplied homotopy classes.
+This Lean 4 library proves the Hom comparison and same-level descent in the
+December 21, 2026 manuscript. At any `j ≥ b + N`,
+scalar extension on the Hom complexes has a continuous chain homotopy
+inverse. Given a homotopy equivalence at that level, the proof constructs
+one smooth equivalence whose two maps extend to the given homotopy classes.
 
-The main proofs use explicit coefficient, generator and module data.
-The [remaining constructions](#remaining-constructions) concern the passage
-from Assumption 2.1 and Definition 2.2 to these data. The application to
-Proposition 2.5.2 of [Antweiler and Block, v1](https://arxiv.org/abs/2610.01945v1)
-takes the cohesive model and the completed equivalence as inputs.
+The construction starts with the homogeneous seminorms, coefficient estimates
+and smooth curved modules. It covers finite families of Banach fibers, graded
+summands of finite free modules and mixed pairs. The threshold depends only
+on the coefficient data.
 
 ## Results and verification
 
 | Manuscript result | Lean declaration | Scope |
 | --- | --- | --- |
-| Proposition 4.2 | [`Tower.Lifts.comparison`](HomDescent/Comparison.lean) | Graded Banach towers, including noninjective transitions |
-| Theorem 2.3 | [`BalancedFamily.OperatorPair.comparison`](HomDescent.lean) | Hom comparison in realized operator coordinates |
-| Corollary 2.4 | [`BalancedFamily.descentFromOperators`](HomDescent.lean) | Descent at the supplied level for the four Hom pairs |
+| Theorem 2.3 | [`FormScale.Estimates.cornerComparison`](HomDescent/CornerDescent.lean) | Both continuous homotopies on the chosen Hom complexes |
+| Corollary 2.4 | [`FormScale.Estimates.cornerDescent`](HomDescent/CornerDescent.lean) | Descent and recovery of both classes at the supplied level |
+| Proposition 4.2 | [`Tower.Lifts.comparison`](HomDescent/Comparison.lean) | Banach towers with closed lifts, homotopies and smoothing data |
+| Lemma 6.1 | [`FormScale.cohesiveOfSplit`](HomDescent/Cohesive.lean) | Closed curved splitting from a graded presentation |
 | Proposition 9.1 | [`Jets.no_smoothing`](HomDescent/Jets.lean) | Finite-jet obstruction for every common base |
 
-All 72 modules (11,187 lines of Lean) built with warnings treated as errors.
-The source contains no `sorry`, `admit` or custom axiom. The transitive
-axiom check over 3,725 exported declarations found only `propext`,
-`Classical.choice` and `Quot.sound`. A separate kernel replay checked 3,838
-safe declarations, including private proofs. Lean's replay skips three
-compiler-generated recursion helpers.
-
-An independent M365 source review found no defects in its six checks of
-total operators, smooth and completed cochain coordinates, the scalar
-extension squares, induced Hom corners and the two conclusions under their
-stated realization hypotheses.
+All 115 modules (16,881 lines of Lean) built on Lean and Mathlib 4.37.1
+with warnings treated as errors. The transitive axiom check on
+5,347 exported declarations found only `propext`, `Classical.choice`
+and `Quot.sound`.
 
 ## Build and inspect
 
-Lean and Mathlib are pinned to version 4.37.1. From this directory run
+Lean and Mathlib are pinned to 4.37.1. Run these commands from this directory.
 
 ```sh
 lake exe cache get
 lake --wfail build
 ```
 
-The first command downloads the Mathlib cache. Import
-[HomDescent](HomDescent.lean) to use the library. For example, the following
-commands display the statements and their axiom dependencies.
+Import [HomDescent](HomDescent.lean) to inspect the inputs, comparison and descent.
 
 ```lean
 import HomDescent
 
 open HomDescent
 
-#check Tower.Lifts.comparison
-#check Shifted.comparisonFromGenerators
-#check BalancedFamily.OperatorPair.comparison
-#check BalancedFamily.descentFromOperators
+#print FormScale.Estimates
+#check FormScale.Estimates.comparison
+#check FormScale.Estimates.descent
+#check FormScale.FreeObject.asSummand
+#check FormScale.cohesiveOfSplit
+#check FormScale.Estimates.cornerComparison
+#check FormScale.Estimates.cornerDescent
+#print axioms FormScale.Estimates.cornerComparison
+#print axioms FormScale.Estimates.cornerDescent
 #print axioms Tower.Lifts.comparison
-#print axioms Shifted.comparisonFromGenerators
-#print axioms BalancedFamily.OperatorPair.comparison
-#print axioms BalancedFamily.descentFromOperators
 #print axioms Jets.no_smoothing
 ```
 
-## Main results
+## From seminorms to the Hom comparison
 
-* [`Tower.Lifts.comparison`](HomDescent/Comparison.lean) proves Proposition 4.2.
-  It constructs a continuous inverse and two continuous homotopies for
-  evaluation at every level of a Banach tower. The proof selects the smoothing
-  parameters in operator norm. At each coordinate the smooth homotopy is a
-  finite sum plus a convergent series through the original evaluation. The
-  construction allows kernels and nondense ranges.
-* [`Shifted.comparisonFromGenerators`](HomDescent.lean) applies the construction to
-  all bounded generator blocks at any `j ≥ b + N`. Relative level zero is
-  `b + N`. The proof identifies each form-`q` index with `j - q`. The finite
-  product carries the maximum norm, equivalent to the sum norm in the paper.
-* [`BalancedFamily.OperatorPair.comparison`](HomDescent.lean) proves
-  Theorem 2.3 for a pair realized in generator coordinates. It constructs
-  the analytic presentation and comparison for balanced extension from
-  the signed tower and module data.
-* [`BalancedFamily.descentFromOperators`](HomDescent.lean) proves
-  Corollary 2.4 from four such pairs and a supplied completed equivalence.
-  The two homotopies recover the original classes by extending the maps
-  of one smooth equivalence. The argument uses the four selected pairs
-  and their ambient generator presentations.
+### Coefficients
 
-## Identifying balanced extension with tower evaluation
+[FormScale](HomDescent/FormScale.lean) records the smooth curved algebra's
+continuous grade projections, support in `0,…,N` and increasing continuous
+seminorms. The seminorm for grade `q` is evaluated after projection.
+[Estimates](HomDescent/ScaleFamily.lean) requires that these seminorms
+define the topology, together with the multiplication and differential
+bounds, the smooth parametrix identity and bounds, and compatible smoothers
+on the individual grade completions with the one-level loss estimate.
 
-For a free pair, [`VectorTower`](HomDescent/VectorTower.lean) takes the
-objectwise balanced extensions into the source and target at each level.
-It projects each smooth operator's generator values, then proves that
-the resulting block acts by the same extension on every projected vector.
+* [DenseReading](HomDescent/DenseReading.lean) completes a seminormed
+  quotient and extends bounded linear and bilinear maps. The [grade
+  isometry](HomDescent/ScaleTopology.lean) identifies the result with the
+  completion of the corresponding homogeneous subspace.
+* At relative level `n`, the absolute level is `j = b + N + n`. The
+  form-`q` index is `j - q`. The [shifted algebra](HomDescent/ShiftedAlgebra.lean)
+  carries the extended multiplication, differential, curvature and
+  transitions. The finite product uses the maximum norm. The construction
+  allows kernels in the quotient projections and transitions.
+* The [parametrix](HomDescent/ScaleParametrix.lean) and
+  [smoothers](HomDescent/ScaleBlocks.lean) act at these indices.
+  The form-`k` generator coefficient is read at index `j`. Multiplying
+  it on [either side](HomDescent/ConnectionProducts.lean) of an input
+  at relative level `n` gives a [lifted product](HomDescent/LiftedProducts.lean)
+  at `n + k`. The projection identities follow by density in both factors.
 
-* The [smooth chart](HomDescent/SmoothChart.lean) reconstructs a map
-  from compatible blocks. It uses a free smooth source, a graded
-  realization of the smooth target by compatible vectors, and the
-  topology induced by all block readings. The finite set of degrees
-  [spans the full limit](HomDescent/CochainChart.lean).
-* The [level chart](HomDescent/LevelChart.lean) uses the chosen algebra
-  and module identifications, with the topology induced by the level
-  block reading. Conjugating the actual graded maps gives the Banach
-  block coordinates.
-* [`FreePair.square`](HomDescent/OperatorPair.lean) identifies extension
-  with evaluation at the prescribed offset. Density on source vectors
-  suffices. For a free pair, `asOperatorPair` uses the identity splittings.
-* [`FreePair.corner`](HomDescent/InducedCorner.lean) takes two strict
-  module splittings and the Hom topologies induced by insertion. It
-  derives continuity of extraction by projecting the ambient operator
-  in the [smooth](HomDescent/SmoothCorner.lean) and
-  [completed](HomDescent/LevelCorner.lean) generator coordinates.
-  The two naturality squares then follow from the module splittings.
+### Smooth free modules
 
-The construction requires one set of balanced models for the objects at
-the chosen level. The four pairs may use different towers. The common
-`b, N, j` fix the same offset, and each free chart must match the chosen
-coefficient and vector projections there.
+A [free object](HomDescent/ScaleFamily.lean) consists of a finite family of
+integer-graded Banach fibers and a [smooth curved connection](HomDescent/ScaleModule.lean)
+on the completed projective tensor. The input specifies the regular action
+on pure tensors and the closed spans defining the grades. Lean extracts
+the [homogeneous generator maps](HomDescent/GeneratorComponents.lean)
+from this connection.
 
-## Inputs and scope
+[Regrouping](HomDescent/Regroup.lean) identifies all generator blocks with
+the map on the total fiber. The [signed tower](HomDescent/ScaleConnection.lean)
+uses the same coefficient projection and balanced extensions at each
+level. [Reconstruction](HomDescent/ScaleReconstruction.lean) realizes a
+compatible tuple of target vectors and detects its degree. This yields the
+[full smooth Hom](HomDescent/LimitRealization.lean) with the topology given
+by all projected generator readings. `Estimates.change_eq` identifies
+balanced scalar extension with evaluation. For two free modules use
+[`Estimates.comparison` and `Estimates.descent`](HomDescent/FreeDescent.lean).
 
-[`Shifted.presentation`](HomDescent.lean) builds the input to the comparison
-from the following data.
+### Summands and mixed pairs
 
-* [Shifted coefficient spaces](HomDescent/Shifted.lean), projective tensors,
-  and compatible coefficient smoothers satisfying the one-level loss estimate.
-* [Module coordinates](HomDescent/ModuleLevels.lean) at each Banach level
-  and degree, with natural evaluation on projected vectors. Density here
-  concerns vectors in the source module. The proof derives the differential
-  and its square-zero identity from the two curved connections.
-* [Total generator coordinates](HomDescent/TensorAction.lean), the shifted
-  [coefficient parametrix](HomDescent/Coefficient.lean), and the
-  [connection terms](HomDescent/Connection.lean). The constructor
-  [`FreeConnection.terms`](HomDescent/FreeConnection.lean) supplies these
-  terms from the two connections on generators. Lean proves the
-  [nilpotence bound](HomDescent/FormDegree.lean), and constructs the
-  [inverse and closed lifts](HomDescent/Normalize.lean).
-* Smooth and completed retractions commuting with projection in both
-  directions. [Summand coordinates](HomDescent/Summands.lean) derive these
-  squares from compatible module splittings and continuous coordinate maps.
-  Descent uses the identification of homogeneous cochains with actual
-  module maps.
-  [Hom coordinates](HomDescent/Realization.lean) transport the composition
-  laws and [module projection](HomDescent/Naturality.lean) preserves them.
+Use [`FreeObject.asSummand`](HomDescent/ScaleSummand.lean) for a free module.
+For a cohesive module, give a finite graded free presentation
+(`Curved.FiniteFree`) and a [continuous graded `A`-linear inclusion and
+retraction](HomDescent/GradedSplit.lean). The kernel of the retraction
+gives the complement. The [curved double](HomDescent/Double.lean) produces
+a strict enlargement. The [finite tensor equivalence](HomDescent/FiniteTensor.lean)
+and [transport of the connection](HomDescent/FiniteTransport.lean) put that
+enlargement in free coordinates. [`FormScale.cohesiveOfSplit`](HomDescent/Cohesive.lean)
+retains the original module and differential.
+
+At each level, `Estimates.imageAt` realizes the completed summand as the
+[closed image of the extended projector](HomDescent/SplitImage.lean).
+Insertion and extraction give a [continuous cochain retraction](HomDescent/SplitFamily.lean)
+and [commute with scalar extension](HomDescent/SplitExtension.lean). In
+each degree, evaluation identifies the cochain subtype topology with the
+induced topology on actual homogeneous maps. For fixed source and target
+connections this topology is independent of the strict presentation, both
+smoothly and at each level. A compatible tuple lies in the smooth corner
+exactly when every coordinate lies in its level corner.
+[Topology proofs](HomDescent/PresentationTopology.lean)
+
+[`Estimates.cornerComparison` and `Estimates.cornerDescent`](HomDescent/CornerDescent.lean)
+use the offset `j - (b + N)`, including zero. The same level works for
+both ordered pairs and both endomorphism spaces. The only equivalence
+required for descent is the supplied equivalence over that completion.
+
+## Using existing tower data
+
+* Given compatible closed lifts, their homotopies and smoothing operators,
+  [`Tower.Lifts.comparison`](HomDescent/Comparison.lean) constructs a continuous
+  chain homotopy inverse to evaluation and both continuous homotopies.
+  It selects smoothing parameters in operator norm. At each coordinate the
+  smooth homotopy is a finite sum plus a convergent series through the
+  original evaluation. The construction allows kernels and nondense ranges.
+* [`Shifted.comparisonFromGenerators`](HomDescent.lean) applies the tower
+  theorem to bounded generator blocks at every `j ≥ b + N`. The
+  [signed connection terms](HomDescent/FreeConnection.lean) and
+  [form filtration](HomDescent/FormDegree.lean) give a nilpotence bound.
+  [Normalization](HomDescent/Normalize.lean) produces the closed lifts.
+* [`BalancedFamily.OperatorPair.comparison`](HomDescent.lean) uses a given
+  operator presentation. The [smooth chart](HomDescent/SmoothChart.lean)
+  and [level chart](HomDescent/LevelChart.lean) give cochain coordinates.
+  [`FreePair.square`](HomDescent/OperatorPair.lean) identifies balanced
+  extension with the tower coordinate, using density on source vectors.
+  [`FreePair.corner`](HomDescent/InducedCorner.lean) transfers the
+  comparison to strict splittings with the induced topologies.
+* [`BalancedFamily.descentFromOperators`](HomDescent.lean) works with four
+  presented pairs. Each may use its own tower with the common `b, N, j`
+  and the chosen objectwise projections at that level.
 
 ## Signed connection terms
 
@@ -193,25 +205,25 @@ The operator-pair construction above proves continuity and builds the
 four presentations. [`descentFour`](HomDescent/PairDescent.lean) restricts
 the family to the two objects, including both endomorphism spaces.
 
-## Remaining constructions
+## Scope and assumptions
 
-The remaining step from Assumption 2.1 and Definition 2.2 is to construct
-the shifted cdg-algebras and both orders of lifted coefficient products
-with their projection squares from the seminorms. The signed tower still
-uses the levelwise generator identifications, regrouping, coefficient
-parametrix and action data. The smooth target vector model, finite
-grading, topology of the generator readings and compatibility of the
-selected level with the tower must be realized for the given modules.
-For cohesive modules one must assemble the
-[strict enlargement](HomDescent/Double.lean) with continuous coordinate
-splittings at every level and prove independence of the corner topology.
+Free objects and their coefficient algebra share a Lean
+universe. The finite cohesive adapter uses `Type` and a complete Hausdorff
+algebra with a topology defined by seminorms. A finite free presentation
+uses a chosen homogeneous basis.
+
+Section 10 gives the final descent from `Pⱼ ≃ Rⱼ` to `P ≃ R`. Constructing
+the cohesive model `R`, exhibiting the completed equivalence and proving
+`M ≃ P` at the fiber semi-completion step belong to the broader perfectness
+argument in Proposition 2.5.2.
+[Antweiler and Block, v1](https://arxiv.org/abs/2610.01945v1)
 
 ## Examples
 
 * [Fifth moment and Fourier modes](HomDescent/Examples.lean) give a unit
   vector in the kernel of a completion transition, compatible truncation
-  smoothers, and an operator-norm distance of at least one from the identity
-  for maps factoring through the next weighted Fourier level.
+  smoothers, and the bound `‖id − down j ∘ T‖ ≥ 1` for every bounded
+  lift `T` from weighted Fourier level `j` to level `j + 1`.
 * [A nonclosed lift](HomDescent/Nonclosed.lean) has nonzero chain defect.
   The general correction sends it to zero.
 * [Finite jets](HomDescent/Jets.lean) prove Proposition 9.1 for every common
@@ -226,4 +238,4 @@ examples with their full graded algebra structures remain outside the library.
 ## Source
 
 The manuscript and verification notes are in the private source repository.
-[Manuscript](https://github.com/andyzengmath/singularfol/blob/3f027b30ab09ca093f41662b531a1e52691325d8/noncomm/hom-descent-paper/hom-descent.tex) · [Lean revision](https://github.com/andyzengmath/singularfol/tree/a3c37cc6daa7d32ac833837f9fba3ab642261350/noncomm/hom-descent-paper/lean) · [Verification record](https://github.com/andyzengmath/singularfol/blob/3f027b30ab09ca093f41662b531a1e52691325d8/noncomm/hom-descent-paper/README.md#lean-formalization)
+[Manuscript](https://github.com/andyzengmath/singularfol/blob/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/hom-descent.tex) · [Lean revision](https://github.com/andyzengmath/singularfol/tree/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/lean) · [Verification record](https://github.com/andyzengmath/singularfol/blob/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/README.md#lean-formalization)
