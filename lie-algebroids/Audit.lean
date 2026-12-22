@@ -288,6 +288,51 @@ run_cmd do
 #check GlobalResolutions.Affine.manifold_flat_correction
 #print axioms GlobalResolutions.Affine.manifold_flat_correction
 
+#check GlobalResolutions.Affine.twoSlots_apply
+#print axioms GlobalResolutions.Affine.twoSlots_apply
+
+#check GlobalResolutions.Affine.exterior_two_eval
+#print axioms GlobalResolutions.Affine.exterior_two_eval
+
+#check GlobalResolutions.Affine.exterior_one_eval
+#print axioms GlobalResolutions.Affine.exterior_one_eval
+
+#check GlobalResolutions.Affine.curl_integral
+#print axioms GlobalResolutions.Affine.curl_integral
+
+#check GlobalResolutions.Affine.radialTwo_extends
+#print axioms GlobalResolutions.Affine.radialTwo_extends
+
+#check GlobalResolutions.Affine.radialTwo_edge
+#print axioms GlobalResolutions.Affine.radialTwo_edge
+
+#check GlobalResolutions.Affine.twoDensity_curl
+#print axioms GlobalResolutions.Affine.twoDensity_curl
+
+#check GlobalResolutions.Affine.radialTwo_derivative
+#print axioms GlobalResolutions.Affine.radialTwo_derivative
+
+#check GlobalResolutions.Affine.radialTwo_poincare
+#print axioms GlobalResolutions.Affine.radialTwo_poincare
+
+#check GlobalResolutions.Affine.radialTwo_pullback
+#print axioms GlobalResolutions.Affine.radialTwo_pullback
+
+#check GlobalResolutions.Affine.relativePrimitive_pullback
+#print axioms GlobalResolutions.Affine.relativePrimitive_pullback
+
+#check GlobalResolutions.Affine.relativePrimitive_smooth
+#print axioms GlobalResolutions.Affine.relativePrimitive_smooth
+
+#check GlobalResolutions.Affine.simplex_two_form_primitive
+#print axioms GlobalResolutions.Affine.simplex_two_form_primitive
+
+#check GlobalResolutions.Affine.primitive_on_incident_face
+#print axioms GlobalResolutions.Affine.primitive_on_incident_face
+
+#check GlobalResolutions.Affine.MCSimplex.flat_solution
+#print axioms GlobalResolutions.Affine.MCSimplex.flat_solution
+
 #check GlobalResolutions.Affine.closed_iff
 #print axioms GlobalResolutions.Affine.closed_iff
 

@@ -1,7 +1,8 @@
 module
 
 public import GlobalResolutions.AffineGrading
-public import GlobalResolutions.AffineManifold
+public import GlobalResolutions.AffineMC
+public import GlobalResolutions.AffineRootEdge
 public import GlobalResolutions.AffineSource
 public import GlobalResolutions.AnchoredInterval
 public import GlobalResolutions.AnchoredMapping

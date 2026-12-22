@@ -22,11 +22,24 @@ class of $\eta$ to $u$. Every odd cohomology group vanishes. The smooth
 potential theorem permits any prescribed initial value and applies to
 families passing through the singular origin.
 
+## Closed two-forms and the full affine equations
+
+[The primitive theorem](GlobalResolutions/AffinePrimitive.lean) takes a smooth
+closed relative two-form on a parameter manifold times a closed ordered
+simplex. The weighted integral gives one smooth one-form with
+$du=\beta$ and zero pullback on the incident edges. The
+[ordered face proof](GlobalResolutions/AffineRootEdge.lean) covers the
+center at either endpoint. [MCSimplex.flat_solution](GlobalResolutions/AffineMC.lean)
+uses this primitive to construct a flat matrix and a unique potential
+from the original five Maurer–Cartan equations.
+
+The [triangle example](examples/LeanAffinePrimitive.lean) computes the
+primitive of $3kR\,dR\wedge dT$ on $0\le T\le R\le 1$. Its period on the
+opposite edge is $k$. A smooth family crosses the origin with nonzero
+two-form data and identity corrected potential.
+
 ## Remaining formalization
 
-The affine correction takes a primitive $du=\beta$ as input. The next
-step is to construct this primitive for a closed relative two-form
-and prove that it restricts to zero on the edges from the chosen vertex.
 The full affine comparison also needs the holonomy formula, Stokes
 identities and compatible boundary lifts. The regular-coefficient
 reconstruction remains open. The general theory requires
@@ -57,6 +70,8 @@ import GlobalResolutions
 #check GlobalResolutions.Affine.scalarCohomology_graded
 #check GlobalResolutions.Affine.affine_source_data
 #check GlobalResolutions.Affine.manifold_flat_correction
+#check GlobalResolutions.Affine.simplex_two_form_primitive
+#check GlobalResolutions.Affine.MCSimplex.flat_solution
 #print axioms GlobalResolutions.Affine.manifold_flat_potential
 ```
 
@@ -67,13 +82,27 @@ of parameter charts.
 ```sh
 lake env lean examples/LeanAffineFlat.lean
 lake env lean examples/LeanAffineManifold.lean
+lake env lean examples/LeanAffinePrimitive.lean
 lake env leanchecker --verbose GlobalResolutions.AffineManifold
 ```
 
 ## Results and verification
 
+The [closed two-form update](https://github.com/andyzengmath/singularfol/commit/b00c6244e14067a7f4ed7b7ec43f72ced68a6c54)
+adds eight proof modules and a seventh application file. The direct and Lake
+builds each passed the axiom guard on **6,584 entries in 327 modules**, with
+524 named results. Both kernel replays checked 6,578 safe total entries,
+including 42 identical repeated theorem entries. The same six generated
+helpers are covered by the axiom guard. The two-form application passed
+a separate kernel replay. All seven example files compiled and printed
+44 named dependency reports. A [source review](https://github.com/andyzengmath/singularfol/commit/48e4fe2cd169b34fe70b59e19e93b891e0179c8b)
+checked the differential, its regularity through faces, the parameter
+families, both edge orientations and the full MC application.
+
+### The 0.4.0 baseline
+
 The [three-paper source revision](https://github.com/andyzengmath/singularfol/commit/f54858ee9c8ae407da470a6a51c78e98040ad2bc)
-added 32 anchor and affine modules to the existing work. This copy uses
+added 32 anchor and affine modules to the existing work. The starting point was
 [GlobalResolutions 0.4.0](https://github.com/andyzengmath/singularfol/commit/9e4d3b0e1fbee57b52e612cdfedf67c20c25dd43)
 with the same proof files. Numbered references in the guide below follow
 the December 2026 paper.
@@ -192,9 +221,24 @@ on the entire parameter manifold, compatible with reparameterization.
 unique differentials and smooth prescribed initial values. With a primitive
 $du=\beta$, `manifold_flat_correction` gives the corrected equations,
 joint smoothness, uniqueness at the prescribed initial value and the
-base orbit in all simplex dimensions. Constructing the relative primitive
-of a closed two-form and making the boundary lifts for the comparison
-map remain open.
+base orbit in all simplex dimensions.
+
+The [two-form primitive](GlobalResolutions/AffinePrimitive.lean) constructs
+the required one-form directly from a closed relative two-form. For a
+fixed center $o$, it integrates
+
+$$
+u_z(w) = \int_0^1 t\,\beta_{o+t(z-o)}(z-o,w)\,dt.
+$$
+
+[AffineTwoPoincare](GlobalResolutions/AffineTwoPoincare.lean) proves the
+identity $du=\beta$ with Mathlib’s exterior derivative on the closed
+simplex. The proof uses closedness only along the segment. The primitive
+depends smoothly on the parameter manifold, and its [pullback to each
+incident edge](GlobalResolutions/AffineRootEdge.lean) vanishes for either
+endpoint as center. [MCSimplex.flat_solution](GlobalResolutions/AffineMC.lean)
+applies the correction to the original five Maurer–Cartan equations with
+this same primitive.
 
 The local anchor argument starts in coordinates. Its use for abstract
 bundles still requires the local CE presentation and the transition maps.
