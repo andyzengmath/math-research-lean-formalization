@@ -22,9 +22,20 @@ on the coefficient data.
 | Proposition 9.1 | [`Jets.no_smoothing`](HomDescent/Jets.lean) | Finite-jet obstruction for every common base |
 
 All 115 modules (16,881 lines of Lean) built on Lean and Mathlib 4.37.1
-with warnings treated as errors. The transitive axiom check on
-5,347 exported declarations found only `propext`, `Classical.choice`
-and `Quot.sound`.
+with warnings treated as errors. The transitive axiom check on 5,347
+exported declarations found only `propext`, `Classical.choice` and
+`Quot.sound`. A fresh kernel replay checked 5,505 safe declarations,
+including private proofs. Lean's replay skips three compiler-generated
+recursion helpers.
+
+Lean also checked the comparison at `j = b + N` and a mixed pair consisting
+of a free module and a cohesive module given by a graded inclusion and
+retraction.
+
+An independent M365 review found no defects in eleven checks of the
+formalization against the manuscript. It traced the coefficient estimates,
+tensor and generator constructions, full completed Hom spaces, strict
+splittings, topologies and recovery of both homotopy classes.
 
 ## Build and inspect
 
@@ -74,8 +85,9 @@ on the individual grade completions with the one-level loss estimate.
 * At relative level `n`, the absolute level is `j = b + N + n`. The
   form-`q` index is `j - q`. The [shifted algebra](HomDescent/ShiftedAlgebra.lean)
   carries the extended multiplication, differential, curvature and
-  transitions. The finite product uses the maximum norm. The construction
-  allows kernels in the quotient projections and transitions.
+  transitions. The finite product uses the maximum norm. The comparison
+  permits noninjective completed transitions under the stated smoothing
+  estimates.
 * The [parametrix](HomDescent/ScaleParametrix.lean) and
   [smoothers](HomDescent/ScaleBlocks.lean) act at these indices.
   The form-`k` generator coefficient is read at index `j`. Multiplying
@@ -127,8 +139,9 @@ exactly when every coordinate lies in its level corner.
 
 [`Estimates.cornerComparison` and `Estimates.cornerDescent`](HomDescent/CornerDescent.lean)
 use the offset `j - (b + N)`, including zero. The same level works for
-both ordered pairs and both endomorphism spaces. The only equivalence
-required for descent is the supplied equivalence over that completion.
+both ordered pairs and both endomorphism spaces. For a free object `P`
+and a cohesive summand `R`, use `H.cornerDescent P.asSummand R j hj e`
+with the bound `hj : b + N ≤ j` and the given completed equivalence `e`.
 
 ## Using existing tower data
 
@@ -210,7 +223,10 @@ the family to the two objects, including both endomorphism spaces.
 Free objects and their coefficient algebra share a Lean
 universe. The finite cohesive adapter uses `Type` and a complete Hausdorff
 algebra with a topology defined by seminorms. A finite free presentation
-uses a chosen homogeneous basis.
+uses a chosen homogeneous basis. The corner topology comparison fixes
+the source and target connections. For two carriers of the same balanced
+extension, [`BalancedConnectionData.gradedIso`](HomDescent/BalancedEquiv.lean)
+identifies the realizations and intertwines their differentials.
 
 Section 10 gives the final descent from `Pⱼ ≃ Rⱼ` to `P ≃ R`. Constructing
 the cohesive model `R`, exhibiting the completed equivalence and proving
@@ -238,4 +254,4 @@ examples with their full graded algebra structures remain outside the library.
 ## Source
 
 The manuscript and verification notes are in the private source repository.
-[Manuscript](https://github.com/andyzengmath/singularfol/blob/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/hom-descent.tex) · [Lean revision](https://github.com/andyzengmath/singularfol/tree/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/lean) · [Verification record](https://github.com/andyzengmath/singularfol/blob/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/README.md#lean-formalization)
+[Manuscript](https://github.com/andyzengmath/singularfol/blob/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/hom-descent.tex) · [Lean revision](https://github.com/andyzengmath/singularfol/tree/36477619735db929ac9e199d24f1d9a7959720e5/noncomm/hom-descent-paper/lean) · [Verification record](https://github.com/andyzengmath/singularfol/blob/175def4470e04630dada6d3e4bcf11ccde413515/noncomm/hom-descent-paper/README.md#lean-formalization)
