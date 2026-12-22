@@ -97,6 +97,9 @@ lake env leanchecker --verbose GlobalResolutions.AffineHolonomy
 
 ## Results and verification
 
+The [Lean workflow review](docs/LEAN-WORKFLOW-REVIEW.md) covers source
+checks, independent review, and compact progress reports for M365 and Lean.
+
 The [edge holonomy proof](https://github.com/andyzengmath/singularfol/commit/464139f66094c7b93023a13768596aa88dde80c6)
 and its [independent review](https://github.com/andyzengmath/singularfol/commit/10023a62e5b5f0d15f31f8de1634d73b6f15d796)
 cover the original left matrix equation, uniqueness, smooth parameter
