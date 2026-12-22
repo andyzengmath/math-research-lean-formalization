@@ -1,5 +1,20 @@
 # Mathematical research in Lean
 
+## Homotopy descent through shifted Banach completions for curved modules
+
+The [Hom descent project](hom-descent-paper/) proves the Banach tower comparison
+and the finite-jet obstruction. In operator coordinates it constructs a continuous
+chain homotopy inverse to scalar extension and descends both maps of a supplied
+equivalence at the same level. The project README gives the hypotheses,
+[verification results](hom-descent-paper/README.md#results-and-verification)
+and [remaining constructions](hom-descent-paper/README.md#remaining-constructions).
+
+```sh
+cd hom-descent-paper
+lake exe cache get
+lake --wfail build
+```
+
 ## Topological K-theory of cohesive modules
 
 The [dgc-ktheory project](dgc-ktheory/) contains a partial Lean 4 formalization of
