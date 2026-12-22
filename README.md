@@ -1,0 +1,85 @@
+# Mathematical research in Lean
+
+## Topological K-theory of cohesive modules
+
+The [dgc-ktheory project](dgc-ktheory/) contains a partial Lean 4 formalization of
+Qingyun Zeng’s paper *Topological K-theory of cohesive modules*. It proves the
+Morita equivalence of Proposition 2.3, the ordinary localization comparison
+in §2.4, and the ordinary Grothendieck group calculation over a point.
+
+### Build
+
+With Git and [elan](https://github.com/leanprover/elan) installed, run these commands
+from the repository root. The project pins Lean 4.37.1 and Mathlib v4.37.1.
+
+```sh
+cd dgc-ktheory
+lake exe cache get
+lake --wfail build CohesiveK.SecondKind CohesiveK.Ordinary
+```
+
+To inspect the main declarations, use these imports in a Lean file in the project.
+
+```lean
+import CohesiveK.SecondKind
+import CohesiveK.Ordinary
+
+#check CohesiveK.Dga.projective_retract
+#check CohesiveK.Dga.morita
+#check CohesiveK.Dga.secondKindEquivalence
+#check CohesiveK.Dga.regularImage
+#check CohesiveK.point_ordinary
+```
+
+### Proof guide
+
+The §2 constructions work for a unital, nonnegatively graded, uncurved
+differential graded algebra $A$ over a field. The degree-zero algebra $A^0$
+can be noncommutative.
+
+| Paper | Result checked in Lean | Source |
+| --- | --- | --- |
+| §2, proof of Proposition 2.3 | A curvature correction makes the doubled free module flat. Closed maps exhibit the original projective module as a retract. | [ProjectiveRetract.lean](dgc-ktheory/CohesiveK/ProjectiveRetract.lean#L140) |
+| Proposition 2.3 | Restriction from cohesive modules to finite free twists induces an equivalence of derived categories of right dg modules. | [Morita.lean](dgc-ktheory/CohesiveK/Morita.lean#L54) |
+| §2.4, proof of Theorem I | Evaluation at the regular module and the Hom tests give inverse functors on the ordinary localizations. The rank-one representable maps to the regular right module. | [SecondKind.lean](dgc-ktheory/CohesiveK/SecondKind.lean#L65) |
+| §4, over a point | The coefficient complex detects homotopy equivalences. Exact triangles and truncations give the signed Euler formula. | [Paper.lean](dgc-ktheory/CohesiveK/Paper.lean) |
+| Theorem II and §5, over a point | The heart is abelian of finite length. Simple objects give a basis for ordinary $K_0$, and filtrations characterize when the comparison maps are isomorphisms. | [Ordinary.lean](dgc-ktheory/CohesiveK/Ordinary.lean#L43) |
+| Example 5.3 | The cubic algebra has ordinary Grothendieck group $\mathbb Z^2$. The unit sends $n$ to $(n,0)$ and augmentation sends $(a,b)$ to $a+b$. | [Cubic example and proof guide](dgc-ktheory/README.md) |
+
+The point calculation assumes $A^0=\mathbb C$ and finite-dimensional $A^1$.
+Higher forms can have arbitrary dimensions and degrees. For the category
+$\mathcal F_A$ of flat connections and the homotopy category of cohesive
+modules, Lean proves
+
+$$
+K_0(\mathcal F_A) \cong K_0(\mathsf{Ho}\,\mathcal P_A)
+\cong \bigoplus_{[S]\text{ simple in }\mathcal F_A}\mathbb Z[S].
+$$
+
+The unit includes the class of the trivial line. Augmentation records the
+underlying dimension. Either map is an isomorphism exactly when every
+finite-dimensional flat connection has a filtration with trivial
+one-dimensional quotients. [Comparison theorem](dgc-ktheory/CohesiveK/Ordinary.lean#L68)
+
+### Verification
+
+This snapshot contains 108 Lean modules. Seven commits in the source project
+added 86 modules and 11,051 lines of Lean to the original calculation.
+[Source revision 418d3ade](https://github.com/andyzengmath/singularfol/commit/418d3ade3136c62dc547a517da63430a5262e1e6)
+
+| Check on the source snapshot | Result |
+| --- | --- |
+| Lean kernel replay | 3,229 constants accepted across 108 modules |
+| Compiled axiom audit | 2,075 declarations, including 1,193 theorems |
+| Axiom dependencies | `propext`, `Classical.choice`, `Quot.sound` |
+| Standalone import checks | 52 examples passed, including one over $\operatorname{End}_{\mathbb C}(\mathbb C^2)$ |
+| Source scan | Zero `sorry` or `admit` placeholders |
+
+### Remaining formalization
+
+- **Theorem I** requires the enhanced localization, compact generation, the identification of compact objects with perfect modules, and Blanc’s topological K-theory.
+- **Theorem II** requires the general finite-dimensional semisimple base, removal of the finite-dimensional one-form assumption, and spectral dévissage giving the wedge of $KU$ spectra.
+- **Theorem III** requires the geometric comparisons for the de Rham and Dolbeault algebras.
+
+The manuscript and proof record are in the private source repository.
+[Manuscript](https://github.com/andyzengmath/singularfol/blob/418d3ade3136c62dc547a517da63430a5262e1e6/dgc-ktheory/paper/cohesive-k-theory.tex) · [Research graph](https://github.com/andyzengmath/singularfol/blob/418d3ade3136c62dc547a517da63430a5262e1e6/dgc-ktheory/deep-think-transcripts/cohesive-topological-k/research-graph.json)
