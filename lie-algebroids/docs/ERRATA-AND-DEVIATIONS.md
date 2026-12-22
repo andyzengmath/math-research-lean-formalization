@@ -1,0 +1,105 @@
+# Errata and deviations
+
+This record compares GlobalResolutions 0.4.0 with Qingyun Zeng’s December
+2026 paper (revision 16, with the same numbering in revision 17) and the
+two dated working drafts below. Locations use each manuscript’s numbering.
+We count a gap as an erratum only for a false assertion. A change of
+model, a narrower result or a different proof counts as a deviation.
+We group related changes at one location and omit editorial slips.
+We report zero errata in the passages covered here. The resolution
+comparison, the framed edge isomorphism and the affine results use only
+`propext`, `Classical.choice` and `Quot.sound` as axioms.
+
+| Source | Errata | Deviations |
+| --- | ---: | ---: |
+| Global resolutions, December 2026 | 0 | 7 |
+| Homotopy theory, September 9, 2026 | 0 | 2 |
+| Affine integration, September 10, 2026 | 0 | 2 |
+| Total | 0 | 11 |
+
+Declaration names below start inside `GlobalResolutions`.
+
+## Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration
+
+### Errata
+
+None reported.
+
+### Deviations
+
+1. **Lemma 2.3.** [Smooth.body_anchor](../GlobalResolutions/BodyAnchor.lean)
+   takes the derivation into degree-one coefficients in a chart. A segment
+   integral and a cutoff give its coordinate formula. For arbitrary generator
+   sets [Smooth.freeSectionAnchor_eq_fderiv](../GlobalResolutions/FiniteAnchor.lean)
+   uses finite supports. Passing from bundles to these local CE data and
+   checking frame changes remain geometric steps.
+2. **Lemma 3.1 and Theorem 5.2.** The linear lifting test uses complexes
+   in an abelian category. [Poly.resolutions_of_cells](../GlobalResolutions/CellComparison.lean)
+   uses a strict presentation with faithful pullback-preserving sections.
+   It constructs matching objects and proves contractibility given the cells,
+   anchors, augmented resolutions, cofibrant representatives and mapping-space
+   identifications in the [comparison](../README.md#matching-over-a-common-anchor).
+3. **Sections 4 and 5.** [Integration.enriched](../GlobalResolutions/EnrichedAction.lean)
+   works at one test object with a functor on real simplices. The NQ
+   realization, descent and passage to the localization still require proofs.
+4. **Theorem 6.1.** [Time transport](../GlobalResolutions/LinearTransport.lean)
+   uses a fixed Banach algebra. The [cylinder](../GlobalResolutions/Cylinder.lean)
+   uses continuous linear differentials. Applying these arguments to
+   superconnections requires the anchor derivatives on sections.
+5. **Sections 7 and 8.** [Normalized cochains](../GlobalResolutions/Normalized.lean)
+   use a fixed graded ring with parity and a lower degree bound.
+   [Framed plots](../GlobalResolutions/Plots.lean) test endpoint regularity.
+   The comparison uses an enriched action respecting the plots and fixing
+   constant vertices. The general Hom sheaves have varying endpoint bundles.
+6. **Section 7.2 and Lemma 9.5.** The [framed equations](../GlobalResolutions/BarFramedEquations.lean)
+   use a common graded frame and joint smooth extensions. Lean extends the
+   uncorrected series by zero on noninjective simplices of the standard
+   simplex. Each object adds its projector on every edge. Vanishing of the
+   actual kernel on degenerate pullbacks remains open. The [finite word
+   identity](../GlobalResolutions/BarEdgeWords.lean) follows on edges by
+   slicing and integration. Higher faces still require it. To identify
+   inverse transport, the proof sums [ordered integrals](../GlobalResolutions/OrderedTransport.lean)
+   against forward transport and bounds the remainder. For flat inputs
+   [Kernel.Bar.FramedAt.edge_isomorphism](../GlobalResolutions/BarEdgeComplex.lean)
+   gives a chain isomorphism from the last vertex to the first.
+7. **Lemma 9.8 and Theorem 9.9.** [The coherence proof](../GlobalResolutions/HigherCoherence.lean)
+   works on lists of suspended homogeneous letters. It takes the higher
+   prism identities and the family Maurer–Cartan equation as hypotheses.
+   These require the geometric shuffle and integration arguments.
+
+## Homotopy Theory of L∞-Algebroids and Higher Smooth Groupoids
+
+### Errata
+
+None reported.
+
+### Deviations
+
+1. **Lemma 3.1.** [Smooth.body_anchor](../GlobalResolutions/BodyAnchor.lean)
+   uses the same local derivation and coordinate argument as in Lemma 2.3
+   of the December paper.
+2. **Proposition 9.1, Lemma 9.3 and Proposition 14.5.**
+   [Affine.Duskin.horn_projection](../GlobalResolutions/AffineDuskinHorn.lean)
+   uses the distinguished vertex as root in every dimension.
+   [Affine.manifold_flat_correction](../GlobalResolutions/AffineManifold.lean)
+   takes a primitive $du=\beta$ as input. [Affine.scalarCohomology](../GlobalResolutions/AffineCohomology.lean)
+   computes the ring by restriction to $x=0$ modulo $yu$.
+   The comparison map and scalar integration require further proofs.
+
+## Full Maurer–Cartan Integration and Regular Coefficients for an Affine Singular Foliation
+
+### Errata
+
+None reported.
+
+### Deviations
+
+1. **Section 2.1.** [Smooth.body_anchor](../GlobalResolutions/BodyAnchor.lean)
+   treats the ordinary-body argument in a chart with the derivation supplied.
+2. **Proposition 8.1, Lemma 8.3 and Proposition 12.5.** These passages
+   share the affine calculations of the September 9 draft. Lean uses
+   [rooted horn charts](../GlobalResolutions/AffineDuskinHorn.lean), a
+   [given primitive](../GlobalResolutions/AffineManifold.lean) and
+   [restriction modulo $yu$](../GlobalResolutions/AffineCohomology.lean).
+   The scalar comparison and reconstruction of regular coefficients
+   remain open in Lean.

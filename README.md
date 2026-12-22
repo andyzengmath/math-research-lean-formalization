@@ -1,5 +1,20 @@
 # Mathematical research in Lean
 
+## Lie algebroids
+
+The [Lie algebroids project](lie-algebroids/) brings together three papers on
+homotopy theory, affine integration, and global resolutions. The Lean library
+proves the local anchor formula, the affine cohomology computation and
+smooth flat correction, and the edge transport comparison in a graded frame.
+The [proof guide](lie-algebroids/README.md#results-and-verification) gives
+the verified scope and [remaining constructions](lie-algebroids/README.md#remaining-formalization).
+
+```sh
+cd lie-algebroids
+lake exe cache get
+lake --wfail build
+```
+
 ## Homotopy descent through shifted Banach completions for curved modules
 
 The [Hom descent project](hom-descent-paper/) proves the Banach tower comparison
