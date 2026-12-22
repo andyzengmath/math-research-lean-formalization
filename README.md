@@ -1,5 +1,20 @@
 # Mathematical research in Lean
 
+## Smooth submersions, flatness and factorization
+
+The [submersion project](submersion/) formalizes the main results of four
+papers. For Euclidean coordinate projections with positive-dimensional
+fibers, pullback on smooth real functions is flat exactly in base dimensions
+zero and one. The same criterion holds for germs. The library also proves
+the four-square theorem and the rank-one factorization results.
+[Proof guide and verification](submersion/README.md#results-and-verification)
+
+```sh
+cd submersion
+lake exe cache get
+lake build
+```
+
 ## Lie algebroids
 
 The [Lie algebroids project](lie-algebroids/) brings together three papers on
