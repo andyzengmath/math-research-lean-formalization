@@ -1,0 +1,32 @@
+{
+  "export_file_path": ".lake/witness.ndjson",
+  "use_stdin": false,
+  "num_threads": 4,
+  "stack_size_bytes": 33554432,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_declars": [
+    "Hopf.Ambient.Article.ordinary_section",
+    "Hopf.Ambient.Article.standard_gram_pos",
+    "Hopf.Ambient.Article.positive_separated",
+    "Hopf.Ambient.Article.positive_sphere_product",
+    "Hopf.Ambient.Article.rotation_commutator",
+    "Hopf.Ambient.Article.theoremI_recentered",
+    "Hopf.Ambient.Cheeger.Parametric.Comparison.proposition71_charts",
+    "Hopf.Ambient.Reduction.Auxiliary.remark32",
+    "Hopf.Ambient.Normal.gamma4_symm",
+    "Hopf.Ambient.Normal.gamma4_compatible",
+    "Hopf.Ambient.Article.common_interval",
+    "Hopf.Ambient.Article.positive_product",
+    "Hopf.Ambient.Article.sectionValues_eq"
+  ],
+  "pp_output_path": ".lake/witness_types.txt",
+  "pp_to_stdout": false,
+  "print_success_message": true
+}

@@ -1,5 +1,22 @@
 # Mathematical research in Lean
 
+## Positive sectional curvature on S² × S²
+
+The [rotation commutator project](s2xs2-positive-curvature/) constructs
+a smooth metric on the standard product of two unit spheres with positive
+sectional curvature on every tangent two-plane. Lean proves the uniform
+minimum estimate for both signs of the second deformation. At the first
+stage the zero planes are precisely the tangent planes of one flat,
+totally geodesic torus.
+[Preprint](https://hexagonmath.org/2612.04966v1) ·
+[Results and verification](s2xs2-positive-curvature/README.md#results-and-verification)
+
+```sh
+cd s2xs2-positive-curvature
+lake exe cache get
+lake build Hopf
+```
+
 ## Smooth submersions, flatness and factorization
 
 The [submersion project](submersion/) formalizes the main results of four
