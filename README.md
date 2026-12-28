@@ -1,5 +1,28 @@
 # Mathematical research in Lean
 
+## Normal models and resolutions of singular foliations
+
+The [resolution project](resolution/) proves the three main theorems of the
+paper *Normal models and geometric resolutions of smooth singular foliations*
+over a chart of the parameter manifold. If the images of a homogeneous normal
+model have the same dimension in each weight at all parameters, and the normal
+codimension is at most three, then near each parameter the model has a finite
+resolution by polynomial matrices that stays exact over smooth germs. A locally
+finitely generated module of vector fields that is tangent to the zero section
+and invariant under the Euler field has finitely many homogeneous generators
+near each point of the zero section. The quadratic-orbit foliation of a family
+of symmetric forms of corank at most one has a resolution by polynomial
+matrices, which is a strict dg Lie algebroid over the smooth germs at each point.
+[Theorem index](resolution/README.md#main-theorem-index) ·
+[Verification](resolution/README.md#verification) ·
+[Results that are not included](resolution/README.md#results-that-are-not-included)
+
+```sh
+cd resolution
+lake exe cache get
+lake build
+```
+
 ## Global Dolbeault L∞ algebroid resolutions of singular holomorphic foliations
 
 The [holomorphic foliations project](hol-fol/) formalizes the algebraic form

@@ -1,0 +1,20 @@
+name = "resolution"
+version = "0.1.0"
+defaultTargets = ["Resolution"]
+
+[leanOptions]
+maxSynthPendingDepth = 3
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[require]]
+name = "submersion"
+path = "../submersion"
+
+[[lean_lib]]
+name = "Resolution"
