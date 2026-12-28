@@ -209,8 +209,8 @@ and the treatment of families defined away from zero.
 
 Qingyun Zeng, *Positive sectional curvature on S² × S² via a rotation
 commutator*, Hexagon 2612.04966v1. Cite the preprint and the Git revision
-used for the code. The preprint lists CC BY 4.0. The repository leaves
-the code license unspecified.
+used for the code. The preprint lists CC BY 4.0. The code is
+available under the [Apache License 2.0](../LICENSE).
 [Preprint and source files](https://hexagonmath.org/2612.04966v1#files)
 
 Qingyun Zeng directed the project and supplied the earlier notes.

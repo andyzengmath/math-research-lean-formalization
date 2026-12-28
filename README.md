@@ -205,3 +205,9 @@ added 86 modules and 11,051 lines of Lean to the original calculation.
 
 The manuscript and proof record are in the private source repository.
 [Manuscript](https://github.com/andyzengmath/singularfol/blob/418d3ade3136c62dc547a517da63430a5262e1e6/dgc-ktheory/paper/cohesive-k-theory.tex) · [Research graph](https://github.com/andyzengmath/singularfol/blob/418d3ade3136c62dc547a517da63430a5262e1e6/dgc-ktheory/deep-think-transcripts/cohesive-topological-k/research-graph.json)
+
+## License
+
+The Lean code and the documentation in this repository are available under the
+[Apache License 2.0](LICENSE). This license does not cover the papers which the
+projects formalize. Mathlib and the other dependencies have their own licenses.

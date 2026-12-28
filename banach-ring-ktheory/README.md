@@ -185,4 +185,4 @@ to a stage.
 ## Citation and license
 
 For Theorems A and B, cite Ko Aoki's preprint. For the code, cite this repository and
-the Git revision used. The repository leaves the code license unspecified.
+the Git revision used. The code is available under the [Apache License 2.0](../LICENSE).
