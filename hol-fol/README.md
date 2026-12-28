@@ -1,0 +1,293 @@
+# Adapted transfer of Dolbeault L∞ algebroids in Lean 4
+
+This package proves the algebraic form of the main theorem in *Global Dolbeault L∞ algebroid resolutions of
+singular holomorphic foliations* by Jonathan Block, Zhaoting Wei and Qingyun Zeng, a paper in preparation.
+An adapted resolution of a dg Lie algebroid carries the structure of an L∞ algebroid for which the
+resolution is a strict morphism, and the space of these structures is contractible. For two adapted
+resolutions of the same dg Lie algebroid with such structures, the space of L∞ morphisms between them over
+the dg Lie algebroid is contractible as well. This also holds for the restriction of a global resolution
+to a Stein open set and the Dolbeault realization of a holomorphic resolution. An adapted resolution
+exists if a finite resolution by projective modules is given. The geometric input is not proved in Lean;
+it is listed under [Results that are not included](#results-that-are-not-included).
+
+Claude Opus 5.6 wrote the Lean code and this guide. AI models reviewed the statements and the texts. No human
+has reviewed the project.
+
+The package uses Lean 4.37.1 and mathlib v4.37.1. With Git and [elan](https://github.com/leanprover/elan)
+installed, run the following commands in this directory.
+
+```sh
+lake exe cache get
+lake --wfail build
+```
+
+[HolFol.lean](HolFol.lean) imports the library.
+
+## Main theorem index
+
+The declarations are in the `HolFol` namespace. The numbers are those of the manuscript of December 2026.
+
+| Manuscript | Lean |
+| --- | --- |
+| Theorem 2.8, the algebraic part: a finite projective resolution of `L₀` gives an adapted resolution | [exists_adaptedResolution](HolFol/Existence.lean) |
+| Proposition 3.5, the Dolbeault dg Lie–Rinehart algebra, on the sections over a Stein open set | [DGLieAlgebroid.dolbeault](HolFol/Dolbeault.lean), with the formulas (3.9) and (3.10) in [DGLieAlgebroid.dolbeault_bracket_tmul](HolFol/Dolbeault.lean) and [DGLieAlgebroid.dolbeault_anchor_tmul](HolFol/Dolbeault.lean) |
+| Definition 4.1, the structure as a derivation of square zero | [LInfAlgebroid.ceD_ceD](HolFol/ChevalleyEilenberg.lean), with the converse [PreLInfAlgebroid.exists_lInfAlgebroid_iff](HolFol/ChevalleyEilenberg.lean) |
+| Lemma 6.2, filtered relative acyclicity | [AdaptedResolution.relative_acyclicity](HolFol/Adapted.lean), which follows from [acyclic_funModule](HolFol/HomComplex.lean) |
+| Theorem 6.5, adapted kernel transfer | [exists_adapted_transfer_strict](HolFol/Independence.lean), and in terms of the components [exists_adapted_transfer](HolFol/Classical.lean) |
+| Theorem 6.5, the resolution is a quasi-isomorphism | [AdaptedResolution.isQuasiIso](HolFol/Comparison.lean) |
+| Theorem 6.8, contractibility of the space of structures | [isContractibleKan_adapted_structures](HolFol/Independence.lean) |
+| Theorem 6.8, contractibility of the space of comparisons | [isContractibleKan_adapted_comparisons](HolFol/Independence.lean) |
+| Theorem 6.8, comparisons exist and are quasi-isomorphisms | [exists_adapted_comparison](HolFol/Independence.lean) |
+| Remark 6.9, strictness is automatic for an injective anchor | [DGLieAlgebroid.IsShift.isStrictHom_of_injective_anchor](HolFol/Independence.lean), which follows from [IsStrictHom.of_injective_anchor](HolFol/StrictFiber.lean) |
+| Lemma 6.10, the restriction of an enhanced adapted resolution to an open set | [AdaptedResolution.exists_enhanced_baseChange](HolFol/AdaptedBaseChange.lean), which follows from [LInfAlgebroid.exists_baseChange](HolFol/BaseChange.lean) and [AdaptedResolution.exists_baseChange](HolFol/AdaptedBaseChange.lean) |
+| Proposition 6.11, the Dolbeault realization of a holomorphic L∞ algebroid | [existsUnique_dolbeault](HolFol/LocalComparison.lean) |
+| Proposition 6.11, the Dolbeault realization of a holomorphic resolution | [exists_dolbeault_realization](HolFol/LocalComparison.lean), where strictness follows from the condition on the anchors by [DGLieAlgebroid.IsShift.isStrictHom_of_anchor](HolFol/LocalComparison.lean) |
+| Lemma 6.12, relative acyclicity over a fixed open set, for the complexes of sections and not for the sheaves | [AdaptedResolution.relative_acyclicity](HolFol/Adapted.lean), for the forms on the open set |
+| Theorem 6.13, comparisons over a fixed open set | [isContractibleKan_adapted_comparisons](HolFol/Independence.lean) and [exists_adapted_comparison](HolFol/Independence.lean), for the forms on the open set |
+| Corollary 6.14, comparison with a holomorphic model | [isContractibleKan_local_comparisons](HolFol/LocalComparison.lean) |
+| Remark 6.16, strict transfer fails without surjectivity | [StrictTransfer.not_exists_isStrictHom](HolFol/Counterexample.lean) |
+| Example 6.17, the explicit model of the vector fields `(x, y) ∂ₓ`, over a polynomial ring | [xyModel_zero_formulas](HolFol/Example.lean), [exists_xyModel_transfer](HolFol/Example.lean) |
+| Proposition 7.2, the derived normal complex represents the normal module | [isQuasiIso_cone](HolFol/Normal.lean) |
+| Proposition 7.2, comparisons induce quasi-isomorphisms of these complexes | [isQuasiIso_cone_comparison](HolFol/Normal.lean) |
+
+The theorems of [Independence](HolFol/Independence.lean) are about resolutions of a dg Lie algebroid. They
+follow from theorems about resolutions of any L∞ algebroid:
+[AdaptedResolution.exists_lInfAlgebroid](HolFol/Adapted.lean),
+[AdaptedResolution.isContractibleKan_structSSet](HolFol/Contractible.lean),
+[AdaptedResolution.isContractibleKan_homSSet](HolFol/Contractible.lean) and
+[AdaptedResolution.exists_comparison](HolFol/Comparison.lean).
+
+To inspect the statement and the axioms of a result, use a Lean file inside this package.
+
+```lean
+import HolFol
+
+#check HolFol.exists_adapted_transfer
+#print axioms HolFol.exists_adapted_transfer
+```
+
+Every result depends only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+The docstrings cite the paper by the labels of its LaTeX source.
+
+| Label | Number | Label | Number |
+| --- | --- | --- | --- |
+| `def:adapted` | Definition 2.7 | `rem:strict-fiber` | Remark 6.9 |
+| `thm:adapted-resolution` | Theorem 2.8 | `lem:sheafification-global-adapted` | Lemma 6.10 |
+| `prop:dol-lie-rinehart` | Proposition 3.5 | `prop:holomorphic-dolbeault-realization` | Proposition 6.11 |
+| `def:dol-linfty` | Definition 4.1 | `cor:local-comparison` | Corollary 6.14 |
+| `lem:relative-acyclicity` | Lemma 6.2 | `rem:strict-transfer-counterexample` | Remark 6.16 |
+| `thm:adapted-transfer` | Theorem 6.5 | `ex:xy` | Example 6.17 |
+| `thm:adapted-independence` | Theorem 6.8 | `def:derived-normal-complex` | Definition 7.1 |
+| | | `prop:normal-complex-independence` | Proposition 7.2 |
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| `lake --wfail build` | The 34 modules and the root module, 17,936 lines of Lean, build without errors and warnings. |
+| `lake env lean Audit.lean` | All 3,321 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
+| `lake env lean examples/DolbeaultExample.lean`, `lake env lean examples/LocalExample.lean` | The hypotheses of the main theorems hold in two examples with forms of positive degree. |
+| `lake env leanchecker HolFol.X` for each of the 34 modules `X` | Lean's kernel accepts each module again. |
+| `#lint in HolFol`, in a Lean file that imports `HolFol`, `Batteries.Linter` and `Mathlib.Tactic.Linter.Lint` | The 14 linters of Batteries and mathlib report nothing. |
+
+`leanchecker HolFol` would load all modules at once, because it reads a name as a prefix.
+
+## How the statements are expressed
+
+**The algebra of forms.** `Cdga k A` is a graded-commutative dg algebra `A` over a commutative ring
+`k`. In the paper `k` is the field of complex numbers and `A` is the Dolbeault algebra of a compact
+complex manifold. `Cdga.IsFormAlgebra A₀` contains the properties that the proofs use: `A` has no
+nonzero elements of negative degree, its degrees are bounded, and it is flat over an algebra `A₀` that
+maps to its part of degree zero. In the paper `A₀` is the algebra of smooth functions.
+
+**The adapted resolution.** `AdaptedResolution A₀ V L₀ t 𝓔 𝓛` is Definition 2.7 for modules of sections.
+The complex `V` of projective `A₀`-modules lies in the degrees `t - r, …, t`, and the augmented complex
+`0 → V → L₀ → 0` is exact. The dg modules are `𝓔 = A ⊗ V` and `𝓛 = A ⊗ L₀`; the differential of `𝓔` is the
+one of `V` up to terms of positive form degree, and `p` is the extension of `V → L₀`. That `p` is
+surjective and a quasi-isomorphism, which is condition 2 of Definition 2.7, follows by
+[AdaptedResolution.p_surjective](HolFol/Adapted.lean) and
+[AdaptedResolution.isQuasiIso](HolFol/Comparison.lean). The degree of `L₀` is `t = 0` in the notation of
+the paper and `t = -1` after the shift.
+
+**Open sets.** `CdgaHom 𝓐 𝓐'` is the restriction `φ` of forms to an open set `U`, over a homomorphism
+`A₀ → A₀'` of the algebras of functions. `IsBaseChange φ 𝓦 𝓦' j` says that `𝓦'` is the tensor product of
+`𝓐'` and `𝓦` over `𝓐`, where `j` is the restriction of sections; in the geometric case this holds for the
+sections over `U` of a sheaf which has a finite presentation by vector bundles. `IsStrictHomOver φ` is a
+strict morphism of L∞ algebroids over `φ`. The brackets of `𝓦` extend to `𝓦'` only if the elements of `𝓦`
+act on `𝓐'`. In `LInfAlgebroid.exists_baseChange` this action comes from a strict morphism over `φ` to an
+L∞ algebroid over `𝓐'`. That the augmented complex stays exact after the tensor product with `A₀'` is a
+hypothesis. It holds if `A₀'` is flat over `A₀`, by
+[AdaptedResolution.exact_lTensor](HolFol/AdaptedBaseChange.lean). This is so for the smooth functions on
+an open set, which are a localization of the smooth functions on `X`.
+
+**The Dolbeault realization.** Let `U` be a Stein open set. `O` is the algebra of holomorphic functions on
+`U`, and `Cdga.IsClosedBase O` says that it maps to closed elements of degree zero of `𝓐'`. `F` is the Lie
+algebroid over `O` of the sections of the foliation on `U`, and `DGLieAlgebroid.FormAction` is its action
+on the forms, which is the Lie derivative in the paper. `𝓗` is a complex of `O`-modules, for example the
+sections on `U` of a holomorphic resolution of the foliation. `DGModule.dolbeault` and
+`DGLieAlgebroid.dolbeault` are the structures on `𝓐' ⊗ 𝓗` and `𝓐' ⊗ F`, with the tensor products over `O`.
+The realization is the base change along `O → 𝓐'`, so Proposition 6.11 is another case of
+`LInfAlgebroid.exists_baseChange`. For a holomorphic L∞ algebroid that is not a resolution of the
+foliation, `F` is replaced by the Lie algebroid of all holomorphic vector fields on `U`, and the map
+`𝓗 → F` is the anchor. `existsUnique_dolbeault` assumes that this map is a strict morphism. This follows
+by `DGLieAlgebroid.IsShift.isStrictHom_of_anchor`, because in the paper `𝓗` has no elements of positive
+degree, and a holomorphic vector field on `U` is determined by its action on the holomorphic functions.
+
+**L∞ algebroids.** All signs are those of the shifted convention. `GSym 𝓦` is the graded-symmetric
+algebra of the shifted module `𝓦 = 𝓔[1]` over `k`, so a linear map out of `GSym 𝓦` is a family of
+graded-symmetric maps, one for each number of inputs. An `LInfAlgebroid` consists of the sum
+`q : GSym 𝓦 → 𝓦` of all brackets and of the Chevalley–Eilenberg differential
+`Q : A → Hom (GSym 𝓦, A)` of functions, which contains the differential of `A` and the anchors. `Q` is
+a derivation, the brackets satisfy the Leibniz rule with these anchors, and `Q` has square zero on
+functions; the last condition says that the anchor is compatible with the differentials and with the
+brackets. `coder q` is the coderivation that `q` defines, and `q ∘ coder q = 0` contains all Jacobi
+identities. The condition of the paper that there are no higher anchors is `StrictAnchor`. An
+`LInfHom` is given by its Taylor coefficients `F : GSym 𝓦 → 𝓦'`, which are multilinear over `A`;
+`expo F` is the map of coalgebras. [Components](HolFol/Components.lean) writes out the Jacobi identities
+with one, two and three inputs and the equations of a morphism with one and two inputs.
+
+**The Chevalley–Eilenberg algebra.** Definition 4.1 of the paper describes the same data by a
+derivation `D` of square zero of the completed Chevalley–Eilenberg algebra.
+[ChevalleyEilenberg](HolFol/ChevalleyEilenberg.lean) constructs `D` from `q` and `Q` on the multilinear
+maps `GSym 𝓦 → A` as cochains. It proves that `D` is a derivation and that `D² = 0` for an
+`LInfAlgebroid`. Conversely, let `q` and `Q` satisfy the Leibniz rule and let `Q` have square zero on
+functions. If `𝓦` is graded projective, then `D² = 0` implies the Jacobi identities, and `D` determines
+`q` and `Q`. The pullback along an `LInfHom` commutes with `D` and with the products. It is not proved
+that every derivation comes from maps `q` and `Q`. The completion, its topology and the identification of
+these cochains with the completed symmetric algebra of the dual, which needs finitely generated modules,
+are not formalized.
+
+**The dg Lie algebroid.** The target `𝓛` is a `DGLieAlgebroid` in the unshifted notation of the paper.
+This is the dg Lie–Rinehart algebra of Proposition 3.5, and the module `𝓛` need not be projective.
+`Λ.IsShift ℓ` says that `ℓ` is the corresponding L∞ algebroid on `𝓛[1]`, which exists and is unique. In
+`exists_adapted_transfer` the resulting L∞ algebroid lives on `𝓔[1]`, and its properties are written
+for elements of `𝓔`, with `l₂(x, y) = (-1)^|x| s⁻¹ q(s x · s y)`: the unary bracket is the given
+differential, the anchor is the one of `𝓛` composed with `p`, there are no higher anchors,
+`p l₂ = [p, p]`, `p l_n = 0` for `n ≥ 3`, and `l_n = 0` for `n > r + 2`.
+
+**Spaces of structures.** `formCdga k n` is the algebra `Ω(Δⁿ)` of polynomial forms on the simplex. An
+`n`-simplex of `structSSet` is an L∞ algebroid on `Ω(Δⁿ) ⊗ 𝓦` over `Ω(Δⁿ) ⊗ A` for which `1 ⊗ p` is a
+strict morphism to the scalar extension of the target. Its unary bracket is the differential of
+`Ω(Δⁿ) ⊗ 𝓦`, which includes the de Rham differential of `Ω(Δⁿ)`. An `n`-simplex of `homSSet` is an L∞
+morphism over the target between the scalar extensions of two structures. The parameters are the left
+factor; in the paper they are the right one. `IsContractibleKan X` says that every map from the
+boundary of a simplex to `X` extends to the simplex. For `n = 0` it says that `X` is not empty. By
+`IsContractibleKan.rlp` this is the lifting property that defines a trivial Kan fibration from `X` to
+the point. The vertices of `structSSet` are the L∞ algebroids on `𝓦` with the given differential for
+which `p` is strict, and the vertices of `homSSet` are the L∞ morphisms `𝓦 → 𝓦'` over the target; this
+is [structSSet_vertices and homSSet_vertices](HolFol/Vertices.lean).
+
+Some hypotheses are weaker than those of the paper: the modules `V` need not be finitely generated,
+`k` is any commutative algebra over the rational numbers in the transfer theorem and in the theorem on
+the existence of comparisons, any commutative ring in the theorems on existence, on base change and on the
+Dolbeault realization, and a field of characteristic zero in the theorems on contractibility,
+and in the shifted form the target may be any L∞ algebroid, also one with higher anchors. In the
+theorems on contractibility and on vertices all rings and modules lie in one universe.
+
+## Structure of the proofs
+
+* [GSym](HolFol/GSym.lean), [Coproduct](HolFol/Coproduct.lean), [Coder](HolFol/Coder.lean) and
+  [Der](HolFol/Der.lean) contain the graded-symmetric algebra, its coproduct, coderivations and
+  derivations. [Algebroid](HolFol/Algebroid.lean) has the definitions, and the proof that the
+  Jacobiator is multilinear over `A`.
+* [Symm](HolFol/Symm.lean) proves that multilinear maps on a graded projective module lift along
+  surjections. [HomComplex](HolFol/HomComplex.lean) proves the acyclicity of the graded pieces in
+  Lemma 6.2 by induction on the number of inputs and on the degrees of the generators.
+* [Correction](HolFol/Correction.lean) and [Transfer](HolFol/Transfer.lean) prove Theorem 6.5. The
+  brackets with at least two inputs are first defined by symmetrizing a connection. The difference
+  between the two sides of the equation that says that `p` commutes with the brackets is then
+  multilinear. A lift of it along `p` is subtracted from the brackets, so that the equation holds. The
+  Jacobiator then has values in the kernel of `p`, and it is removed one number of inputs at a time by
+  Lemma 6.2.
+* [Expo](HolFol/Expo.lean) and [Morphism](HolFol/Morphism.lean) prove by the same method that an
+  L∞ morphism to `𝓜` lifts along `p' : 𝓦' → 𝓜`.
+* [Adapted](HolFol/Adapted.lean) derives the hypotheses of these theorems from the definition of an
+  adapted resolution. [Classical](HolFol/Classical.lean) translates to the unshifted notation, and
+  [Comparison](HolFol/Comparison.lean) treats quasi-isomorphisms.
+* [Existence](HolFol/Existence.lean) constructs the differential of an adapted resolution. It starts with
+  the sum of the differential of `V`, a connection on the projective modules and a correction, such that
+  this operator is compatible with the differential of `𝓛`. Its square has values in the kernel of `p`.
+  The operator is changed so that its square vanishes in one more form degree in each step. The paper
+  cites a theorem of Bismut, Shen and Wei for this construction.
+* [FreeExtension](HolFol/FreeExtension.lean) and [BaseChange](HolFol/BaseChange.lean) construct the base
+  change of an L∞ algebroid. The brackets are first extended to `𝓐' ⊗ 𝓦`, with the tensor product over
+  `k`, and then descend to `𝓦'`. [AdaptedBaseChange](HolFol/AdaptedBaseChange.lean) treats adapted
+  resolutions, and [Dolbeault](HolFol/Dolbeault.lean) the Dolbeault realization. For this,
+  [Concentrated](HolFol/Concentrated.lean) regards a commutative algebra and a module as a dg algebra and
+  a dg module in degree zero. [LocalComparison](HolFol/LocalComparison.lean) combines these results with
+  Theorem 6.8 over `𝓐'`.
+* [Example](HolFol/Example.lean) applies the theorems to the module of vector fields `(x, y) ∂ₓ`
+  on the plane, which is not projective, with its Koszul resolution. The dg algebra is the polynomial ring
+  in degree zero. The file contains the explicit brackets of the paper. It also shows that the space of
+  structures has infinitely many vertices, and that there are two structures for which no comparison is
+  strict. The last statement depends on the polynomial coefficients; it is false over the holomorphic
+  functions. Two further examples are outside the library. Both use polynomials with one more variable for
+  `z̄`, not smooth functions. In [DolbeaultExample](examples/DolbeaultExample.lean) there are
+  forms of positive degree and the differential of the dg algebra is not zero.
+  [LocalExample](examples/LocalExample.lean) applies the Lean
+  form of Corollary 6.14 to such a model with the open set `f ≠ 0`; for `f = z̄` the restriction to it is
+  not surjective.
+* [Tensor](HolFol/Tensor.lean), [Extension](HolFol/Extension.lean) and [Forms](HolFol/Forms.lean)
+  contain the scalar extension of L∞ algebroids and the polynomial forms. For the extension from the
+  boundary, [Filling](HolFol/Filling.lean) applies the two lifting theorems over `Ω(Δⁿ) ⊗ A` to the
+  quotient of `Ω(Δⁿ) ⊗ 𝓦` by the elements of `Ω(Δⁿ) ⊗ ker p` that vanish on all faces, and for
+  comparisons to the same quotient of `Ω(Δⁿ) ⊗ 𝓦'`. [Contractible](HolFol/Contractible.lean) concludes.
+
+The paper proves Theorem 6.8 with the simplicial sets of Maurer–Cartan elements of filtered L∞ algebras
+and a theorem of Dolgushev and Rogers. The Lean proof does not use that theorem: it extends each map from
+the boundary directly.
+
+## Results that are not included
+
+The package contains an algebraic form of all four items of Theorem 1.2: Theorem 2.8, Theorem 6.5,
+Theorem 6.8 and Corollary 6.14. It treats modules of sections over an abstract dg algebra. It does not
+prove that the Dolbeault data of a singular holomorphic foliation satisfy the hypotheses. To apply the
+theorems to a foliation on a compact complex manifold `X` one needs:
+
+* that the smooth sections of the foliation have a finite resolution by smooth vector bundles, which is a
+  result of Bismut, Shen and Wei, and that its global sections are an exact complex of projective modules
+  over the smooth functions, by partitions of unity and the theorem of Serre and Swan. The Lean form of
+  Theorem 2.8 starts from this complex of modules;
+* that the sections of the Dolbeault realization over `X` are `A ⊗ L₀`, and that `A` is projective, hence
+  flat, over the smooth functions. In Lean the first of these is part of the definition of an adapted
+  resolution;
+* that these sections are a dg Lie–Rinehart algebra over `A`, which is Proposition 3.5 for the sheaf, and
+  that the restriction to an open set commutes with the brackets and the anchors. In the theorems about `𝓛`
+  both are hypotheses. Lean constructs the structure only on `𝓐' ⊗ F`, that is, for the sections over a
+  Stein open set; the sections over `X` are not of this form in general;
+* the properties of the Lie derivative of forms along holomorphic vector fields, which are the fields of
+  `DGLieAlgebroid.FormAction`;
+* that the modules of sections over an open set are the base changes of those over `X`, and that the
+  sections of the Dolbeault realization over a Stein open set `U` are `𝓐' ⊗ F` for the sections `F` of the
+  foliation on `U`. The paper works with sheaves;
+* that the augmented complex of the global resolution stays exact for the sections over `U`. This follows
+  from the flatness of the smooth functions on `U`, see above. In Lemma 6.10 the paper proves with cutoff
+  functions that the complex is exact on stalks;
+* that over a Stein open set the sections of a finite holomorphic resolution of the foliation by vector
+  bundles of bounded rank are a resolution by projective modules over the holomorphic functions, by
+  Theorem B of Cartan. The paper works with the sheaves. The rank is bounded if the
+  open set has finitely many components;
+* that smooth functions are flat over holomorphic functions, by a theorem of Malgrange. So the anchor of
+  the foliation is injective, which is a hypothesis in the Lean form of Remark 6.9, and the sequence
+  `0 → 𝓛 → 𝓣 → 𝓝 → 0` of the foliation, the vector fields and the normal module is exact, which is a
+  hypothesis in the Lean form of the first part of Proposition 7.2, `isQuasiIso_cone`. The second part,
+  `isQuasiIso_cone_comparison`, does not need it. In Corollary 6.14 it is used for the exactness of the
+  smooth form of the holomorphic resolution. Exactness on global sections also uses partitions of unity.
+
+That the brackets are continuous and local is not stated, and there are no sheaves: Lemma 6.12, Theorem 6.13
+and Corollary 6.14 are proved for the modules of sections over one open set. Apart from the results in the
+table, nothing of the paper is formalized. In particular the package omits the ∞-representations of Section
+2, the matched pairs of Sections 3 and 4, the obstruction theory of Section 5, the relative deformation
+algebra of Lemma 6.4, which also occurs in Remark 6.9, the triangular acyclicity of Lemma 6.6, the
+convolution algebra of Lemma 6.7, and the counterexample of Remark 6.3. Example 6.17 is treated over
+polynomials, not over holomorphic functions. Of Theorem 6.8 it is proved that the comparisons between two
+structures are quasi-isomorphisms, but not that the first components of the simplices of positive dimension
+are. Of Proposition 7.2 the package has the quasi-isomorphisms, but not that the cone is a cohesive module
+and not the simplicial maps of cones.
+
+## Source
+
+The manuscript and the full record of the checks and reviews are in the private source repository.
+[Lean revision](https://github.com/andyzengmath/singularfol/tree/2de11df2482c538f37be7bdc9ecdc1d4e3873b37/hol_fol/lean) ·
+[Verification record](https://github.com/andyzengmath/singularfol/blob/2de11df2482c538f37be7bdc9ecdc1d4e3873b37/hol_fol/reviews/2026-12-27-lean-local-comparison/README.md)

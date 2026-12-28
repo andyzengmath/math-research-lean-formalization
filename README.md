@@ -1,5 +1,24 @@
 # Mathematical research in Lean
 
+## Global Dolbeault L∞ algebroid resolutions of singular holomorphic foliations
+
+The [holomorphic foliations project](hol-fol/) formalizes the algebraic form
+of the main theorem of a paper in preparation by Jonathan Block, Zhaoting Wei
+and Qingyun Zeng. An adapted resolution of a dg Lie algebroid carries an
+L∞ algebroid structure for which the resolution is a strict morphism. The
+space of these structures is contractible, and so is the space of comparisons
+between two of them. The geometric input enters as hypotheses, and no human
+has reviewed the project.
+[Theorem index](hol-fol/README.md#main-theorem-index) ·
+[Verification](hol-fol/README.md#verification) ·
+[Results that are not included](hol-fol/README.md#results-that-are-not-included)
+
+```sh
+cd hol-fol
+lake exe cache get
+lake --wfail build
+```
+
 ## K₋₁ of Banach rings
 
 The [Banach ring project](banach-ring-ktheory/) proves two theorems of
