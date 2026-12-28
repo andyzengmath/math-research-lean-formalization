@@ -1,5 +1,23 @@
 # Mathematical research in Lean
 
+## K₋₁ of Banach rings
+
+The [Banach ring project](banach-ring-ktheory/) proves two theorems of
+Ko Aoki. The inclusion of the constant functions induces an isomorphism
+$K_{-1}(E)\to K_{-1}(C([0,1];E))$ of algebraic $K$-groups for every Banach
+ring $E$. For a filtered colimit of Banach rings, the canonical map from the
+colimit of the groups $K_{-1}$ to $K_{-1}$ of the colimit is injective. The Lean proof is
+elementary and different from Aoki's. It compares Laurent polynomials with
+absolutely summable Laurent series.
+[Aoki's preprint](https://arxiv.org/abs/2409.09651v1) ·
+[Results and verification](banach-ring-ktheory/README.md#results-and-verification)
+
+```sh
+cd banach-ring-ktheory
+lake exe cache get
+lake --wfail build
+```
+
 ## Positive sectional curvature on S² × S²
 
 The [rotation commutator project](s2xs2-positive-curvature/) constructs
