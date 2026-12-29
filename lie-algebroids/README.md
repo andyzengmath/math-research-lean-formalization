@@ -98,7 +98,9 @@ lake env leanchecker --verbose GlobalResolutions.AffineHolonomy
 ## Results and verification
 
 The [Lean workflow review](docs/LEAN-WORKFLOW-REVIEW.md) covers source
-checks, independent review, and compact progress reports for M365 and Lean.
+checks, independent review and compact progress reports. The optional
+[specialist workflow](docs/LEAN-WORKFLOW-REVIEW.md#optional-lean-specialists)
+supports M365 and the current host's native agent API.
 
 The [edge holonomy proof](https://github.com/andyzengmath/singularfol/commit/464139f66094c7b93023a13768596aa88dde80c6)
 and its [independent review](https://github.com/andyzengmath/singularfol/commit/10023a62e5b5f0d15f31f8de1634d73b6f15d796)

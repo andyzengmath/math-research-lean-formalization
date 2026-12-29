@@ -1,12 +1,65 @@
 # Lean formalization workflow review
 
-**Keep the long mathematical work in M365 and the proof checks in Lean.**
+**Choose one specialist for each bounded task and verify the proposed proof in Lean.**
 Codex can coordinate one claim at a time using a short progress report,
 then open the precise evidence needed for a proof edit or acceptance decision.
 
 This review covers the three-paper library at
 [revision `8eaa6e8`](https://github.com/andyzengmath/math-research-lean-formalization/tree/8eaa6e8b394fb0f97a9465d3d87d131432b987aa/lie-algebroids).
 The [proof guide](../README.md#results-and-verification) records the mathematical scope.
+
+## Optional Lean specialists
+
+The [coordinator](../lean_workflow.py) sends one specialist's instructions,
+a question and the UTF-8 files you select. A native agent can handle the
+whole assignment without an M365 account. The [host instructions](../AGENTS.md)
+describe dispatch and recovery. You can also build the library directly
+with the [Lake commands](#local-checks).
+
+Use Python 3.10 or later. Install the complete Deep Think skill in
+`~/.agents/skills/deep-think`, including `scripts/` for local packet and
+receipt handling. Install the Lean skills you need in the host's skill
+directory. The toolkit includes `lean-workflow` and `lean-naming-style`.
+The `debug` and `formalize` phases use separately installed `lean4` and
+`aris:lean-formalize` skills. [Deep Think](https://github.com/andyzengmath/deep-think)
+and [Lean specialist toolkit](https://github.com/scottnarmstrong/LeanAutoformalizationSkills).
+
+From `lie-algebroids`, check which skills are installed and try one naming
+review. Give each new assignment a unique action ID.
+
+```sh
+python -B -X utf8 lean_workflow.py plan
+python -B -X utf8 lean_workflow.py plan style
+python -B -X utf8 lean_workflow.py run style --backend native --action edge-names-01 --source GlobalResolutions/AffineHolonomy.lean --prompt "Check the names and namespace. Cite one exact declaration."
+python -B -X utf8 lean_workflow.py status edge-names-01
+```
+
+- `--backend native` skips M365 discovery. The CLI returns a packet
+  and a `message`. An agent host sends that message to a fresh worker,
+  binds the returned ID with `attach` and imports the full answer with
+  `collect`. A shell on its own stops at the handoff.
+- `--backend auto` is the default. Use it when authorized to send the
+  selected inputs to M365 and spend credits. It checks the live catalog
+  through `m365-copilot-api` and Deep Think's `ensemble-ultra` profile.
+  A missing CLI, unavailable account or missing capability selects the
+  native route and reports the reason. `--backend m365` requires M365.
+  Collect the original M365 request with `collect ACTION --wait`. A busy
+  dispatcher or uncertain launch pauses further dispatch.
+- For an independent statement review, use `run statement` with
+  `--candidate FILE`, one `--scope ID` per obligation, the manuscript
+  excerpts as `--source FILE` and a question explaining each scope.
+  A stale source, incomplete delivery or inconclusive grade fails the
+  check. Review the evidence and verify the result in Lean.
+
+After setting up the pinned Lake package, run a focused kernel replay or
+audit the library and its example. Both commands keep full logs under
+`deep-think-transcripts/` and return a compact summary.
+
+```sh
+python -B -X utf8 lean_workflow.py check GlobalResolutions.AffineHolonomy --replay
+python -B -X utf8 lean_workflow.py check --audit --example examples/LeanAffineHolonomy.lean
+python -B -X utf8 -m unittest test_lean_workflow
+```
 
 ## Findings
 
@@ -20,8 +73,8 @@ The [proof guide](../README.md#results-and-verification) records the mathematica
 ## One claim from manuscript to release
 
 1. **Fix the claim.** Record the paper revision, equation, Lean name, types, quantifiers and edge cases. For affine holonomy, check the orientation from $p$ to $q$, the left equation $P'=A(\dot\gamma)P$, the initial value $P(0)=1$ and derivatives through both endpoints. [Source equation](https://github.com/andyzengmath/singularfol/blob/10023a62e5b5f0d15f31f8de1634d73b6f15d796/Liealgebroids/paper-affine-rh/affine-integration.tex#L259)
-2. **Delegate construction once.** Give M365 the complete required sources, the existing Lean interfaces and one bounded goal. Ask it to lead with the proposed declaration, exact dependencies and first unresolved obligation, followed by the proof. Keep its complete answer with the request.
-3. **Elaborate locally.** Use the pinned toolchain and manifest. Build the affected module first. During repair, give Codex the failing goal, local context and first diagnostic. Check whether an existing lemma closes it before requesting another M365 turn.
+2. **Delegate construction once.** Give the specialist the complete required sources, the existing Lean interfaces and one bounded goal. Ask it to lead with the proposed declaration, exact dependencies and first unresolved obligation, followed by the proof. Keep its complete answer with the request.
+3. **Elaborate locally.** Use the pinned toolchain and manifest. Build the affected module first. During repair, give Codex the failing goal, local context and first diagnostic. Check whether an existing lemma closes it before requesting another specialist turn.
 4. **Check fidelity and executable examples.** Compare the elaborated signature with the source. Check for extra hypotheses and assumptions hidden in structures. Here uniqueness quantifies over arbitrary competing matrices. The triangle at the singular origin still has scale $e$. [ODE](../GlobalResolutions/AffineEdgeODE.lean) · [Gauge formula](../GlobalResolutions/AffineHolonomy.lean) · [Example](../examples/LeanAffineHolonomy.lean)
 5. **Verify and publish the candidate.** Check the root, transitive axioms, examples, and kernel replays. Record the verified files and results in the research graph. Commit only publishable changes, push, and verify the remote commit before the next research action.
 6. **Audit independently.** Send a fresh reviewer the frozen candidate, required source closure and explicit review scopes. Match the returned digest and scopes to the exact input. Reconcile findings with Lean and the manuscript. Record the decision and repeat publication and remote verification. If the candidate changes, review the revised bytes. [Holonomy review](https://github.com/andyzengmath/singularfol/blob/10023a62e5b5f0d15f31f8de1634d73b6f15d796/Liealgebroids/reviews/global-algebroid-resolutions/lean-affine-holonomy-audit.md)
