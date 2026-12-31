@@ -9,15 +9,21 @@ public import Mathlib.LinearAlgebra.TensorProduct.Basis
 /-!
 # Lifting of structures and morphisms along homomorphisms of the parameters
 
-Let `φ i : 𝓑 → 𝓑' i` be a family of homomorphisms of dg algebras over a field, such as the
-restrictions of the polynomial forms on a simplex to its faces. Suppose that a structure over each
-`𝓑' i` is given, and that they are compatible: for every tuple in `𝓑 ⊗ 𝓦` there is one element of
-`𝓑 ⊗ 𝓦` whose image in `𝓑' i ⊗ 𝓦` is, for all `i`, the bracket of the images of the tuple. Then
-there is a structure over `𝓑` which induces all of them (`HolFol.StructOver.exists_lift`), and the
-same holds for morphisms (`HolFol.HomOver.exists_lift`). Both statements follow from the transfer
-theorem and from the lifting theorem for morphisms over the algebra `𝓑 ⊗ 𝓐`. For structures these
-are applied to the quotient of `𝓑 ⊗ 𝓦` by the elements which all maps `φ i ⊗ 1` and `1 ⊗ p` send to
-zero, and for morphisms to the same quotient of the target `𝓑 ⊗ 𝓦'`.
+Let `φ i : 𝓑 → 𝓑' i` be a family of homomorphisms of dg algebras over a field of characteristic
+zero, such as the restrictions of the polynomial forms on a simplex to its faces. Suppose that a
+structure over each `𝓑' i` is given, and that they are compatible: for every tuple in `𝓑 ⊗ 𝓦` there
+is one element of `𝓑 ⊗ 𝓦` whose image in `𝓑' i ⊗ 𝓦` is, for all `i`, the bracket of the images of
+the tuple. Then there is a structure over `𝓑` which induces all of them
+(`HolFol.StructOver.exists_lift`), and the same holds for morphisms (`HolFol.HomOver.exists_lift`).
+
+These theorems need the hypotheses of the transfer theorem and of the lifting theorem: the map `p`
+from `𝓦` to the target, for morphisms the map `p'` from `𝓦'` to the target, is surjective with a
+kernel which is acyclic for a finite filtration, `𝓦` is graded projective with generators in degrees
+which are bounded above, and `𝓐` has no nonzero elements of negative degree. The degrees of `𝓑` are
+nonnegative and bounded. Both statements follow from the transfer theorem and from the lifting
+theorem for morphisms over the algebra `𝓑 ⊗ 𝓐`. For structures these are applied to the quotient of
+`𝓑 ⊗ 𝓦` by the elements which all maps `φ i ⊗ 1` and `1 ⊗ p` send to zero, and for morphisms to the
+same quotient of the target `𝓑 ⊗ 𝓦'`.
 -/
 
 @[expose] public section
@@ -1019,12 +1025,15 @@ end RelQuotient
 
 variable [CharZero k]
 
-/-- **Lifting of structures.** Let structures `t i` over `𝓑' i` be given, such that for every tuple
-in `𝓑 ⊗ 𝓦` there is one element of `𝓑 ⊗ 𝓦` whose image is, for all `i`, the bracket of the images of
-the tuple. Then there is a structure over `𝓑` which induces all `t i`. -/
+/-- **Lifting of structures.** Let `𝓐` and `𝓑` have no nonzero elements of negative degree, and let
+the degrees of `𝓑` be bounded. Let `p` be surjective with a kernel which is acyclic for a finite
+filtration, and let `𝓦` be graded projective with generators in degrees which are bounded above. Let
+structures `t i` over `𝓑' i` be given, such that for every tuple in `𝓑 ⊗ 𝓦` there is one element of
+`𝓑 ⊗ 𝓦` whose image is, for all `i`, the bracket of the images of the tuple. Then there is a
+structure over `𝓑` which induces all `t i`. -/
 theorem StructOver.exists_lift (h𝓐 : 𝓐.IsNonneg) (h𝓑 : 𝓑.IsNonneg)
     (h𝓑' : ∃ K : ℤ, ∀ i, K ≤ i → 𝓑.gr i = ⊥) {𝓦 : DGModule 𝓐 W} (𝓔 : DualBasis 𝓦.toGrModule)
-    (h𝓔 : 𝓔.Bounded) {𝓜 : DGModule 𝓐 M} {ℓ : LInfAlgebroid 𝓜.toGrModule}
+    (h𝓔 : 𝓔.BoundedAbove) {𝓜 : DGModule 𝓐 M} {ℓ : LInfAlgebroid 𝓜.toGrModule}
     {hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x} {p : W →ₗ[A] M} (hp : ∀ i, ∀ x ∈ 𝓦.gr i, p x ∈ 𝓜.gr i)
     (hp' : Function.Surjective p) (hd : ∀ x, p (𝓦.d x) = 𝓜.d (p x)) {𝓝 : FilModule 𝓐 W}
     (h𝓝 : IsAcyclicKernel 𝓦 p 𝓝) (φ : ∀ i, CdgaHom 𝓑 (𝓑' i))
@@ -1054,12 +1063,15 @@ theorem StructOver.exists_lift (h𝓐 : 𝓐.IsNonneg) (h𝓑 : 𝓑.IsNonneg)
     rw [← R.pr_quo, hsp.map_q, h₂]
     exact congrArg _ (R.map_pr_words i z).symm
 
-/-- **Lifting of morphisms.** Let `L∞`-morphisms `G i` over `𝓑' i` be given, such that for every
-tuple in `𝓑 ⊗ 𝓦` there is one element of `𝓑 ⊗ 𝓦'` whose image is, for all `i`, the value of `G i` on
-the images of the tuple. Then there is an `L∞`-morphism over `𝓑` which induces all `G i`. -/
+/-- **Lifting of morphisms.** Let `𝓐` and `𝓑` have no nonzero elements of negative degree, and let
+the degrees of `𝓑` be bounded. Let `p'` be surjective with a kernel which is acyclic for a finite
+filtration, and let `𝓦` be graded projective with generators in degrees which are bounded above. Let
+`L∞`-morphisms `G i` over `𝓑' i` be given, such that for every tuple in `𝓑 ⊗ 𝓦` there is one element
+of `𝓑 ⊗ 𝓦'` whose image is, for all `i`, the value of `G i` on the images of the tuple. Then there
+is an `L∞`-morphism over `𝓑` which induces all `G i`. -/
 theorem HomOver.exists_lift (h𝓐 : 𝓐.IsNonneg) (h𝓑 : 𝓑.IsNonneg)
     (h𝓑' : ∃ K : ℤ, ∀ i, K ≤ i → 𝓑.gr i = ⊥) {𝓦 : DGModule 𝓐 W} (𝓔 : DualBasis 𝓦.toGrModule)
-    (h𝓔 : 𝓔.Bounded) {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M} {s : LInfAlgebroid 𝓦.toGrModule}
+    (h𝓔 : 𝓔.BoundedAbove) {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M} {s : LInfAlgebroid 𝓦.toGrModule}
     {hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x} {s' : LInfAlgebroid 𝓦'.toGrModule}
     {hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x} {ℓ : LInfAlgebroid 𝓜.toGrModule}
     (hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x) {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}

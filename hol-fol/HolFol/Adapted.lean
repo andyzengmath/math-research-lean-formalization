@@ -231,6 +231,36 @@ theorem Cdga.degCut_mem_posPart [IsScalarTower k A W] {𝓦 : GrModule 𝓐 W} (
 
 end PosPart
 
+/-- A graded module whose homogeneous parts are projective has homogeneous coordinates. The
+generators are the homogeneous elements. An element of degree `j` has only coordinates at the
+generators of degree `j`. -/
+theorem exists_homogeneous_coord {R X : Type*} [Ring R] [AddCommGroup X] [Module R X]
+    (𝒳 : ℤ → Submodule R X) [Decomposition 𝒳] (h : ∀ j, Module.Projective R (𝒳 j)) :
+    ∃ σ : X →ₗ[R] (Σ j, 𝒳 j) →₀ R,
+      (∀ j, ∀ x ∈ 𝒳 j, ∀ i : Σ j, 𝒳 j, i.1 ≠ j → σ x i = 0) ∧
+        ∀ x, Finsupp.linearCombination R (fun i : Σ j, 𝒳 j ↦ (i.2 : X)) (σ x) = x := by
+  classical
+  choose s hs using fun j ↦ Module.projective_def'.1 (h j)
+  let σ : X →ₗ[R] (Σ j, 𝒳 j) →₀ R := (DirectSum.toModule R ℤ _ fun j ↦
+    Finsupp.lmapDomain R R (fun g ↦ (⟨j, g⟩ : Σ j, 𝒳 j)) ∘ₗ s j) ∘ₗ
+      (decomposeLinearEquiv 𝒳).toLinearMap
+  have hσ : ∀ j (x : 𝒳 j), σ x = Finsupp.mapDomain (fun g ↦ (⟨j, g⟩ : Σ j, 𝒳 j)) (s j x) :=
+    fun j x ↦ by
+      simp only [σ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, decomposeLinearEquiv_apply]
+      rw [decompose_coe, ← lof_eq_of R, toModule_lof]
+      rfl
+  refine ⟨σ, fun j x hx i hi ↦ ?_, fun x ↦ ?_⟩
+  · rw [hσ j ⟨x, hx⟩, Finsupp.mapDomain_of_notMem_range]
+    rintro ⟨g, rfl⟩
+    exact hi rfl
+  · induction x using Decomposition.inductionOn 𝒳 with
+    | zero => simp only [map_zero]
+    | add x y hx hy => simp only [map_add, hx, hy]
+    | @homogeneous j x =>
+      rw [hσ, Finsupp.linearCombination_mapDomain]
+      refine Eq.trans ?_ (congrArg (𝒳 j).subtype (LinearMap.congr_fun (hs j) x))
+      exact (Finsupp.apply_linearCombination R (𝒳 j).subtype id (s j x)).symm
+
 /-- An adapted resolution `p : 𝓦 → 𝓜`. The module `𝓦` is the extension of a graded projective module
 `V` over `A₀`, which lies in the degrees `t-r, …, t`, and `𝓜` is the extension of a module `L₀` over
 `A₀`, which lies in degree `t`. The differential of `𝓦` is `d₀` up to terms of positive form degree,
@@ -700,38 +730,26 @@ section
 universe v
 
 omit [IsScalarTower k A M] [Algebra k A₀] [IsScalarTower k A₀ A] in
-/-- The generators of the projective module `V` over `A₀` are generators of `𝓦` over `𝓐`. The index
-set of the generators lies in the universe of `V`. -/
+/-- The generators of the projective module `V` over `A₀` are generators of `𝓦` over `𝓐`, and their
+degrees are at most `t`. The index set of the generators lies in the universe of `V`. -/
 theorem exists_dualBasis {V' : Type v} [AddCommGroup V'] [Module A₀ V']
     (R : AdaptedResolution A₀ V' L₀ t 𝓦 𝓜) (h : 𝓐.IsFormAlgebra A₀) :
-    ∃ 𝓑 : DualBasis.{_, _, _, v} 𝓦.toGrModule, ∀ i, t - R.r ≤ 𝓑.deg i ∧ 𝓑.deg i ≤ t := by
-  classical
-  choose s hs using fun j ↦ Module.projective_def'.1 (R.projective j)
+    ∃ 𝓑 : DualBasis.{_, _, _, v} 𝓦.toGrModule, ∀ i, 𝓑.deg i ≤ t := by
   -- the coordinates on `V`
-  obtain ⟨σ, hσ⟩ : ∃ σ : V' →ₗ[A₀] ((Σ j, R.gr j) →₀ A), ∀ j (v : R.gr j),
-      σ v = Finsupp.mapRange.linearMap (Algebra.linearMap A₀ A)
-        (Finsupp.mapDomain (fun g ↦ (⟨j, g⟩ : Σ j, R.gr j)) (s j v)) := by
-    refine ⟨(DirectSum.toModule A₀ ℤ ((Σ j, R.gr j) →₀ A) fun j ↦
-      Finsupp.mapRange.linearMap (Algebra.linearMap A₀ A) ∘ₗ
-        Finsupp.lmapDomain A₀ A₀ (fun g ↦ (⟨j, g⟩ : Σ j, R.gr j)) ∘ₗ s j) ∘ₗ
-          (decomposeLinearEquiv R.gr).toLinearMap, fun j v ↦ ?_⟩
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, decomposeLinearEquiv_apply]
-    rw [decompose_coe, ← lof_eq_of A₀, toModule_lof]
-    rfl
+  obtain ⟨τ, hτ0, hτe⟩ := exists_homogeneous_coord R.gr R.projective
+  let σ : V' →ₗ[A₀] ((Σ j, R.gr j) →₀ A) :=
+    Finsupp.mapRange.linearMap (Algebra.linearMap A₀ A) ∘ₗ τ
+  have hσ (v : V') (i : Σ j, R.gr j) : σ v i = algebraMap A₀ A (τ v i) := rfl
   have hσ0 : ∀ j (v : R.gr j) (i : Σ j, R.gr j), i.1 ≠ j → σ v i = 0 := fun j v i hi ↦ by
-    rw [hσ, Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply,
-      Finsupp.mapDomain_of_notMem_range, map_zero]
-    rintro ⟨g, rfl⟩
-    exact hi rfl
-  have hσ1 : ∀ j (v : R.gr j) (i : Σ j, R.gr j), σ v i ∈ 𝓐.gr 0 := fun j v i ↦ by
-    rw [hσ, Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply]
-    exact h.algebraMap_mem _
+    rw [hσ, hτ0 j v v.2 i hi, map_zero]
+  have hσ1 : ∀ j (v : R.gr j) (i : Σ j, R.gr j), σ v i ∈ 𝓐.gr 0 := fun j v i ↦
+    h.algebraMap_mem _
   have hσe : ∀ v, Finsupp.linearCombination A (fun i : Σ j, R.gr j ↦ R.incV i.2) (σ v) =
       R.incV v := by
     have aux : ∀ f : (Σ j, R.gr j) →₀ A₀, Finsupp.linearCombination A
         (fun i : Σ j, R.gr j ↦ R.incV i.2)
           (Finsupp.mapRange.linearMap (Algebra.linearMap A₀ A) f) =
-        Finsupp.linearCombination A₀ (fun i : Σ j, R.gr j ↦ R.incV i.2) f := by
+        R.incV (Finsupp.linearCombination A₀ (fun i : Σ j, R.gr j ↦ (i.2 : V')) f) := by
       intro f
       induction f using Finsupp.induction_linear with
       | zero => simp only [map_zero]
@@ -739,15 +757,8 @@ theorem exists_dualBasis {V' : Type v} [AddCommGroup V'] [Module A₀ V']
       | single i r =>
         rw [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single,
           Finsupp.linearCombination_single, Finsupp.linearCombination_single,
-          Algebra.linearMap_apply, algebraMap_smul]
-    intro v
-    induction v using Decomposition.inductionOn R.gr with
-    | zero => simp only [map_zero]
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | @homogeneous j v =>
-      rw [hσ, aux, Finsupp.linearCombination_mapDomain]
-      refine Eq.trans ?_ (congrArg (R.incV ∘ₗ (R.gr j).subtype) (LinearMap.congr_fun (hs j) v))
-      exact (Finsupp.apply_linearCombination A₀ (R.incV ∘ₗ (R.gr j).subtype) id (s j v)).symm
+          Algebra.linearMap_apply, algebraMap_smul, map_smul]
+    exact fun v ↦ (aux _).trans (congrArg R.incV (hτe v))
   -- the coordinates on `W`
   obtain ⟨coord, hcoord⟩ : ∃ coord : W →ₗ[A] ((Σ j, R.gr j) →₀ A),
       ∀ a v, coord (a • R.incV v) = a • σ v := by
@@ -761,14 +772,14 @@ theorem exists_dualBasis {V' : Type v} [AddCommGroup V'] [Module A₀ V']
     induction z using TensorProduct.inductionOn with
     | tmul b v => rw [equivW_tmul, ← mul_smul, e, e, mul_smul]
     | add x y hx hy => rw [map_add, smul_add, map_add, map_add, hx, hy, map_add, map_add, smul_add]
-  have hdeg : ∀ i : Σ j, R.gr j, (i.2 : V') = 0 ∨ (t - R.r ≤ i.1 ∧ i.1 ≤ t) := fun i ↦ by
-    by_cases hi : t - R.r ≤ i.1 ∧ i.1 ≤ t
+  have hdeg : ∀ i : Σ j, R.gr j, (i.2 : V') = 0 ∨ i.1 ≤ t := fun i ↦ by
+    by_cases hi : i.1 ≤ t
     · exact .inr hi
     · exact .inl ((Submodule.mem_bot A₀).1 ((R.gr_eq_bot i.1 (by omega)).le i.2.2))
   refine ⟨{
     I := Σ j, R.gr j
     e := fun i ↦ R.incV i.2
-    deg := fun i ↦ if t - R.r ≤ i.1 ∧ i.1 ≤ t then i.1 else t
+    deg := fun i ↦ if i.1 ≤ t then i.1 else t
     coord := coord
     e_mem := fun i ↦ ?_
     coord_mem := fun {m x} hx i ↦ ?_
@@ -776,16 +787,16 @@ theorem exists_dualBasis {V' : Type v} [AddCommGroup V'] [Module A₀ V']
   · rcases hdeg i with hi | hi
     · rw [hi, map_zero]; exact zero_mem _
     · rw [ite_eq_left hi]; exact R.incV_mem i.2.2
-  · have key : x ∈ (𝓐.gr (m - if t - R.r ≤ i.1 ∧ i.1 ≤ t then i.1 else t)).comap
+  · have key : x ∈ (𝓐.gr (m - if i.1 ≤ t then i.1 else t)).comap
         ((FunLike.evalLinearMap A ((Σ j, R.gr j) →₀ A) i ∘ₗ coord).restrictScalars k) := by
       refine R.mem_of_mem_gr hx fun l j hl a ha v hv ↦ ?_
-      change coord (a • R.incV v) i ∈ 𝓐.gr (m - if t - R.r ≤ i.1 ∧ i.1 ≤ t then i.1 else t)
+      change coord (a • R.incV v) i ∈ 𝓐.gr (m - if i.1 ≤ t then i.1 else t)
       rw [hcoord, _root_.smul_apply, smul_eq_mul]
       have h0 := hσ0 j ⟨v, hv⟩ i
       have h1 := hσ1 j ⟨v, hv⟩ i
       simp only at h0 h1
       rcases eq_or_ne i.1 j with hij | hij
-      · by_cases hj : t - R.r ≤ j ∧ j ≤ t
+      · by_cases hj : j ≤ t
         · rw [hij, ite_eq_left hj, show m - j = l + 0 by omega]
           exact SetLike.mul_mem_graded ha h1
         · rw [R.gr_eq_bot j (by omega), Submodule.mem_bot] at hv
@@ -796,18 +807,8 @@ theorem exists_dualBasis {V' : Type v} [AddCommGroup V'] [Module A₀ V']
     induction z using TensorProduct.inductionOn with
     | tmul a v => rw [equivW_tmul, hcoord, map_smul, hσe]
     | add x y hx hy => simp only [map_add, hx, hy]
-  · change t - R.r ≤ (if t - R.r ≤ i.1 ∧ i.1 ≤ t then i.1 else t) ∧
-      (if t - R.r ≤ i.1 ∧ i.1 ≤ t then i.1 else t) ≤ t
+  · change (if i.1 ≤ t then i.1 else t) ≤ t
     split <;> omega
-
-omit [IsScalarTower k A M] [Algebra k A₀] [IsScalarTower k A₀ A] in
-/-- The source of an adapted resolution is graded projective, with generators in a bounded range of
-degrees. The index set of the generators lies in the universe of `V`. -/
-theorem exists_bounded_dualBasis {V' : Type v} [AddCommGroup V'] [Module A₀ V']
-    (R : AdaptedResolution A₀ V' L₀ t 𝓦 𝓜) (h : 𝓐.IsFormAlgebra A₀) :
-    ∃ 𝓑 : DualBasis.{_, _, _, v} 𝓦.toGrModule, 𝓑.Bounded :=
-  let ⟨𝓑, h𝓑⟩ := R.exists_dualBasis h
-  ⟨𝓑, _, _, h𝓑⟩
 
 end
 
@@ -889,7 +890,7 @@ theorem exists_lInfAlgebroid [Algebra ℚ k] (h : 𝓐.IsFormAlgebra A₀)
       (ℓ.StrictAnchor → s.StrictAnchor ∧ ∀ n > R.r + 2, ∀ c ∈ ar 𝓦.gr n, s.q c = 0) := by
   obtain ⟨𝓑, h𝓑⟩ := R.exists_dualBasis h
   obtain ⟨𝓝, h𝓝⟩ := R.exists_isAcyclicKernel h
-  obtain ⟨s, hs, hp⟩ := exists_transfer h.isNonneg 𝓑 ⟨_, _, h𝓑⟩ ℓ R.p R.p_mem R.p_surjective
+  obtain ⟨s, hs, hp⟩ := exists_transfer h.isNonneg 𝓑 ⟨_, h𝓑⟩ ℓ R.p R.p_mem R.p_surjective
     (fun x ↦ by rw [R.p_d, hℓ]) h𝓝
   refine ⟨s, hs, hp, fun hQ ↦ ?_⟩
   have hsQ : s.StrictAnchor := fun a x y c ↦ by
@@ -937,7 +938,7 @@ theorem exists_lInfAlgebroid [Algebra ℚ k] (h : 𝓐.IsFormAlgebra A₀)
       exact LinearMap.congr_fun (hom_ext_ar (f := f ∘ₗ mulι (a • (x : W)))
         (g := (1 * i).negOnePow • (Algebra.lsmul k k W a ∘ₗ f ∘ₗ mulι (x : W)))
           fun l c hc ↦ key j x x.2 l c hc) c
-  have := IsLin.eq_zero_of_deg 𝓑 (b := -1) (fun i ↦ (h𝓑 i).2) hfh hfl (n := n)
+  have := IsLin.eq_zero_of_deg 𝓑 (b := -1) h𝓑 hfh hfl (n := n)
     (fun j hj ↦ R.gr_eq_bot_of_lt h (by omega)) hc
   rwa [hf n c hc, ite_eq_left rfl] at this
 
@@ -971,7 +972,7 @@ theorem relative_acyclicity [Algebra ℚ k] (h : 𝓐.IsFormAlgebra A₀) {t' : 
     LinearMap.ext fun c ↦ by
       have := hg c
       rwa [hK, Submodule.mem_bot] at this
-  obtain ⟨g, hg, hgf⟩ := (acyclic_funModule h.isNonneg 𝓑 ⟨_, _, h𝓑⟩ h𝓝.acyclic n).exists_d_eq
+  obtain ⟨g, hg, hgf⟩ := (acyclic_funModule h.isNonneg 𝓑 ⟨_, h𝓑⟩ h𝓝.acyclic n).exists_d_eq
     hK' hf' hd'
   refine ⟨g, fun i x hx ↦ (h𝓝.mem_gr.1 (hg.1 i x hx)).1, hg.2.1, hg.2.2, fun c ↦ ?_, fun c ↦ ?_⟩
   · induction c using Decomposition.inductionOn (GSym.gr 𝓦.gr) with

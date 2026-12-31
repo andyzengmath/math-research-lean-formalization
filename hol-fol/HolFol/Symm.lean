@@ -250,8 +250,8 @@ structure DualBasis (𝓦 : GrModule 𝓐 W) where
 
 namespace DualBasis
 
-/-- The degrees of the generators lie in a bounded range. -/
-def Bounded (𝓑 : DualBasis 𝓦) : Prop := ∃ a b : ℤ, ∀ i, a ≤ 𝓑.deg i ∧ 𝓑.deg i ≤ b
+/-- The degrees of the generators are bounded above. -/
+def BoundedAbove (𝓑 : DualBasis 𝓦) : Prop := ∃ b : ℤ, ∀ i, 𝓑.deg i ≤ b
 
 /-- The linear map of degree `m` over the graded algebra which is determined by values `y i` for the
 generators: `x ↦ ∑ i, (-1) ^ (m |xᵢ|) xᵢ y i`, where `xᵢ` are the coordinates of `x`. -/
@@ -267,6 +267,11 @@ theorem sg_mul_of_mem {i : ℤ} {a : A} (ha : a ∈ 𝓐.gr i) (m : ℤ) (b : A)
 theorem extend_apply (𝓑 : DualBasis 𝓦) (m : ℤ) (y : 𝓑.I → N) (x : W) :
     𝓑.extend m y x = (𝓑.coord x).sum fun i a ↦ sg 𝓐.gr m a • y i := by
   rfl
+
+theorem extend_add (𝓑 : DualBasis 𝓦) (m : ℤ) (y z : 𝓑.I → N) :
+    𝓑.extend m (y + z) = 𝓑.extend m y + 𝓑.extend m z :=
+  LinearMap.ext fun x ↦ by
+    simp only [LinearMap.add_apply, extend_apply, Pi.add_apply, smul_add, Finsupp.sum_add]
 
 theorem extend_smul (𝓑 : DualBasis 𝓦) (m : ℤ) (y : 𝓑.I → N) {i : ℤ} {a : A} (ha : a ∈ 𝓐.gr i)
     (x : W) : 𝓑.extend m y (a • x) = (m * i).negOnePow • a • 𝓑.extend m y x := by

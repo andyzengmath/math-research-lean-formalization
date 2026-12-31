@@ -6,7 +6,9 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 /-!
 # Smooth matrix-valued functions
 
-Products, determinants and adjugates of matrices whose entries are smooth near a point.
+Sums, products, determinants and adjugates of matrices whose entries are smooth near a point have
+entries that are smooth near this point. Two functions that are continuous near a point and agree on
+a set that is dense near it agree near this point.
 -/
 
 @[expose] public section
@@ -14,19 +16,15 @@ Products, determinants and adjugates of matrices whose entries are smooth near a
 noncomputable section
 
 open Filter Topology
-open scoped ContDiff Matrix
+open scoped Matrix
 
 namespace Resolution
 
-variable {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y]
-  [NormedSpace ℝ Y] {p : X} {l m n : Type}
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {p : X} {l m n : Type}
 
 namespace SmoothMatrix
 
 theorem const (M : Matrix m n ℝ) : SmoothMatrix (fun _ : X ↦ M) p := fun _ _ ↦ .const _
-
-theorem congr {M N : X → Matrix m n ℝ} (h : SmoothMatrix M p) (e : N =ᶠ[𝓝 p] M) :
-    SmoothMatrix N p := fun i j ↦ (h i j).congr <| e.mono fun x hx ↦ by simp only [hx]
 
 theorem add {M N : X → Matrix m n ℝ} (hM : SmoothMatrix M p) (hN : SmoothMatrix N p) :
     SmoothMatrix (fun x ↦ M x + N x) p := fun i j ↦ (hM i j).add (hN i j)
@@ -73,11 +71,10 @@ theorem adjugate [Fintype n] [DecidableEq n] {M : X → Matrix n n ℝ} (hM : Sm
     simpa using SmoothNear.const _
   · simpa [Matrix.updateRow_ne h] using hM a b
 
-theorem comp {M : Y → Matrix m n ℝ} {q : X → Y} (hM : SmoothMatrix M (q p))
-    (hq : SmoothNear q p) : SmoothMatrix (fun x ↦ M (q x)) p := fun i j ↦ (hM i j).comp hq
-
-theorem continuousAt {M : X → Matrix m n ℝ} (hM : SmoothMatrix M p) (i : m) (j : n) :
-    ContinuousAt (fun x ↦ M x i j) p := (hM i j).contDiffAt.continuousAt
+/-- A matrix that is smooth near `p` is smooth near all points near `p`. -/
+theorem eventually [Finite m] [Finite n] {M : X → Matrix m n ℝ} (h : SmoothMatrix M p) :
+    ∀ᶠ q in 𝓝 p, SmoothMatrix M q :=
+  eventually_all.mpr fun i ↦ eventually_all.mpr fun j ↦ (h i j).eventually
 
 end SmoothMatrix
 

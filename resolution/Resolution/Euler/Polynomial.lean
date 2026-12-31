@@ -92,17 +92,8 @@ private theorem fderiv_normal_euler {k : ℕ} {h : E × Coord c → ℝ}
 /-- The derivative along the Euler field is `∑ yᵢ ∂/∂yᵢ`. -/
 private theorem fderiv_euler (h : E × Coord c → ℝ) (x : E × Coord c) :
     fderiv ℝ h x (euler x) = ∑ i, x.2 i * fderiv ℝ h x (0, Pi.single i 1) := by
-  have split : euler x = ∑ i, x.2 i • ((0, Pi.single i 1) : E × Coord c) := by
-    refine Prod.ext ?_ ?_
-    · simp [euler, Prod.fst_sum]
-    · simpa [euler, Prod.snd_sum] using pi_eq_sum_univ' x.2
-  rw [split, map_sum]
+  rw [euler, vertical_eq_sum, map_sum]
   simp only [map_smul, smul_eq_mul]
-
-/-- The value of a polynomial of degree zero is its coefficient. -/
-private theorem value_C (f : smoothOn V) {x : E × Coord c} (hx : x.1 ∈ V) :
-    value (C f : Poly V c) x = f.1 ⟨x.1, hx⟩ := by
-  simp [value_of_mem _ hx, fibre]
 
 /-- The polynomial `r ∑ Xᵢ Pᵢ` has the value `r ∑ yᵢ Pᵢ(s, y)` at `(s, y)`. -/
 private theorem value_C_mul_sum (r : ℝ) (P : Fin c → Poly V c) {x : E × Coord c} (hx : x.1 ∈ V) :

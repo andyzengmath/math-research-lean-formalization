@@ -10,7 +10,8 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 * `HolFol.Cdga k A`: the structure of a graded-commutative dg algebra on `A`, graded by `ℤ`, with a
   differential of degree one;
 * `HolFol.GrModule 𝓐 W`, `HolFol.DGModule 𝓐 W`: graded and dg modules;
-* `HolFol.LInfAlgebroid 𝓐 𝓦`: the structure of an `L∞`-algebroid, in the shifted convention.
+* `HolFol.LInfAlgebroid 𝓦`: the structure of an `L∞`-algebroid on the graded module `𝓦` over `𝓐`, in
+  the shifted convention.
 
 ## The shifted convention
 

@@ -42,6 +42,10 @@ theorem continuous_radius : Continuous (radius (c := c)) := by
 
 private theorem radius_nonneg (y : Coord c) : 0 ≤ radius y := Real.sqrt_nonneg _
 
+/-- A nonzero normal vector divided by its radius has radius one. -/
+theorem radius_inv_smul {y : Coord c} (hy : y ≠ 0) : radius ((radius y)⁻¹ • y) = 1 := by
+  rw [radius_smul (inv_nonneg.mpr (radius_nonneg y)), inv_mul_cancel₀ (mt radius_eq_zero.mp hy)]
+
 /-- Every coordinate is at most the radius in absolute value. -/
 private theorem abs_le_radius (y : Coord c) (i : Fin c) : |y i| ≤ radius y :=
   Real.abs_le_sqrt <|
@@ -273,6 +277,8 @@ private theorem isBigO_polar (x : E × Coord c) :
     exact inv_mul_le_one_of_le₀ (abs_le_radius y.2 i) (radius_nonneg _)
   exact h₁.prod_left (h₂.prod_left h₃)
 
+/-- Let `ρ` be flat at zero and `h` smooth. The function `|y|⁻ᵏ ρ(|y|) h(|y|, s, |y|⁻¹ • y)` of
+`(s, y)`, which vanishes for `y = 0`, is smooth. -/
 theorem contDiff_polar {ρ : ℝ → ℝ} (hρ : ContDiff ℝ ∞ ρ) (flat : FlatAlong {0} ρ)
     {h : ℝ × (E × Coord c) → ℝ} (hh : ContDiff ℝ ∞ h) (k : ℕ) :
     ContDiff ℝ ∞ fun x : E × Coord c ↦

@@ -227,7 +227,7 @@ theorem exists_succ (h : 𝓐.IsFormAlgebra A₀) {q : ℕ} (hq : 1 ≤ q)
       rwa [← Nat.cast_succ] at this)
   -- subtract a primitive
   obtain ⟨H, hH, hHq, hH'⟩ := acyclic_homModule h.forgetD.isNonneg 𝓑
-    ⟨_, _, h𝓑⟩ (R.acyclic_kerFil h.forgetD) (q := q) hG hDD hdG
+    ⟨_, h𝓑⟩ (R.acyclic_kerFil h.forgetD) (q := q) hG hDD hdG
   have hHq : ∀ x, H x ∈ R.relFil q := hHq
   have hHs : ∀ i, ∀ a ∈ 𝓐.gr i, ∀ x, H (a • x) = i.negOnePow • a • H x := fun i a ha x ↦ by
     have := hH.2 i a ha x

@@ -94,23 +94,10 @@ theorem eulerInvariantAt_of_generated {k : ℕ} {w : Fin k → ℝ}
     {Y : Fin k → E × Coord c → E × Coord c} {q : E × Coord c} (sY : ∀ i, SmoothNear (Y i) q)
     (bracket : ∀ i, ∀ᶠ x in 𝓝 q, lieBracket ℝ euler (Y i) x = w i • Y i x)
     (gen : F q = generated Y q) : EulerInvariantAt F q := by
-  intro Z sZ hZ
-  rw [gen] at hZ ⊢
-  obtain ⟨f, sf, eq⟩ := mem_generated_iff.mp hZ
-  refine mem_generated_iff.mpr ⟨fun i x ↦ fderiv ℝ (f i) x (euler x) + f i x * w i, fun i ↦ ?_, ?_⟩
-  · refine SmoothNear.add ?_ ((sf i).mul (.const _))
-    filter_upwards [sf i] with x hx
-    have se : ContDiff ℝ ∞ (euler : E × Coord c → E × Coord c) :=
-      contDiff_const.prodMk contDiff_snd
-    exact (hx.fderiv_right (m := ∞) (by simp)).clm_apply se.contDiffAt
-  · filter_upwards [eq.eventuallyEq_nhds, eventually_all.mpr sf, eventually_all.mpr sY,
-      eventually_all.mpr bracket] with x h₁ h₂ h₃ h₄
-    have near : lieBracket ℝ euler Z x = lieBracket ℝ euler (fun z ↦ ∑ i, f i z • Y i z) x := by
-      rw [lieBracket_euler, lieBracket_euler, h₁.fderiv_eq, h₁.self_of_nhds]
-    rw [near, lieBracket_euler_sum (fun i ↦ (h₂ i).differentiableAt (by simp))
-      fun i ↦ (h₃ i).differentiableAt (by simp)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [h₄ i, smul_smul, ← add_smul]
+  have inv := eulerInvariantAt_generated sY fun i ↦ by
+    rw [Germ.coe_eq.mpr (bracket i)]
+    exact Submodule.smul_mem _ (germAt (.const (w i))) (mem_generated Y q i)
+  simpa only [EulerInvariantAt, gen] using inv
 
 /-- **Euler homogenization** (Theorem 3.1). Let `F` be a module of smooth vector fields on the tube
 that is finitely generated near the point `(s₀, 0)` of the zero section and tangent to the zero

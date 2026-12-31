@@ -9,8 +9,8 @@ Let `s` be the data of an `L∞`-algebroid without the higher Jacobi identities,
 is the differential of a dg module `𝓦`. Let `𝓝` be a filtered dg submodule with acyclic graded
 pieces on which the anchors vanish and which is an ideal for the brackets, and suppose that the
 Jacobiator has values in `𝓝`. Suppose also that `k` contains the rational numbers, that `𝓐` has no
-nonzero elements of negative degree, that `𝓦` is graded projective with generators in a bounded
-range of degrees, and that the filtration of `𝓝` is finite. Then the brackets with at least two
+nonzero elements of negative degree, that `𝓦` is graded projective with generators in degrees which
+are bounded above, and that the filtration of `𝓝` is finite. Then the brackets with at least two
 inputs can be changed by multilinear maps with values in `𝓝` so that all higher Jacobi identities
 hold. This is the inductive part of the proof of Theorem `thm:adapted-transfer`: the obstruction in
 each arity is closed by the Bianchi identity, and therefore exact by relative acyclicity.
@@ -152,7 +152,7 @@ theorem Correctable.glue_jacobiator_mem {s : PreLInfAlgebroid 𝓦.toGrModule} {
 
 /-- One step of the correction. -/
 theorem exists_correction_step [Algebra ℚ k] (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.toGrModule)
-    (h𝓑 : 𝓑.Bounded) {𝓝 : FilModule 𝓐 W} (h𝓝 : 𝓝.Acyclic) {K : ℕ} (hK : 𝓝.fil K = ⊥)
+    (h𝓑 : 𝓑.BoundedAbove) {𝓝 : FilModule 𝓐 W} (h𝓝 : 𝓝.Acyclic) {K : ℕ} (hK : 𝓝.fil K = ⊥)
     {s : PreLInfAlgebroid 𝓦.toGrModule} (hs : s.Correctable 𝓝) {n : ℕ} (hn : 1 ≤ n)
     (hJ : s.JacobiLE n) :
     ∃ s' : PreLInfAlgebroid 𝓦.toGrModule, s'.Correctable 𝓝 ∧ s'.JacobiLE (n + 1) ∧ s'.Q = s.Q ∧
@@ -229,7 +229,7 @@ theorem Correctable.jacobiLE_one {s : PreLInfAlgebroid 𝓦.toGrModule} {𝓝 : 
 
 /-- The sequence of corrections. -/
 theorem Correctable.exists_seq [Algebra ℚ k] (h𝓐 : 𝓐.IsNonneg)
-    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded) {𝓝 : FilModule 𝓐 W} (h𝓝 : 𝓝.Acyclic) {K : ℕ}
+    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove) {𝓝 : FilModule 𝓐 W} (h𝓝 : 𝓝.Acyclic) {K : ℕ}
     (hK : 𝓝.fil K = ⊥) {s : PreLInfAlgebroid 𝓦.toGrModule} (hs : s.Correctable 𝓝) :
     ∃ u : ℕ → PreLInfAlgebroid 𝓦.toGrModule, (∀ n, (u n).Correctable 𝓝) ∧
       (∀ n, (u n).JacobiLE (n + 1)) ∧ (∀ n, (u n).Q = s.Q) ∧
@@ -254,7 +254,7 @@ theorem Correctable.exists_seq [Algebra ℚ k] (h𝓐 : 𝓐.IsNonneg)
 
 /-- **Correction of the higher Jacobi identities.** -/
 theorem Correctable.exists_lInfAlgebroid [Algebra ℚ k] (h𝓐 : 𝓐.IsNonneg)
-    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded) {𝓝 : FilModule 𝓐 W} (h𝓝 : 𝓝.Acyclic) {K : ℕ}
+    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove) {𝓝 : FilModule 𝓐 W} (h𝓝 : 𝓝.Acyclic) {K : ℕ}
     (hK : 𝓝.fil K = ⊥) {s : PreLInfAlgebroid 𝓦.toGrModule} (hs : s.Correctable 𝓝) :
     ∃ t : LInfAlgebroid 𝓦.toGrModule, t.Q = s.Q ∧ (∀ x, t.q (ι 𝓦.gr x) = 𝓦.d x) ∧
       IsHomog (GSym.gr 𝓦.gr) 𝓝.gr 1 (t.q - s.q) := by

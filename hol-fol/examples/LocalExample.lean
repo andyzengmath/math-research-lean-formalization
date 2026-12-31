@@ -1188,9 +1188,9 @@ theorem exists_local_comparison (c : Coeff) (b : Plane) :
           ((xyComplex ℚ).dolbeault (localChart f).isClosedBase).shift.toGrModule)
         (hs' : ∀ x, s'.q (ι _ x) = ((localChart f).source (algebraMap Coeff _ c)).shift.d x)
         (hm₁ : ∀ x, m'.q (ι _ x) =
-          ((xyComplex ℚ).dolbeault (localChart f).isClosedBase).shift.d x)
-        (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom _ R'.p))
-        (hm₂ : IsStrictHom m'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom _ S'.p)),
+          ((xyComplex ℚ).dolbeault (localChart f).isClosedBase).shift.d x),
+        IsStrictHom s'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom _ R'.p) ∧
+        IsStrictHom m'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom _ S'.p) ∧
         (∀ x, R'.p (restrictSource _ _ x) =
           restrictTarget _ _ ((globalChart.resolution c).p x)) ∧
         (∀ a x, S'.p (a ⊗ₜ x) = a ⊗ₜ (xyResolution ℚ).p x) ∧
@@ -1198,7 +1198,8 @@ theorem exists_local_comparison (c : Coeff) (b : Plane) :
           (shiftLin _ _ (restrictSource _ _)) ∧
         IsStrictHomOver (localChart f).isClosedBase.hom m.toPreLInfAlgebroid m'.toPreLInfAlgebroid
           (shiftLin _ _ (dolbeaultInc ℚ _ (XYModule ℚ))) ∧
-        IsContractibleKan (homSSet hm₁ hs' hm₂ hp') ∧
+        IsContractibleKan (homSSet hm₁ hs' (localChart f).target.shift (shiftHom _ S'.p)
+          (shiftHom _ R'.p)) ∧
         (∃ G : LInfHom m'.toPreLInfAlgebroid s'.toPreLInfAlgebroid,
           ∀ w, shiftHom _ R'.p (G.F w) = shiftHom _ S'.p (letter _ w)) ∧
         ∀ G : LInfHom m'.toPreLInfAlgebroid s'.toPreLInfAlgebroid,

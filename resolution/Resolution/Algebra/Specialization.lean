@@ -53,9 +53,9 @@ private theorem rank_le_card_of_forall_exists_ne_zero [IsDomain R] {p q : Type} 
   simpa using LinearMap.finrank_le_finrank_of_injective inj
 
 /-- Vectors in the range of a matrix with distinct leading positions bound its rank from below. -/
-private theorem card_le_rank_of_leading {k p q α : Type} [Field k] [Fintype p] [Fintype q]
-    [LinearOrder α] (key : p → α) (inj : Function.Injective key) (M : Matrix p q k)
-    (s : Finset p) (u : p → q → k) (ne : ∀ t ∈ s, (M *ᵥ u t) t ≠ 0)
+private theorem card_le_rank_of_leading {k p q α : Type} [Field k] [Fintype q] [LinearOrder α]
+    (key : p → α) (inj : Function.Injective key) (M : Matrix p q k) (s : Finset p)
+    (u : p → q → k) (ne : ∀ t ∈ s, (M *ᵥ u t) t ≠ 0)
     (zero : ∀ t ∈ s, ∀ t', key t < key t' → (M *ᵥ u t) t' = 0) : s.card ≤ M.rank := by
   classical
   have ind : LinearIndependent k fun t : s ↦ M *ᵥ u t := by

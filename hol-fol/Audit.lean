@@ -62,6 +62,20 @@ universe u
 #check @StrictTransfer.isQuasiIso_inc
 #check @StrictTransfer.exists_retraction
 #check @StrictTransfer.not_exists_isStrictHom
+#check @LInfAlgebroidCat.exists_isResolution_ofComplex
+#check @LInfAlgebroidCat.isDegreewiseFinite_ofComplex
+#check @LInfAlgebroidCat.exists_isResolution
+#check @LInfAlgebroidCat.IsResolution.isContractibleKan_mapSSet
+#check @LInfAlgebroidCat.IsResolution.nonempty_hom
+#check @LInfAlgebroidCat.nonempty_unique_simplex
+#check @LInfAlgebroidCat.IsResolution.comp_augmentation
+#check @LInfAlgebroidCat.toDerivations
+#check @LInfAlgebroidCat.isTerminalOfDerivations
+#check @LInfAlgebroidCat.exists_iso_mapPoly
+#check @LInfHom.eq_of_injective_anchor
+#check @LInfHom.ofInjectiveAnchor
+#check @nonempty_homSSet_iso_mapSSet
+#check @isContractibleKan_mapSSet
 
 /-! ## The definitions, spelled out -/
 
@@ -166,6 +180,28 @@ end Dolbeault
 
 end Definitions
 
+section Resolutions
+
+variable {k A : Type u} [Field k] [CharZero k] [CommRing A] [Algebra k A]
+
+-- a geometric resolution of a module of derivations
+example (X : LInfAlgebroidCat (Cdga.ofComm k A)) (𝔣 : Submodule A (Derivation k A A)) :
+    X.IsResolution 𝔣 ↔ Module.Projective A X.carrier ∧ (∀ i, 0 ≤ i → X.dg.gr i = ⊥) ∧
+      LinearMap.range X.str.anchor = 𝔣 ∧
+      ∀ x, X.dg.d x = 0 → X.str.anchor x = 0 → ∃ y, X.dg.d y = x :=
+  ⟨fun h ↦ ⟨h.projective, h.gr_eq_bot, h.range_anchor, h.exact⟩,
+    fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
+
+-- the morphisms of the category, and the simplices of the mapping spaces
+example (X Y : LInfAlgebroidCat (Cdga.ofComm k A)) :
+    (X ⟶ Y) = LInfHom X.str.toPreLInfAlgebroid Y.str.toPreLInfAlgebroid := rfl
+example (X Y : LInfAlgebroidCat (Cdga.ofComm k A)) (n : ℕ) :
+    (mapSSet X.str_ι Y.str_ι).obj (op ⦋n⦌) =
+      LInfHom (X.str.tensor (formCdga k n) X.str_ι).toPreLInfAlgebroid
+        (Y.str.tensor (formCdga k n) Y.str_ι).toPreLInfAlgebroid := rfl
+
+end Resolutions
+
 -- the property proved for the two simplicial sets
 example (X : SSet.{u}) : IsContractibleKan X ↔
     ∀ (n : ℕ) (β : (∂Δ[n] : SSet.{u}) ⟶ X), ∃ σ : Δ[n] ⟶ X, ∂Δ[n].ι ≫ σ = β := Iff.rfl
@@ -213,6 +249,15 @@ example (X : SSet.{u}) (h : IsContractibleKan X) : Nonempty (X _⦋0⦌) := by
 #print axioms exists_dolbeault_realization
 #print axioms isContractibleKan_local_comparisons
 #print axioms StrictTransfer.not_exists_isStrictHom
+#print axioms LInfAlgebroidCat.exists_isResolution_ofComplex
+#print axioms LInfAlgebroidCat.exists_isResolution
+#print axioms LInfAlgebroidCat.IsResolution.isContractibleKan_mapSSet
+#print axioms LInfAlgebroidCat.nonempty_unique_simplex
+#print axioms LInfAlgebroidCat.IsResolution.comp_augmentation
+#print axioms LInfAlgebroidCat.isTerminalOfDerivations
+#print axioms LInfAlgebroidCat.exists_iso_mapPoly
+#print axioms LInfHom.eq_of_injective_anchor
+#print axioms isContractibleKan_mapSSet
 
 open Lean Elab Command in
 /- Axioms of every declaration of every module of the library. -/

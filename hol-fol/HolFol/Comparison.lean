@@ -125,9 +125,9 @@ theorem AdaptedResolution.exists_comparison [Algebra ℚ k] (h : 𝓐.IsFormAlge
       (∀ c, R'.p (F.F c) = R.p (letter 𝓦.gr c)) →
         IsQuasiIso 𝓦 𝓦' (F.F ∘ₗ ι 𝓦.gr) := by
   refine ⟨?_, fun F hF ↦ ?_⟩
-  · obtain ⟨𝓑, h𝓑⟩ := R.exists_bounded_dualBasis h
+  · obtain ⟨𝓑, h𝓑⟩ := R.exists_dualBasis h
     obtain ⟨𝓝, h𝓝⟩ := R'.exists_isAcyclicKernel h
-    exact LInfHom.exists_lift h.isNonneg 𝓑 h𝓑 hs hs' hp' R'.p_surjective h𝓝 hp.toLInfHom
+    exact LInfHom.exists_lift h.isNonneg 𝓑 ⟨t, h𝓑⟩ hs hs' hp' R'.p_surjective h𝓝 hp.toLInfHom
   · refine (R.isQuasiIso h).of_comp (R'.isQuasiIso h) (fun i x hx ↦ ?_) (F.map_d_letter hs hs')
       fun x ↦ ?_
     · have := F.isHomog_F i _ (ι_mem_gr hx)

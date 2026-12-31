@@ -143,6 +143,37 @@ theorem mem_gr_of_map_mem {F : Type*} [FunLike F X Y] [AddMonoidHomClass F X Y] 
   rw [← e]
   exact (decompose 𝒳 x i).2
 
+/-- The decomposition which an injective map `j : Y → X` induces on `Y`, if the image of `j`
+contains the homogeneous parts of its elements. -/
+@[instance_reducible]
+noncomputable def decompositionComap (𝒳 : ℤ → Submodule k X) [Decomposition 𝒳] {j : Y →ₗ[k] X}
+    (hj : Function.Injective j) (h : ∀ i y, ∃ y', j y' = decompose 𝒳 (j y) i) :
+    Decomposition fun i ↦ (𝒳 i).comap j :=
+  IsInternal.chooseDecomposition _ <| by
+    classical
+    have key (z : ⨁ i, (𝒳 i).comap j) (i : ℤ) :
+        (decompose 𝒳 (j (DirectSum.coeAddMonoidHom _ z)) i : X) = j (z i) := by
+      induction z using DirectSum.induction_on with
+      | zero => simp
+      | of l y =>
+        rw [DirectSum.coeAddMonoidHom_of]
+        by_cases hl : l = i
+        · subst hl
+          rw [decompose_of_mem_same 𝒳 y.2, of_eq_same]
+        · rw [decompose_of_mem_ne 𝒳 y.2 hl, of_eq_of_ne _ _ _ (Ne.symm hl)]
+          exact (map_zero j).symm
+      | add z z' hz hz' =>
+        simp only [map_add, decompose_add, DirectSum.add_apply, Submodule.coe_add, hz, hz']
+    refine ⟨fun z z' e ↦ DFinsupp.ext fun i ↦ Subtype.ext (hj ?_), fun y ↦ ?_⟩
+    · rw [← key, ← key, e]
+    · choose y' hy' using fun i ↦ h i y
+      refine ⟨∑ i ∈ (decompose 𝒳 (j y)).support, of (fun i ↦ (𝒳 i).comap j) i
+        ⟨y' i, Submodule.mem_comap.2 (by rw [hy']; exact SetLike.coe_mem _)⟩, hj ?_⟩
+      rw [map_sum, map_sum]
+      refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans (sum_support_decompose 𝒳 (j y))
+      rw [DirectSum.coeAddMonoidHom_of]
+      exact hy' i
+
 end Homogeneous
 
 section GSym

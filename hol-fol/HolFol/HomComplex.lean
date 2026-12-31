@@ -8,9 +8,10 @@ public import HolFol.Symm
 A `HolFol.FilModule 𝓐 N` is a dg module `N` over `𝓐` with a decreasing filtration `fil q`, such that
 elements of positive degree of `𝓐` raise the filtration. It is `Acyclic` if every graded piece of
 the filtration is acyclic. We prove that this property passes to the module of multilinear maps
-`𝓦 × ⋯ × 𝓦 → N`, for a graded projective module `𝓦` with generators in a bounded range of degrees.
-This is the main step of Lemma `lem:relative-acyclicity` of the paper, where the filtration is by
-form degree. The lemma itself is `HolFol.AdaptedResolution.relative_acyclicity`.
+`𝓦 × ⋯ × 𝓦 → N`, if `𝓐` has no nonzero elements of negative degree and `𝓦` is graded projective with
+generators in degrees which are bounded above. This is the main step of Lemma
+`lem:relative-acyclicity` of the paper, where the filtration is by form degree. The lemma itself is
+`HolFol.AdaptedResolution.relative_acyclicity`.
 -/
 
 @[expose] public section
@@ -254,15 +255,49 @@ theorem homModule_apply_mem_fil_succ (𝓑 : DualBasis 𝓦.toGrModule) {m : ℤ
   · exact 𝓝.smul_fil hc (h i hi)
   · exact 𝓝.smul_fil_succ (by omega) hc (hq _)
 
+/-- The linear map of degree `m` with the values `y i` for the generators is homogeneous. -/
+theorem extend_mem_homModule_gr (𝓑 : DualBasis 𝓦.toGrModule) {m : ℤ} {y : 𝓑.I → N}
+    (hy : ∀ i, y i ∈ 𝓝.gr (𝓑.deg i + m)) : 𝓑.extend m y ∈ (homModule 𝓦 𝓝).gr m :=
+  ⟨𝓑.isHomog_extend 𝓝.smul_gr hy, fun _ _ ha x ↦ 𝓑.extend_smul _ y ha x⟩
+
+theorem extend_mem_homModule_fil (𝓑 : DualBasis 𝓦.toGrModule) (m : ℤ) {q : ℕ} {y : 𝓑.I → N}
+    (hy : ∀ i, y i ∈ 𝓝.fil q) : 𝓑.extend m y ∈ (homModule 𝓦 𝓝).fil q := fun x ↦ by
+  rw [𝓑.extend_apply]
+  exact sum_mem fun i _ ↦ 𝓝.smul_mem_fil _ (hy i)
+
+/-- If the values for the generators lie in the step `q` of the filtration and are zero in the
+degrees at least `s`, then the linear map sends all elements of degree at least `s` to the step
+`q + 1`. -/
+theorem extend_apply_mem_fil_succ (𝓑 : DualBasis 𝓦.toGrModule) (m : ℤ) {q : ℕ} {y : 𝓑.I → N}
+    (hy : ∀ i, y i ∈ 𝓝.fil q) {s : ℤ} (hs : ∀ i, s ≤ 𝓑.deg i → y i = 0) {j : ℤ} (hj : s ≤ j) {x : W}
+    (hx : x ∈ 𝓦.gr j) : 𝓑.extend m y x ∈ 𝓝.fil (q + 1) := by
+  rw [𝓑.extend_apply]
+  refine sum_mem fun i _ ↦ ?_
+  by_cases hi : s ≤ 𝓑.deg i
+  · simp only [hs i hi, smul_zero, zero_mem]
+  · exact 𝓝.smul_fil_succ (by omega) (sg_mem (𝓑.coord_mem hx i) _) (hy i)
+
+/-- The same property of the differential of the linear map. -/
+theorem d_extend_apply_mem_fil_succ (𝓑 : DualBasis 𝓦.toGrModule) {m : ℤ} {q : ℕ} {y : 𝓑.I → N}
+    (hy : ∀ i, y i ∈ 𝓝.gr (𝓑.deg i + m)) (hyq : ∀ i, y i ∈ 𝓝.fil q) {s : ℤ}
+    (hs : ∀ i, s ≤ 𝓑.deg i → y i = 0) {j : ℤ} (hj : s ≤ j) {x : W} (hx : x ∈ 𝓦.gr j) :
+    (homModule 𝓦 𝓝).d (𝓑.extend m y) x ∈ 𝓝.fil (q + 1) := by
+  have hH := extend_mem_homModule_gr (𝓝 := 𝓝) 𝓑 hy
+  rw [homModule_d_apply 𝓦 𝓝 hH]
+  exact sub_mem (𝓝.d_fil (hH.1 _ _ hx) (extend_apply_mem_fil_succ 𝓑 m hyq hs hj hx))
+    (units_smul_mem _ _ (extend_apply_mem_fil_succ 𝓑 m hyq hs (by omega) (𝓦.d_mem hx)))
+
 /-- One step in the proof of relative acyclicity: if `G` maps the generators of degree larger than
 `t` to the step `q + 1` of the filtration, then this can be achieved for the generators of degree
-`t` by subtracting a boundary. -/
+`t` by subtracting the boundary of a linear map which is zero on the other generators. -/
 theorem acyclic_homModule_step (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.toGrModule) (h𝓝 : 𝓝.Acyclic)
     {m : ℤ} {q : ℕ} {G : W →ₗ[k] N} (hG : G ∈ (homModule 𝓦 𝓝).gr m) (hq : ∀ x, G x ∈ 𝓝.fil q)
     (hdG : ∀ x, (homModule 𝓦 𝓝).d G x ∈ 𝓝.fil (q + 1)) {t : ℤ}
     (h : ∀ i, t < 𝓑.deg i → G (𝓑.e i) ∈ 𝓝.fil (q + 1)) :
-    ∃ H ∈ (homModule 𝓦 𝓝).gr (m - 1), H ∈ (homModule 𝓦 𝓝).fil q ∧
-      ∀ i, t ≤ 𝓑.deg i → (G - (homModule 𝓦 𝓝).d H) (𝓑.e i) ∈ 𝓝.fil (q + 1) := by
+    ∃ y : 𝓑.I → N, (∀ i, y i ∈ 𝓝.gr (𝓑.deg i + (m - 1))) ∧ (∀ i, y i ∈ 𝓝.fil q) ∧
+      (∀ i, 𝓑.deg i ≠ t → y i = 0) ∧
+      ∀ i, t ≤ 𝓑.deg i →
+        (G - (homModule 𝓦 𝓝).d (𝓑.extend (m - 1) y)) (𝓑.e i) ∈ 𝓝.fil (q + 1) := by
   have hy : ∀ i, ∃ y ∈ 𝓝.gr (𝓑.deg i + (m - 1)), y ∈ 𝓝.fil q ∧ (𝓑.deg i ≠ t → y = 0) ∧
       (𝓑.deg i = t → G (𝓑.e i) - 𝓝.d y ∈ 𝓝.fil (q + 1)) := by
     intro i
@@ -278,25 +313,15 @@ theorem acyclic_homModule_step (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.to
       exact ⟨y, by rwa [← add_sub_assoc], hyq, fun h ↦ absurd hi h, fun _ ↦ hy'⟩
     · exact ⟨0, zero_mem _, zero_mem _, fun _ ↦ rfl, fun h ↦ absurd h hi⟩
   choose y hy hyq hy0 hyt using hy
-  have hH : 𝓑.extend (m - 1) y ∈ (homModule 𝓦 𝓝).gr (m - 1) :=
-    ⟨𝓑.isHomog_extend 𝓝.smul_gr hy, fun i a ha x ↦ 𝓑.extend_smul _ y ha x⟩
-  have hHq : ∀ x, 𝓑.extend (m - 1) y x ∈ 𝓝.fil q := fun x ↦ by
-    rw [𝓑.extend_apply]
-    exact sum_mem fun i _ ↦ 𝓝.smul_mem_fil _ (hyq i)
-  have hHs : ∀ s, t < s → ∀ x ∈ 𝓦.gr s, 𝓑.extend (m - 1) y x ∈ 𝓝.fil (q + 1) := by
-    intro s hs x hx
-    rw [𝓑.extend_apply]
-    refine sum_mem fun i _ ↦ ?_
-    by_cases hi : 𝓑.deg i = t
-    · exact 𝓝.smul_fil_succ (by omega) (sg_mem (𝓑.coord_mem hx i) _) (hyq i)
-    · simp only [hy0 i hi, smul_zero, zero_mem]
-  refine ⟨_, hH, hHq, fun i hi ↦ ?_⟩
-  rw [LinearMap.sub_apply, homModule_d_apply 𝓦 𝓝 hH, ← sub_add]
-  refine add_mem ?_ (units_smul_mem _ _
-    (hHs (𝓑.deg i + 1) (by omega) _ (𝓦.d_mem (𝓑.e_mem i))))
+  refine ⟨y, hy, hyq, hy0, fun i hi ↦ ?_⟩
+  have hy1 : ∀ i, t + 1 ≤ 𝓑.deg i → y i = 0 := fun i hi ↦ hy0 i (by omega)
+  rw [LinearMap.sub_apply]
   rcases hi.lt_or_eq with hi | hi
-  · exact sub_mem (h i hi) (𝓝.d_fil (hH.1 _ _ (𝓑.e_mem i)) (hHs _ hi _ (𝓑.e_mem i)))
-  · have e : G (𝓑.e i) = 𝓑.extend m (fun j ↦ G (𝓑.e j)) (𝓑.e i) := by rw [𝓑.extend_eq hG.2]
+  · exact sub_mem (h i hi) (d_extend_apply_mem_fil_succ 𝓑 hy hyq hy1 hi (𝓑.e_mem i))
+  · rw [homModule_d_apply 𝓦 𝓝 (extend_mem_homModule_gr 𝓑 hy), ← sub_add]
+    refine add_mem ?_ (units_smul_mem _ _
+      (extend_apply_mem_fil_succ 𝓑 _ hyq hy1 (by omega) (𝓦.d_mem (𝓑.e_mem i))))
+    have e : G (𝓑.e i) = 𝓑.extend m (fun j ↦ G (𝓑.e j)) (𝓑.e i) := by rw [𝓑.extend_eq hG.2]
     rw [e, 𝓑.extend_apply, 𝓑.extend_apply, Finsupp.sum, Finsupp.sum, map_sum,
       ← Finset.sum_sub_distrib]
     refine sum_mem fun j _ ↦ ?_
@@ -314,43 +339,72 @@ theorem acyclic_homModule_step (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.to
       rw [hc, map_zero, map_zero, zero_smul, zero_smul, map_zero, sub_zero]
       exact zero_mem _
 
-/-- Relative acyclicity for linear maps: if the graded pieces of `N` are acyclic and `W` is graded
-projective with generators in a bounded range of degrees, then the graded pieces of `Hom (W, N)` are
-acyclic. -/
-theorem acyclic_homModule (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded)
+/-- Relative acyclicity for linear maps, over an algebra `𝓐` without nonzero elements of negative
+degree: if the graded pieces of `N` are acyclic and `W` is graded projective with generators in
+degrees which are bounded above, then the graded pieces of `Hom (W, N)` are acyclic. The values for
+the generators are found by descending induction on their degree. -/
+theorem acyclic_homModule (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove)
     (h𝓝 : 𝓝.Acyclic) : (homModule 𝓦 𝓝).Acyclic := by
   intro m q G hG hq hdG
-  obtain ⟨a, b, hab⟩ := h𝓑
-  have key : ∀ n : ℕ, ∃ H ∈ (homModule 𝓦 𝓝).gr (m - 1), H ∈ (homModule 𝓦 𝓝).fil q ∧
-      ∀ i, b - n < 𝓑.deg i → (G - (homModule 𝓦 𝓝).d H) (𝓑.e i) ∈ 𝓝.fil (q + 1) := by
-    intro n
-    induction n with
-    | zero =>
-      refine ⟨0, zero_mem _, zero_mem _, fun i hi ↦ ?_⟩
-      have := (hab i).2
-      simp only [Nat.cast_zero, sub_zero] at hi
-      omega
-    | succ n ih =>
-      obtain ⟨H, hH, hHq, h⟩ := ih
-      have hdH : (homModule 𝓦 𝓝).d H ∈ (homModule 𝓦 𝓝).gr m := by
-        simpa using (homModule 𝓦 𝓝).d_gr hH
-      have hd : (homModule 𝓦 𝓝).d (G - (homModule 𝓦 𝓝).d H) = (homModule 𝓦 𝓝).d G := by
-        rw [map_sub, (homModule 𝓦 𝓝).d_d hH, sub_zero]
-      obtain ⟨H', hH', hHq', h'⟩ := acyclic_homModule_step h𝓐 𝓑 h𝓝 (sub_mem hG hdH)
-        (sub_mem hq ((homModule 𝓦 𝓝).d_fil hH hHq)) (by rw [hd]; exact hdG) h
-      refine ⟨H + H', add_mem hH hH', add_mem hHq hHq', fun i hi ↦ ?_⟩
-      rw [map_add, ← sub_sub]
+  obtain ⟨b, hb⟩ := h𝓑
+  -- the values which are correct for the generators of degree larger than `b - n`
+  let T (n : ℕ) : Type _ := {y : 𝓑.I → N // (∀ i, y i ∈ 𝓝.gr (𝓑.deg i + (m - 1))) ∧
+    (∀ i, y i ∈ 𝓝.fil q) ∧ ∀ i, b - n < 𝓑.deg i →
+      (G - (homModule 𝓦 𝓝).d (𝓑.extend (m - 1) y)) (𝓑.e i) ∈ 𝓝.fil (q + 1)}
+  have step : ∀ (n : ℕ) (y : T n), ∃ y' : T (n + 1), ∀ i, b - n < 𝓑.deg i → y'.1 i = y.1 i := by
+    rintro n ⟨y, hy, hyq, h⟩
+    have hH := extend_mem_homModule_gr (𝓝 := 𝓝) 𝓑 hy
+    have hdH : (homModule 𝓦 𝓝).d (𝓑.extend (m - 1) y) ∈ (homModule 𝓦 𝓝).gr m := by
+      simpa using (homModule 𝓦 𝓝).d_gr hH
+    have hd : (homModule 𝓦 𝓝).d (G - (homModule 𝓦 𝓝).d (𝓑.extend (m - 1) y)) =
+        (homModule 𝓦 𝓝).d G := by
+      rw [map_sub, (homModule 𝓦 𝓝).d_d hH, sub_zero]
+    obtain ⟨z, hz, hzq, hz0, h'⟩ := acyclic_homModule_step h𝓐 𝓑 h𝓝 (sub_mem hG hdH)
+      (sub_mem hq ((homModule 𝓦 𝓝).d_fil hH (extend_mem_homModule_fil 𝓑 _ hyq)))
+      (by rw [hd]; exact hdG) h
+    refine ⟨⟨y + z, fun i ↦ add_mem (hy i) (hz i), fun i ↦ add_mem (hyq i) (hzq i),
+      fun i hi ↦ ?_⟩, fun i hi ↦ ?_⟩
+    · rw [𝓑.extend_add, map_add, ← sub_sub]
       refine h' i ?_
       push_cast at hi
       omega
-  obtain ⟨H, hH, hHq, h⟩ := key (b - a + 1).toNat
-  have hdH : (homModule 𝓦 𝓝).d H ∈ (homModule 𝓦 𝓝).gr m := by
+    · exact (congrArg (y i + ·) (hz0 i hi.ne')).trans (add_zero _)
+  obtain ⟨y, hy⟩ : ∃ y : ∀ n, T n, ∀ (n : ℕ) i, b - n < 𝓑.deg i → (y (n + 1)).1 i = (y n).1 i :=
+    ⟨fun n ↦ Nat.rec ⟨0, fun _ ↦ zero_mem _, fun _ ↦ zero_mem _, fun i hi ↦ by
+      have := hb i
+      simp only [Nat.cast_zero, sub_zero] at hi
+      omega⟩ (fun n y ↦ (step n y).choose) n, fun n ↦ (step n _).choose_spec⟩
+  have hy' : ∀ i (n p : ℕ), b - n < 𝓑.deg i → (y (n + p)).1 i = (y n).1 i := by
+    intro i n p hi
+    induction p with
+    | zero => rfl
+    | succ p ih => rw [← add_assoc, hy (n + p) i (by push_cast; omega), ih]
+  -- the value for a generator does not change any more after its degree has been reached
+  let Y (i : 𝓑.I) : N := (y (b - 𝓑.deg i + 1).toNat).1 i
+  have hY : ∀ i, Y i ∈ 𝓝.gr (𝓑.deg i + (m - 1)) := fun i ↦ (y _).2.1 i
+  have hYq : ∀ i, Y i ∈ 𝓝.fil q := fun i ↦ (y _).2.2.1 i
+  have hYn : ∀ (n : ℕ) i, b - n < 𝓑.deg i → Y i = (y n).1 i := fun n i hi ↦ by
+    have := hb i
+    obtain ⟨p, rfl⟩ : ∃ p, n = (b - 𝓑.deg i + 1).toNat + p :=
+      ⟨n - (b - 𝓑.deg i + 1).toNat, by omega⟩
+    exact (hy' i _ p (by omega)).symm
+  have hH := extend_mem_homModule_gr (𝓝 := 𝓝) 𝓑 hY
+  have hdH : (homModule 𝓦 𝓝).d (𝓑.extend (m - 1) Y) ∈ (homModule 𝓦 𝓝).gr m := by
     simpa using (homModule 𝓦 𝓝).d_gr hH
-  refine ⟨H, hH, hHq, FilModule.apply_mem_of_homogeneous 𝓦.gr fun s x hx ↦ ?_⟩
+  have hHq := extend_mem_homModule_fil 𝓑 (m - 1) hYq
+  refine ⟨_, hH, hHq, FilModule.apply_mem_of_homogeneous 𝓦.gr fun s x hx ↦ ?_⟩
   refine homModule_apply_mem_fil_succ 𝓑 (sub_mem hG hdH)
-    (sub_mem hq ((homModule 𝓦 𝓝).d_fil hH hHq)) (fun i _ ↦ h i ?_) hx
-  have := (hab i).1
-  omega
+    (sub_mem hq ((homModule 𝓦 𝓝).d_fil hH hHq)) (fun i _ ↦ ?_) hx
+  -- compare with the values which are correct for this generator
+  have := hb i
+  set n := (b - 𝓑.deg i + 1).toNat with hn
+  have e : 𝓑.extend (m - 1) Y = 𝓑.extend (m - 1) (y n).1 + 𝓑.extend (m - 1) (Y - (y n).1) := by
+    rw [← 𝓑.extend_add, add_sub_cancel]
+  rw [e, map_add, ← sub_sub, LinearMap.sub_apply]
+  refine sub_mem ((y n).2.2.2 i (by omega)) (d_extend_apply_mem_fil_succ 𝓑
+    (fun j ↦ sub_mem (hY j) ((y n).2.1 j)) (fun j ↦ sub_mem (hYq j) ((y n).2.2.1 j))
+    (s := 𝓑.deg i) (fun j hj ↦ ?_) le_rfl (𝓑.e_mem i))
+  exact sub_eq_zero.2 (hYn n j (by omega))
 
 end Hom
 
@@ -611,12 +665,12 @@ theorem acyclic_funModule_zero (𝓦 : DGModule 𝓐 W) {𝓝 : FilModule 𝓐 N
       exact zero_mem _
 
 /-- **Relative acyclicity** of the graded pieces. Lemma `lem:relative-acyclicity` follows from it,
-see `AdaptedResolution.relative_acyclicity`. Let `k` contain the rational numbers. If the graded
-pieces of the filtration of `N` are acyclic and `W` is graded projective with generators in a
-bounded range of degrees, then the graded pieces of the complex of symmetric multilinear maps
-`W × ⋯ × W → N` in `n` variables are acyclic. -/
+see `AdaptedResolution.relative_acyclicity`. Let `k` contain the rational numbers, and let `𝓐` have
+no nonzero elements of negative degree. If the graded pieces of the filtration of `N` are acyclic
+and `W` is graded projective with generators in degrees which are bounded above, then the graded
+pieces of the complex of symmetric multilinear maps `W × ⋯ × W → N` in `n` variables are acyclic. -/
 theorem acyclic_funModule [Algebra ℚ k] {𝓦 : DGModule 𝓐 W} {𝓝 : FilModule 𝓐 N}
-    (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded) (h𝓝 : 𝓝.Acyclic) (n : ℕ) :
+    (h𝓐 : 𝓐.IsNonneg) (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove) (h𝓝 : 𝓝.Acyclic) (n : ℕ) :
     (funModule 𝓦 𝓝 n).Acyclic := by
   induction n with
   | zero => exact acyclic_funModule_zero 𝓦 h𝓝

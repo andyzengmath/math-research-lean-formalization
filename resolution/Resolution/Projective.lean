@@ -4,14 +4,16 @@ public import Resolution.Germs
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Module.FinitePresentation
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
 # Consequences of exactness on germs
 
 An exact finite free resolution bounds the projective dimension of the stalk of the image, and
-exactness at the first resolving term identifies the smooth image with the base change of the
-polynomial image.
+exactness at the first resolving term gives a finite presentation of this stalk and identifies the
+smooth image with the base change of the polynomial image.
 -/
 
 @[expose] public section
@@ -70,27 +72,42 @@ theorem GradedComplex.projectiveDimensionLE (K : GradedComplex V c) {s : V} {y :
   exact hasProjectiveDimensionLE_range (fun i ↦ (K.d i).map (toGerm s y)) ex
     fun i hi ↦ K.rank_eq_zero i (hd.trans_lt hi)
 
+/-- The stalks of the smooth image of `A` are isomorphic to those of the smooth image of the first
+differential of a complex that starts with `A`. -/
+theorem GradedComplex.StartsWith.nonempty_imageEquiv {K : GradedComplex V c} {w₀ : Fin m → ℤ}
+    {w₁ : Fin n → ℤ} {A : Matrix (Fin m) (Fin n) (Poly V c)} (st : K.StartsWith w₀ w₁ A) (s : V)
+    (y : Coord c) :
+    Nonempty (imageAt (K.d 0) s y ≃ₗ[SmoothGerm ((s : E), y)] imageAt A s y) := by
+  obtain ⟨e₀, e₁, -, -, entry⟩ := st
+  obtain rfl : A = (K.d 0).submatrix e₀ e₁ := Matrix.ext fun a b ↦ (entry a b).symm
+  exact ⟨rangeSubmatrixEquiv ((K.d 0).map (toGerm s y)) e₀ e₁⟩
+
 /-- The projective dimension only depends on the stalk of the image. -/
 theorem ProjectiveDimensionLE.of_startsWith {K : GradedComplex V c} {w₀ : Fin m → ℤ}
     {w₁ : Fin n → ℤ} {A : Matrix (Fin m) (Fin n) (Poly V c)} (st : K.StartsWith w₀ w₁ A) {s : V}
     {y : Coord c} {d : ℕ} (h : ProjectiveDimensionLE (K.d 0) s y d) :
     ProjectiveDimensionLE A s y d := by
-  obtain ⟨e₀, e₁, -, -, entry⟩ := st
-  let S := SmoothGerm ((s : E), y)
-  have submatrix : A.map (toGerm s y) = ((K.d 0).map (toGerm s y)).submatrix e₀ e₁ := by
-    ext1 a b
-    simp [entry]
-  have eq : imageAt A s y = (imageAt (K.d 0) s y).map
-      (LinearEquiv.funCongrLeft S S e₀).toLinearMap := by
-    rw [imageAt, submatrix, Matrix.mulVecLin_submatrix, ← LinearMap.comp_assoc,
-      LinearMap.range_comp_of_range_eq_top, LinearMap.range_comp]
-    · rfl
-    · exact (LinearEquiv.funCongrLeft S S e₁.symm).range
-  have : CategoryTheory.HasProjectiveDimensionLE (ModuleCat.of S (imageAt (K.d 0) s y)) d := h
-  rw [ProjectiveDimensionLE, eq]
+  obtain ⟨e⟩ := st.nonempty_imageEquiv s y
+  have : CategoryTheory.HasProjectiveDimensionLE
+    (ModuleCat.of (SmoothGerm ((s : E), y)) (imageAt (K.d 0) s y)) d := h
   exact ModuleCat.hasProjectiveDimensionLE_of_linearEquiv
-    (M := ModuleCat.of S (imageAt (K.d 0) s y))
-    ((LinearEquiv.funCongrLeft S S e₀).submoduleMap (imageAt (K.d 0) s y)) d
+    (M := ModuleCat.of _ (imageAt (K.d 0) s y)) (N := ModuleCat.of _ (imageAt A s y)) e d
+
+/-- If a complex that starts with `A` is exact on germs at a point, then the stalk of the smooth
+image of `A` at this point is finitely presented. -/
+theorem GradedComplex.StartsWith.finitePresentation {K : GradedComplex V c} {w₀ : Fin m → ℤ}
+    {w₁ : Fin n → ℤ} {A : Matrix (Fin m) (Fin n) (Poly V c)} (st : K.StartsWith w₀ w₁ A) {s : V}
+    {y : Coord c} (ex : K.SmoothExact s y) :
+    Module.FinitePresentation (SmoothGerm ((s : E), y)) (imageAt A s y) := by
+  obtain ⟨e⟩ := st.nonempty_imageEquiv s y
+  let φ := ((K.d 0).map (toGerm s y)).mulVecLin
+  have ker : LinearMap.ker φ.rangeRestrict =
+      LinearMap.range ((K.d 1).map (toGerm s y)).mulVecLin :=
+    φ.ker_rangeRestrict.trans (LinearMap.exact_iff.mp (ex 0))
+  have : Module.FinitePresentation (SmoothGerm ((s : E), y)) (imageAt (K.d 0) s y) :=
+    Module.finitePresentation_of_surjective _ φ.surjective_rangeRestrict
+      (ker ▸ Module.Finite.iff_fg.mp inferInstance)
+  exact .of_equiv e
 
 theorem ProjectiveDimensionLE.of_imageAt_eq {q : ℕ} {A : Matrix (Fin m) (Fin n) (Poly V c)}
     {B : Matrix (Fin m) (Fin q) (Poly V c)} {s : V} {y : Coord c}
@@ -98,96 +115,79 @@ theorem ProjectiveDimensionLE.of_imageAt_eq {q : ℕ} {A : Matrix (Fin m) (Fin n
     ProjectiveDimensionLE A s y d := by
   rwa [ProjectiveDimensionLE, ← eq]
 
-/-! ### Base change of the image of a matrix
+/-! ### Base change of a module with generators
 
-Let `S` be an algebra over `R` and `A` a matrix over `R`. The base change `S ⊗[R] im A` is generated
-by the columns of `A`, and a map from it that is given on the columns by the matrix `A` over `S` is
-injective when the relations among the columns over `S` come from relations over `R`. -/
+A linear map `g : Rᵐ → M` induces a map `Sᵐ → S ⊗[R] M` over an algebra `S`. If `g` is surjective,
+then this map is surjective, and the relations over `S` are generated by the relations over `R`. -/
 
 section BaseChange
 
-variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
+variable {R : Type} [CommRing R]
 
-/-- The combination of the columns of `A` with coefficients in an `R`-algebra `S`, as an element
-of the base change to `S` of the image of `A`. -/
-private def columnSum (A : Matrix (Fin m) (Fin n) R) (z : Fin n → S) :
-    S ⊗[R] LinearMap.range A.mulVecLin :=
-  ∑ b, z b ⊗ₜ[R] A.mulVecLin.rangeRestrict (Pi.single b 1)
+/-- The tensor product with an algebra `S` of the map given by a matrix over `R` is the map given by
+the image of the matrix over `S`. -/
+theorem mulVecLin_comp_piScalarRight (A : Matrix (Fin m) (Fin n) R) (S : Type) [CommRing S]
+    [Algebra R S] :
+    (A.map (algebraMap R S)).mulVecLin.restrictScalars R ∘ₗ
+        (TensorProduct.piScalarRight R R S (Fin n)).toLinearMap =
+      (TensorProduct.piScalarRight R R S (Fin m)).toLinearMap ∘ₗ A.mulVecLin.lTensor S := by
+  refine TensorProduct.ext' fun s v ↦ funext fun a ↦ ?_
+  simp [Matrix.mulVec, dotProduct, Algebra.smul_def, Finset.sum_mul, mul_assoc]
 
-/-- A pure tensor whose second factor is `A` applied to `u` is a combination of the columns. -/
-private theorem tmul_rangeRestrict (A : Matrix (Fin m) (Fin n) R) (r : S) (u : Fin n → R) :
-    r ⊗ₜ[R] A.mulVecLin.rangeRestrict u = columnSum A fun b ↦ u b • r := by
-  have expand : u = ∑ b, u b • (Pi.single b 1 : Fin n → R) := by
-    ext i
-    simp [Pi.single_apply]
-  conv_lhs => rw [expand]
-  simp only [columnSum, map_sum, map_smul, TensorProduct.tmul_sum, TensorProduct.smul_tmul]
+variable (S : Type) [CommRing S] [Algebra R S] {M : Type} [AddCommGroup M] [Module R M]
 
-/-- Every element of the base change of the image of `A` is a combination of the columns. -/
-private theorem columnSum_surjective (A : Matrix (Fin m) (Fin n) R) :
-    Function.Surjective (columnSum (S := S) A) := by
-  intro t
-  induction t with
-  | tmul r v =>
-    obtain ⟨u, rfl⟩ := A.mulVecLin.surjective_rangeRestrict v
-    exact ⟨_, (tmul_rangeRestrict A r u).symm⟩
-  | add t t' h h' =>
-    obtain ⟨z, rfl⟩ := h
-    obtain ⟨z', rfl⟩ := h'
-    exact ⟨z + z', by simp [columnSum, TensorProduct.add_tmul, Finset.sum_add_distrib]⟩
+/-- The map `Sᵐ → S ⊗ M` that is induced by a map `g : Rᵐ → M`. -/
+def baseChangeMap (g : (Fin m → R) →ₗ[R] M) : (Fin m → S) →ₗ[S] S ⊗[R] M :=
+  g.baseChange S ∘ₗ (TensorProduct.piScalarRight R S S (Fin m)).symm.toLinearMap
 
-/-- If `A * B = 0`, the combination of the columns of `A` with coefficients `B *ᵥ w` is zero. -/
-private theorem columnSum_mulVec {A : Matrix (Fin m) (Fin n) R} {B : Matrix (Fin n) (Fin l) R}
-    (zero : A * B = 0) (w : Fin l → S) :
-    columnSum A (B.map (algebraMap R S) *ᵥ w) = 0 := by
-  have column (j : Fin l) : columnSum A (fun b ↦ B b j • w j) = 0 := by
-    have relation : A.mulVecLin.rangeRestrict (fun b ↦ B b j) = 0 :=
-      Subtype.ext (funext fun a ↦ congrFun (congrFun zero a) j)
-    rw [← tmul_rangeRestrict A (w j) fun b ↦ B b j, relation, TensorProduct.tmul_zero]
-  calc columnSum A (B.map (algebraMap R S) *ᵥ w)
-      = ∑ j, columnSum A (fun b ↦ B b j • w j) := by
-        simp only [columnSum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun b _ ↦ ?_
-        rw [← TensorProduct.sum_tmul]
-        simp [Matrix.mulVec, dotProduct, Algebra.smul_def]
-    _ = 0 := Finset.sum_eq_zero fun j _ ↦ column j
+/-- The induced map is `a ↦ ∑ᵢ aᵢ ⊗ g(eᵢ)`. -/
+theorem baseChangeMap_apply (g : (Fin m → R) →ₗ[R] M) (a : Fin m → S) :
+    baseChangeMap S g a = ∑ i, a i ⊗ₜ g (Pi.single i 1) := by
+  conv_lhs => rw [← Finset.univ_sum_single a]
+  simp [baseChangeMap]
 
-/-- The base change of the entrywise map on the image of `A` sends a combination of the columns
-to the matrix `A` over `S` applied to the coefficients. -/
-private theorem liftBaseChange_columnSum (A : Matrix (Fin m) (Fin n) R)
-    {f : LinearMap.range A.mulVecLin →ₗ[R] (Fin m → S)}
-    (hf : ∀ v a, f v a = algebraMap R S (v.1 a)) (z : Fin n → S) :
-    f.liftBaseChange S (columnSum A z) = A.map (algebraMap R S) *ᵥ z := by
-  ext a
-  have column (b : Fin n) :
-      f (A.mulVecLin.rangeRestrict (Pi.single b 1)) a = algebraMap R S (A a b) := by
-    simp [hf]
-  simp [columnSum, column, Matrix.mulVec, dotProduct, mul_comm]
+/-- Generators of `M` over `R` give generators of `S ⊗ M` over `S`. -/
+theorem baseChangeMap_surjective {g : (Fin m → R) →ₗ[R] M} (surj : Function.Surjective g) :
+    Function.Surjective (baseChangeMap S g) := by
+  rw [baseChangeMap, LinearMap.coe_comp]
+  exact (LinearMap.lTensor_surjective S surj).comp (LinearEquiv.surjective _)
 
-/-- A linear map on the base change of the image of `A` that sends a combination of the columns to
-the matrix `A` over `S` applied to the coefficients is injective if every relation among the
-columns over `S` is generated by the columns of a matrix `B` with `A * B = 0`. -/
-private theorem injective_of_columnSum {A : Matrix (Fin m) (Fin n) R}
-    {B : Matrix (Fin n) (Fin l) R} (zero : A * B = 0)
-    (ex : Function.Exact (B.map (algebraMap R S)).mulVec (A.map (algebraMap R S)).mulVec)
-    {f : S ⊗[R] LinearMap.range A.mulVecLin →ₗ[S] (Fin m → S)}
-    (hf : ∀ z, f (columnSum A z) = A.map (algebraMap R S) *ᵥ z) : Function.Injective f := by
-  refine (injective_iff_map_eq_zero f).mpr fun t ht ↦ ?_
-  obtain ⟨z, rfl⟩ := columnSum_surjective A t
-  obtain ⟨w, rfl⟩ := (ex z).mp ((hf z).symm.trans ht)
-  exact columnSum_mulVec zero w
+/-- Relations over `R` give relations over `S`. -/
+theorem baseChangeMap_mulVec {A : Matrix (Fin m) (Fin n) R} {g : (Fin m → R) →ₗ[R] M}
+    (zero : g ∘ₗ A.mulVecLin = 0) (w : Fin n → S) :
+    baseChangeMap S g (A.map (algebraMap R S) *ᵥ w) = 0 := by
+  obtain ⟨t, rfl⟩ := (TensorProduct.piScalarRight R R S (Fin n)).surjective w
+  refine (congrArg (baseChangeMap S g) (LinearMap.congr_fun
+    (mulVecLin_comp_piScalarRight A S) t)).trans ((congrArg (g.lTensor S)
+      (LinearEquiv.symm_apply_apply (TensorProduct.piScalarRight R S S (Fin m)) _)).trans ?_)
+  rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp, zero, LinearMap.lTensor_zero,
+    LinearMap.zero_apply]
+
+/-- If the columns of a matrix over `R` generate the relations between generators of `M`, then they
+generate the relations between the generators of `S ⊗ M` over `S`. -/
+theorem baseChangeMap_exact {A : Matrix (Fin m) (Fin n) R} {g : (Fin m → R) →ₗ[R] M}
+    (ex : Function.Exact A.mulVecLin g) (surj : Function.Surjective g) :
+    Function.Exact (A.map (algebraMap R S)).mulVec (baseChangeMap S g) :=
+  (Function.Exact.iff_of_ladder_linearEquiv (f₂₃ := g.lTensor S)
+    (g₂₃ := (baseChangeMap S g).restrictScalars R) (e₃ := .refl _ _)
+    (mulVecLin_comp_piScalarRight A S) (LinearMap.ext fun x ↦ congrArg (g.lTensor S)
+      (LinearEquiv.symm_apply_apply (TensorProduct.piScalarRight R S S (Fin m)) x))).mpr
+    (lTensor_exact S ex surj)
 
 end BaseChange
 
-/-- The comparison map sends a combination of the columns of `A` to the matrix of germs applied
-to the coefficients. -/
-private theorem comparison_columnSum (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V) (y : Coord c)
-    (z : Fin n → SmoothGerm ((s : E), y)) :
+/-- The comparison map sends the combination of the columns of `A` with the coefficients `z` to the
+matrix of germs applied to `z`. -/
+private theorem comparison_baseChangeMap (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V)
+    (y : Coord c) (z : Fin n → SmoothGerm ((s : E), y)) :
     letI := germAlgebra s y
-    comparison A s y (columnSum A z) = A.map (toGerm s y) *ᵥ z :=
+    comparison A s y (baseChangeMap _ A.mulVecLin.rangeRestrict z) = A.map (toGerm s y) *ᵥ z := by
   let := germAlgebra s y
-  liftBaseChange_columnSum A (f := imageToGerm A s y) (fun _ _ ↦ rfl) z
+  ext a : 1
+  have column (b : Fin n) :
+      imageToGerm A s y (A.mulVecLin.rangeRestrict (Pi.single b 1)) a = toGerm s y (A a b) :=
+    congrArg (toGerm s y) (congrFun (A.mulVec_single_one b) a)
+  simp [baseChangeMap_apply, comparison, column, Matrix.mulVec, dotProduct, mul_comm]
 
 theorem range_comparison (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V) (y : Coord c) :
     LinearMap.range (comparison A s y) = imageAt A s y := by
@@ -195,16 +195,19 @@ theorem range_comparison (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V) (y : Co
   ext v
   constructor
   · rintro ⟨t, rfl⟩
-    obtain ⟨z, rfl⟩ := columnSum_surjective A t
-    exact ⟨z, (comparison_columnSum A s y z).symm⟩
+    obtain ⟨z, rfl⟩ := baseChangeMap_surjective _ A.mulVecLin.surjective_rangeRestrict t
+    exact ⟨z, (comparison_baseChangeMap A s y z).symm⟩
   · rintro ⟨z, rfl⟩
-    exact ⟨columnSum A z, comparison_columnSum A s y z⟩
+    exact ⟨_, comparison_baseChangeMap A s y z⟩
 
 theorem comparison_injective {A : Matrix (Fin m) (Fin n) (Poly V c)}
     {B : Matrix (Fin n) (Fin l) (Poly V c)} {s : V} {y : Coord c} (zero : A * B = 0)
     (ex : Function.Exact (B.map (toGerm s y)).mulVec (A.map (toGerm s y)).mulVec) :
     Function.Injective (comparison A s y) := by
   let := germAlgebra s y
-  exact injective_of_columnSum zero ex (comparison_columnSum A s y)
+  refine (injective_iff_map_eq_zero _).mpr fun t ht ↦ ?_
+  obtain ⟨z, rfl⟩ := baseChangeMap_surjective _ A.mulVecLin.surjective_rangeRestrict t
+  obtain ⟨w, rfl⟩ := (ex z).mp ((comparison_baseChangeMap A s y z).symm.trans ht)
+  exact baseChangeMap_mulVec _ (LinearMap.ext fun v ↦ Subtype.ext (by simp [zero])) w
 
 end Resolution

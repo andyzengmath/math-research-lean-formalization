@@ -8,7 +8,9 @@ resolutions of the same dg Lie algebroid with such structures, the space of L∞
 the dg Lie algebroid is contractible as well. This also holds for the restriction of a global resolution
 to a Stein open set and the Dolbeault realization of a holomorphic resolution. An adapted resolution
 exists if a finite resolution by projective modules is given. The geometric input is not proved in Lean;
-it is listed under [Results that are not included](#results-that-are-not-included).
+it is listed under [Results that are not included](#results-that-are-not-included). A
+[separate section](#l-algebroids-over-a-commutative-algebra) is about L∞ algebroids over a commutative
+algebra and the resolutions of singular foliations.
 
 Claude Opus 5.6 wrote the Lean code and this guide. AI models reviewed the statements and the texts. No human
 has reviewed the project.
@@ -81,17 +83,39 @@ The docstrings cite the paper by the labels of its LaTeX source.
 | `thm:adapted-independence` | Theorem 6.8 | `def:derived-normal-complex` | Definition 7.1 |
 | | | `prop:normal-complex-independence` | Proposition 7.2 |
 
+## L∞ algebroids over a commutative algebra
+
+The results of this section are not part of the paper. Let `A` be a commutative algebra over a field `k`
+of characteristic zero, for example the smooth functions on a manifold, and let `𝔣` be an `A`-module of
+derivations of `A` that is closed under the commutator, for example the vector fields of a singular
+foliation. A geometric resolution of `𝔣` (`LInfAlgebroidCat.IsResolution`) is an L∞ algebroid over `A` on
+a graded projective module `X` in negative degrees for which the complex `⋯ → X⁻² → X⁻¹ → 𝔣 → 0` with the
+anchor as augmentation is exact. The modules can have any rank, and the complex can have any length.
+The module `𝔣` itself is an L∞ algebroid in degree `-1`, with the commutator and the action on `A`
+(`LInfAlgebroidCat.ofDerivations`).
+
+| Result | Lean |
+| --- | --- |
+| The L∞ algebroids over a dg algebra form a simplicial category. The simplices of its mapping spaces are the L∞ morphisms over the polynomial forms on the standard simplices | [LInfAlgebroidCat, mapSSet](HolFol/MappingSpace.lean) |
+| Every resolution of `𝔣` by projective modules underlies a geometric resolution, so geometric resolutions exist | [LInfAlgebroidCat.exists_isResolution_ofComplex, LInfAlgebroidCat.exists_isResolution](HolFol/Resolutions.lean) |
+| Let `Y` be a geometric resolution of `𝔣`, and let `X` be an L∞ algebroid on a graded projective module in negative degrees whose anchor has values in `𝔣`. The mapping space from `X` to `Y` is a contractible Kan complex. In particular there is an L∞ morphism from `X` to `Y` | [LInfAlgebroidCat.IsResolution.isContractibleKan_mapSSet, LInfAlgebroidCat.IsResolution.nonempty_hom](HolFol/Resolutions.lean) |
+| The mapping space from such an `X` to `𝔣` is a point. So the simplices of the mapping spaces between geometric resolutions commute with the augmentations | [LInfAlgebroidCat.nonempty_unique_simplex, LInfAlgebroidCat.IsResolution.comp_augmentation](HolFol/Resolutions.lean) |
+| Every L∞ algebroid over `A` has exactly one L∞ morphism to the algebroid of all derivations of `A`. Its Taylor coefficients are the anchor and the higher anchors | [LInfAlgebroidCat.toDerivations, LInfAlgebroidCat.isTerminalOfDerivations](HolFol/Resolutions.lean) |
+| Let `X` lie in negative degrees, and let `Y` have no higher anchors. The mapping space from `X` to `Y` consists of the L∞ morphisms over `A` from `X` to the connective covers of `Y ⊠ Ω(Δⁿ)`, the pullback of `Ω(Δⁿ) ⊗ Y → Ω(Δⁿ) ⊗ Der A ← Der A` | [LInfAlgebroidCat.exists_iso_mapPoly](HolFol/PolynomialMappings.lean) |
+
 ## Verification
 
 | Check | Result |
 | --- | --- |
-| `lake --wfail build` | The 34 modules and the root module, 17,936 lines of Lean, build without errors and warnings. |
-| `lake env lean Audit.lean` | All 3,321 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
+| `lake --wfail build` | The 42 modules and the root module, 20,599 lines of Lean, build without errors and warnings. |
+| `lake env lean Audit.lean` | All 3,808 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
 | `lake env lean examples/DolbeaultExample.lean`, `lake env lean examples/LocalExample.lean` | The hypotheses of the main theorems hold in two examples with forms of positive degree. |
-| `lake env leanchecker HolFol.X` for each of the 34 modules `X` | Lean's kernel accepts each module again. |
+| `lake env leanchecker HolFol.X` for each of the 42 modules `X` | Lean's kernel accepts each module again. |
 | `#lint in HolFol`, in a Lean file that imports `HolFol`, `Batteries.Linter` and `Mathlib.Tactic.Linter.Lint` | The 14 linters of Batteries and mathlib report nothing. |
 
-`leanchecker HolFol` would load all modules at once, because it reads a name as a prefix.
+`leanchecker HolFol` would load all modules at once, because it reads a name as a prefix. The Lean files are
+those of revision `eb80c610` of the private source repository, which also contains the manuscript and the
+record of the checks and reviews.
 
 ## How the statements are expressed
 
@@ -144,7 +168,8 @@ functions; the last condition says that the anchor is compatible with the differ
 brackets. `coder q` is the coderivation that `q` defines, and `q ∘ coder q = 0` contains all Jacobi
 identities. The condition of the paper that there are no higher anchors is `StrictAnchor`. An
 `LInfHom` is given by its Taylor coefficients `F : GSym 𝓦 → 𝓦'`, which are multilinear over `A`;
-`expo F` is the map of coalgebras. [Components](HolFol/Components.lean) writes out the Jacobi identities
+`expo F` is the map of coalgebras. It commutes with the brackets and is compatible with the anchors.
+[Components](HolFol/Components.lean) writes out the Jacobi identities
 with one, two and three inputs and the equations of a morphism with one and two inputs.
 
 **The Chevalley–Eilenberg algebra.** Definition 4.1 of the paper describes the same data by a
@@ -178,12 +203,35 @@ the point. The vertices of `structSSet` are the L∞ algebroids on `𝓦` with t
 which `p` is strict, and the vertices of `homSSet` are the L∞ morphisms `𝓦 → 𝓦'` over the target; this
 is [structSSet_vertices and homSSet_vertices](HolFol/Vertices.lean).
 
+**The simplicial category.** An object of `LInfAlgebroidCat 𝓐` is a dg module `X` over `𝓐` with an L∞
+algebroid on `X` whose unary bracket is the differential. An `n`-simplex of the mapping space `mapSSet` is
+an L∞ morphism over `Ω(Δⁿ) ⊗ 𝓐` between the scalar extensions. Like every `LInfHom` it is compatible with
+the anchors. In contrast to `homSSet` there is no condition over a target. For a commutative algebra `A`
+the category is the one for `Cdga.ofComm k A`, which is `A` in degree zero. All degrees are shifted: the
+homological degree `i ≥ 0` of a resolution is the degree `-(i + 1)`.
+
+**Morphisms to extensions of the target.** The last row of the table compares the mapping space with L∞
+morphisms over `A` itself. Let `Y` be an L∞ algebroid over `A` without higher anchors, and let `𝓑` be a
+nonzero algebra of parameters. [LInfAlgebroidCat.cotensor](HolFol/PolynomialMappings.lean) is `Y ⊠ 𝓑`. It
+consists of the elements of `𝓑 ⊗ Y` whose anchor is of the form `1 ⊗ D`. Its anchor is `D`, it has no
+higher anchors, and its brackets are the restrictions of those of `𝓑 ⊗ Y`.
+[LInfAlgebroidCat.connectiveCover](HolFol/PolynomialMappings.lean), also over `A`, contains the elements of
+degree at most `-2` and the cycles of degree `-1`. The simplicial set of the L∞ morphisms from `X` to the
+connective covers of `Y ⊠ Ω(Δⁿ)` is the mapping space in the paper on global L∞ algebroid resolutions, where
+the forms are the right factor: the element `s (y ⊗ ω)` there is `(-1)^(|ω| |s y|) ω ⊗ s y` here. The theorem
+compares the mapping spaces one at a time.
+
 Some hypotheses are weaker than those of the paper: the modules `V` need not be finitely generated,
 `k` is any commutative algebra over the rational numbers in the transfer theorem and in the theorem on
 the existence of comparisons, any commutative ring in the theorems on existence, on base change and on the
 Dolbeault realization, and a field of characteristic zero in the theorems on contractibility,
 and in the shifted form the target may be any L∞ algebroid, also one with higher anchors. In the
-theorems on contractibility and on vertices all rings and modules lie in one universe.
+general forms `exists_transfer`, `LInfHom.exists_lift`, `isContractibleKan_structSSet` and
+`isContractibleKan_homSSet` the resolution can have infinite length: the degrees of the generators
+must be bounded above, and the kernel of `p` must be acyclic for a finite filtration. The finite length of
+an adapted resolution is used only for `l_n = 0` for `n > r + 2`. In the theorems on contractibility and
+on vertices, and in the section on L∞ algebroids over a commutative algebra, all rings and modules lie in
+one universe.
 
 ## Structure of the proofs
 
@@ -222,17 +270,30 @@ theorems on contractibility and on vertices all rings and modules lie in one uni
   in degree zero. The file contains the explicit brackets of the paper. It also shows that the space of
   structures has infinitely many vertices, and that there are two structures for which no comparison is
   strict. The last statement depends on the polynomial coefficients; it is false over the holomorphic
-  functions. Two further examples are outside the library. Both use polynomials with one more variable for
-  `z̄`, not smooth functions. In [DolbeaultExample](examples/DolbeaultExample.lean) there are
-  forms of positive degree and the differential of the dg algebra is not zero.
-  [LocalExample](examples/LocalExample.lean) applies the Lean
-  form of Corollary 6.14 to such a model with the open set `f ≠ 0`; for `f = z̄` the restriction to it is
-  not surjective.
+  functions. Two further examples are outside the library; `lake env lean examples/DolbeaultExample.lean`
+  checks the first one. Both use polynomials with one more variable for `z̄`, not smooth functions. In
+  [DolbeaultExample](examples/DolbeaultExample.lean) there are forms of positive degree and the differential
+  of the dg algebra is not zero. [LocalExample](examples/LocalExample.lean) applies the Lean form of
+  Corollary 6.14 to such a model with the open set `f ≠ 0`; for `f = z̄` the restriction to it is not
+  surjective.
 * [Tensor](HolFol/Tensor.lean), [Extension](HolFol/Extension.lean) and [Forms](HolFol/Forms.lean)
   contain the scalar extension of L∞ algebroids and the polynomial forms. For the extension from the
   boundary, [Filling](HolFol/Filling.lean) applies the two lifting theorems over `Ω(Δⁿ) ⊗ A` to the
   quotient of `Ω(Δⁿ) ⊗ 𝓦` by the elements of `Ω(Δⁿ) ⊗ ker p` that vanish on all faces, and for
   comparisons to the same quotient of `Ω(Δⁿ) ⊗ 𝓦'`. [Contractible](HolFol/Contractible.lean) concludes.
+* [Composition](HolFol/Composition.lean) and [MappingSpace](HolFol/MappingSpace.lean) construct the
+  simplicial category of L∞ algebroids. [InjectiveAnchor](HolFol/InjectiveAnchor.lean) considers a target
+  `ℓ` in which an element with zero anchor is zero. An L∞ morphism to `ℓ` is determined by its
+  compatibility with the anchors, so there is at most one from each L∞ algebroid. Therefore every L∞
+  morphism between two resolutions of `ℓ` is a morphism over `ℓ`, and the space of all morphisms is the
+  space of comparisons. [Derivations](HolFol/Derivations.lean) and [Resolutions](HolFol/Resolutions.lean)
+  apply this to modules of derivations.
+* [Cotensor](HolFol/Cotensor.lean) constructs the elements of `𝓑 ⊗ 𝓦` with constant image in a given
+  target as an L∞ algebroid over `𝓐`, and [ConnectiveCover](HolFol/ConnectiveCover.lean) the connective
+  cover of an L∞ algebroid over a commutative algebra. In
+  [PolynomialMappings](HolFol/PolynomialMappings.lean) the restriction of the maps
+  `GSym (Ω(Δⁿ) ⊗ X) → Ω(Δⁿ) ⊗ Y` to the inputs of the form `1 ⊗ x` identifies the L∞ morphisms over the
+  forms with the L∞ morphisms over `A` from `X` to these algebroids.
 
 The paper proves Theorem 6.8 with the simplicial sets of Maurer–Cartan elements of filtered L∞ algebras
 and a theorem of Dolgushev and Rogers. The Lean proof does not use that theorem: it extends each map from
@@ -285,9 +346,3 @@ polynomials, not over holomorphic functions. Of Theorem 6.8 it is proved that th
 structures are quasi-isomorphisms, but not that the first components of the simplices of positive dimension
 are. Of Proposition 7.2 the package has the quasi-isomorphisms, but not that the cone is a cohesive module
 and not the simplicial maps of cones.
-
-## Source
-
-The manuscript and the full record of the checks and reviews are in the private source repository.
-[Lean revision](https://github.com/andyzengmath/singularfol/tree/2de11df2482c538f37be7bdc9ecdc1d4e3873b37/hol_fol/lean) ·
-[Verification record](https://github.com/andyzengmath/singularfol/blob/2de11df2482c538f37be7bdc9ecdc1d4e3873b37/hol_fol/reviews/2026-12-27-lean-local-comparison/README.md)

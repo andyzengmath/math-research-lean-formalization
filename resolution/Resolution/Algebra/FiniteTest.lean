@@ -113,9 +113,8 @@ theorem finite_setOf_rank_slotMatrix (c : ℕ) {m n : ℕ} (w₀ : Fin m → ℤ
   exact mem
 
 /-- Exact matrices over a domain stay exact over its field of fractions. -/
-private theorem exact_map_fractionRing {R l m n : Type} [CommRing R] [IsDomain R] [Fintype l]
-    [Fintype m] [Fintype n] {M : Matrix l m R} {N : Matrix m n R}
-    (ex : Function.Exact N.mulVec M.mulVec) :
+private theorem exact_map_fractionRing {R l m n : Type} [CommRing R] [IsDomain R] [Fintype m]
+    [Fintype n] {M : Matrix l m R} {N : Matrix m n R} (ex : Function.Exact N.mulVec M.mulVec) :
     Function.Exact (N.map (algebraMap R (FractionRing R))).mulVec
       (M.map (algebraMap R (FractionRing R))).mulVec := by
   classical
@@ -138,16 +137,14 @@ private theorem exact_map_fractionRing {R l m n : Type} [CommRing R] [IsDomain R
     have ne : ι r ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors r.2
     exact ⟨(ι r)⁻¹ • (ι ∘ t), by rw [Matrix.mulVec_smul, map, hy, inv_smul_smul₀ ne]⟩
   · rintro ⟨y, rfl⟩
-    have zero : M * N = 0 := Matrix.ext_of_mulVec_single fun j ↦ by
-      rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
-      exact (ex _).mpr ⟨_, rfl⟩
+    have zero : M * N = 0 := mul_eq_zero_of_exact_mulVec ex
     rw [Matrix.mulVec_mulVec, ← Matrix.map_mul, zero]
     simp
 
 /-- A composition of matrices over a field that vanishes is exact if the ranks add up to the
 dimension of the space in the middle. -/
-private theorem exact_of_rank_add_rank {k l m n : Type} [Field k] [Fintype l] [Fintype m]
-    [Fintype n] {M : Matrix l m k} {N : Matrix m n k} (zero : M * N = 0)
+private theorem exact_of_rank_add_rank {k l m n : Type} [Field k] [Fintype m] [Fintype n]
+    {M : Matrix l m k} {N : Matrix m n k} (zero : M * N = 0)
     (h : M.rank + N.rank = Fintype.card m) : Function.Exact N.mulVec M.mulVec := by
   classical
   have le : LinearMap.range N.mulVecLin ≤ LinearMap.ker M.mulVecLin := by
@@ -174,9 +171,7 @@ private theorem exists_forall_exact_map {R : Type} [CommRing R] [IsDomain R] {c 
   obtain ⟨g, hg, rankN⟩ := exists_forall_rank_slotMatrix_eq hN
   refine ⟨f * g, mul_ne_zero hf hg, fun k _ φ ne ↦ ?_⟩
   rw [map_mul] at ne
-  have zero : A * N = 0 := Matrix.ext_of_mulVec_single fun j ↦ by
-    rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
-    exact (ex _).mpr ⟨_, rfl⟩
+  have zero : A * N = 0 := mul_eq_zero_of_exact_mulVec ex
   refine (exact_iff_slotMatrix (hA.map φ) (hN.map φ)).mpr fun D ↦ exact_of_rank_add_rank ?_ ?_
   · rw [← slotMatrix_mul (hA.map φ) (hN.map φ), ← Matrix.map_mul, zero]
     ext

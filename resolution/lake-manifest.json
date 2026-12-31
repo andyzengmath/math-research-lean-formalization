@@ -5,6 +5,15 @@
   {
    "type": "path",
    "scope": "",
+   "name": "holFol",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../hol-fol",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
    "name": "submersion",
    "manifestFile": "lake-manifest.json",
    "inherited": false,

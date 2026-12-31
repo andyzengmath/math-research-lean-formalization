@@ -10,10 +10,11 @@ public import Mathlib.LinearAlgebra.TensorProduct.Pi
 /-!
 # Minimal finite free resolutions
 
-Let `M` be the image of the first matrix of an exact sequence of finite free modules. If the entries
-of all later matrices annihilate a module `N`, then `Torᵢ(N, M)` is a power of `N`. If the entries
-of the last nonzero matrix lie in a proper ideal, the projective dimension of `M` is the length of
-the sequence.
+Let `M` be the image of the first matrix of an exact sequence `F₀ ← F₁ ← F₂ ← ⋯` of finite free
+modules. If the entries of all later matrices annihilate a module `N`, then `Torᵢ(N, M)` is the
+power of `N` whose exponent is the rank of `Fᵢ₊₁`. If `F_{d+1}` is the last nonzero module and the
+entries of the matrix from `F_{d+1}` to `F_d` lie in a proper ideal, the projective dimension of
+`M` is `d`.
 -/
 
 @[expose] public section
@@ -27,40 +28,41 @@ namespace Resolution
 
 variable {R : Type} [CommRing R] {rank : ℕ → ℕ}
 
-/-- The chain complex of finite free modules whose differentials are the matrices after the first
-one. -/
+/-- The chain complex of finite free modules whose differentials are all matrices of an exact
+sequence; its term of degree zero is the target of the first matrix. -/
 def freeComplex (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
     (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) : ChainComplex (ModuleCat R) ℕ :=
-  ChainComplex.of (fun i ↦ ModuleCat.of R (Fin (rank (i + 1)) → R))
-    (fun i ↦ ModuleCat.ofHom (D (i + 1)).mulVecLin)
-    fun i ↦ ModuleCat.hom_ext (LinearMap.ext fun v ↦ (ex (i + 1)).apply_apply_eq_zero v)
+  ChainComplex.of (fun i ↦ ModuleCat.of R (Fin (rank i) → R))
+    (fun i ↦ ModuleCat.ofHom (D i).mulVecLin)
+    fun i ↦ ModuleCat.hom_ext (LinearMap.ext fun v ↦ (ex i).apply_apply_eq_zero v)
 
-/-- The differentials of `freeComplex` are the matrices after the first one. -/
+/-- The differentials of `freeComplex` are the given matrices. -/
 theorem freeComplex_d (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
     (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) (i : ℕ) :
-    (freeComplex D ex).d (i + 1) i = ModuleCat.ofHom (D (i + 1)).mulVecLin :=
-  ChainComplex.of_d (fun i ↦ ModuleCat.of R (Fin (rank (i + 1)) → R))
-    (fun i ↦ ModuleCat.ofHom (D (i + 1)).mulVecLin) i
+    (freeComplex D ex).d (i + 1) i = ModuleCat.ofHom (D i).mulVecLin :=
+  ChainComplex.of_d (fun i ↦ ModuleCat.of R (Fin (rank i) → R))
+    (fun i ↦ ModuleCat.ofHom (D i).mulVecLin) i
 
-/-- The free resolution of the image of the first matrix by the later matrices. -/
+/-- The free resolution of a module `M` by the matrices of an exact sequence, given a surjection `ε`
+onto `M` whose kernel is the image of the first matrix. -/
 def freeResolution (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
-    (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) :
-    ProjectiveResolution (ModuleCat.of R (LinearMap.range (D 0).mulVecLin)) where
+    (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) {M : Type} [AddCommGroup M]
+    [Module R M] {ε : (Fin (rank 0) → R) →ₗ[R] M} (surj : Function.Surjective ε)
+    (hε : Function.Exact (D 0).mulVec ε) : ProjectiveResolution (ModuleCat.of R M) where
   complex := freeComplex D ex
   projective n := by
-    change Projective (ModuleCat.of R (Fin (rank (n + 1)) → R))
+    change Projective (ModuleCat.of R (Fin (rank n) → R))
     exact ModuleCat.projective_of_categoryTheory_projective _
-  π := (ChainComplex.toSingle₀Equiv _ _).symm
-    ⟨ModuleCat.ofHom (D 0).mulVecLin.rangeRestrict, by
-      rw [freeComplex_d]
-      exact ModuleCat.hom_ext (LinearMap.ext fun v ↦ Subtype.ext ((ex 0).apply_apply_eq_zero v))⟩
+  π := (ChainComplex.toSingle₀Equiv _ _).symm ⟨ModuleCat.ofHom ε, by
+    rw [freeComplex_d]
+    exact ModuleCat.hom_ext (LinearMap.ext fun v ↦ hε.apply_apply_eq_zero v)⟩
   quasiIso := ⟨fun n ↦ by
     cases n with
     | zero =>
       rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
       · refine ⟨(ShortComplex.moduleCat_exact_iff _).mpr fun v hv ↦ ?_,
-          (ModuleCat.epi_iff_surjective _).mpr (D 0).mulVecLin.surjective_rangeRestrict⟩
-        obtain ⟨w, hw⟩ := (ex 0 v).mp (congrArg Subtype.val hv)
+          (ModuleCat.epi_iff_surjective _).mpr surj⟩
+        obtain ⟨w, hw⟩ := (hε v).mp hv
         exact ⟨w, (congrArg (fun f ↦ f.hom w) (freeComplex_d D ex 0)).trans hw⟩
       · exact (freeComplex D ex).shape 0 0 (by simp)
       all_goals rfl
@@ -69,9 +71,29 @@ def freeResolution (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
         HomologicalComplex.exactAt_iff' _ (n + 1 + 1) (n + 1) n (by simp) (by simp),
         ShortComplex.moduleCat_exact_iff]
       intro v hv
-      obtain ⟨w, hw⟩ := (ex (n + 1) v).mp
+      obtain ⟨w, hw⟩ := (ex n v).mp
         ((congrArg (fun f ↦ f.hom v) (freeComplex_d D ex n)).symm.trans hv)
       exact ⟨w, (congrArg (fun f ↦ f.hom w) (freeComplex_d D ex (n + 1))).trans hw⟩⟩
+
+/-- An exact pair of matrices stays exact if the target of the second map is replaced by its
+image. -/
+theorem exact_rangeRestrict {a b e : ℕ} {A : Matrix (Fin a) (Fin b) R}
+    {B : Matrix (Fin b) (Fin e) R} (ex : Function.Exact B.mulVec A.mulVec) :
+    Function.Exact B.mulVec A.mulVecLin.rangeRestrict :=
+  fun v ↦ Subtype.ext_iff.trans (ex v)
+
+/-- The free resolution of the image of the first matrix by the later matrices. -/
+def rangeResolution (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
+    (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) :
+    ProjectiveResolution (ModuleCat.of R (LinearMap.range (D 0).mulVecLin)) :=
+  freeResolution (rank := fun i ↦ rank (i + 1)) (fun i ↦ D (i + 1)) (fun i ↦ ex (i + 1))
+    (D 0).mulVecLin.surjective_rangeRestrict (exact_rangeRestrict (ex 0))
+
+/-- The differentials of the resolution of the image of the first matrix are the later matrices. -/
+theorem rangeResolution_d (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
+    (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) (i : ℕ) :
+    (rangeResolution D ex).complex.d (i + 1) i = ModuleCat.ofHom (D (i + 1)).mulVecLin :=
+  freeComplex_d (rank := fun i ↦ rank (i + 1)) (fun i ↦ D (i + 1)) (fun i ↦ ex (i + 1)) i
 
 /-- A matrix whose entries annihilate `N` becomes zero after the tensor product with `N`. -/
 private theorem lTensor_mulVecLin_eq_zero {m n : ℕ} {A : Matrix (Fin m) (Fin n) R} {N : Type}
@@ -105,12 +127,13 @@ theorem nonempty_tor_iso (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) 
       (ModuleCat.of R (LinearMap.range (D 0).mulVecLin))) ≅
         ModuleCat.of R (Fin (rank (i + 1)) → N)) := by
   let F := (MonoidalCategory.tensoringLeft (ModuleCat R)).obj (ModuleCat.of R N)
+  let P := rangeResolution D ex
   obtain ⟨e⟩ := nonempty_homology_iso
-    (K := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj (freeComplex D ex)) (fun j ↦ by
-      change F.map ((freeComplex D ex).d (j + 1) j) = 0
-      rw [freeComplex_d]
+    (K := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex) (fun j ↦ by
+      change F.map (P.complex.d (j + 1) j) = 0
+      rw [show P.complex.d (j + 1) j = _ from rangeResolution_d D ex j]
       exact ModuleCat.hom_ext (lTensor_mulVecLin_eq_zero (zero j))) i
-  exact ⟨(freeResolution D ex).isoLeftDerivedObj F i ≪≫ e ≪≫
+  exact ⟨P.isoLeftDerivedObj F i ≪≫ e ≪≫
     (TensorProduct.piScalarRight R R N (Fin (rank (i + 1)))).toModuleIso⟩
 
 /-- If the image of the first matrix has projective dimension less than `d`, then `Ext` vanishes in
@@ -131,18 +154,18 @@ private theorem exists_comp_mulVecLin_eq (D : ∀ i, Matrix (Fin (rank i)) (Fin 
       (Subsingleton.elim ((D 0).mulVecLin.rangeRestrict v) 0))
     exact (LinearMap.congr_fun hf w).symm
   | succ d =>
-    let P := freeResolution D ex
+    let P := rangeResolution D ex
     have cocycle : P.complex.d (d + 1 + 1) (d + 1) ≫ ModuleCat.ofHom f = 0 := by
-      rw [show P.complex.d (d + 1 + 1) (d + 1) = _ from freeComplex_d D ex (d + 1)]
+      rw [show P.complex.d (d + 1 + 1) (d + 1) = _ from rangeResolution_d D ex (d + 1)]
       exact ModuleCat.hom_ext hf
     obtain ⟨g, hg⟩ := (P.extMk_eq_zero_iff (Y := ModuleCat.of R N) (ModuleCat.ofHom f) (d + 1 + 1)
       rfl cocycle d rfl).mp (Abelian.Ext.eq_zero_of_hasProjectiveDimensionLT _ (d + 1) le_rfl)
-    rw [show P.complex.d (d + 1) d = _ from freeComplex_d D ex d] at hg
+    rw [show P.complex.d (d + 1) d = _ from rangeResolution_d D ex d] at hg
     exact ⟨g.hom, congrArg ModuleCat.Hom.hom hg⟩
 
 /-- The projective dimension of the image of the first matrix of an exact sequence with `d + 1`
-terms after the first one is exactly `d`, if the entries of its last matrix lie in a proper
-ideal. -/
+terms after the first one is exactly `d`, if the last term is not zero and the entries of the last
+matrix lie in a proper ideal. -/
 theorem projectiveDimension_range_eq (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
     (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) {d : ℕ}
     (top : ∀ i, d + 1 < i → rank i = 0) (pos : 0 < rank (d + 1)) {I : Ideal R} (hI : I ≠ ⊤)

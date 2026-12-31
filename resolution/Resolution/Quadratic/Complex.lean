@@ -1,5 +1,6 @@
 module
 
+public import Resolution.Analysis.Local
 public import Resolution.Quadratic.Regular
 public import Resolution.Germs
 public import Resolution.Relative
@@ -37,6 +38,19 @@ def gradient (B : Matrix (Fin n) (Fin n) (smoothOn V)) (i : Fin n) : Poly V n :=
 /-- The quadratic forms have rank at least `n - 1` at every parameter. -/
 def CorankLEOne (B : Matrix (Fin n) (Fin n) (smoothOn V)) : Prop :=
   ∀ s : V, n ≤ (B.map (evalAt s)).rank + 1
+
+/-- Diagonal forms with at most one zero on the diagonal at every parameter have corank at most
+one. -/
+theorem corankLEOne_diagonal {d : Fin n → smoothOn V}
+    (h : ∀ s, ∃ i, ∀ j, j ≠ i → (d j).1 s ≠ 0) : CorankLEOne (Matrix.diagonal d) := by
+  intro s
+  obtain ⟨i, hi⟩ := h s
+  have le := Fintype.card_subtype_mono (· ≠ i) (fun j ↦ (d j).1 s ≠ 0) hi
+  have card : Fintype.card {j // j ≠ i} = Fintype.card (Fin n) - 1 := Set.card_ne_eq i
+  rw [card, Fintype.card_fin] at le
+  have rank := Matrix.rank_diagonal fun j ↦ evalAt s (d j)
+  rw [Matrix.diagonal_map (map_zero _)]
+  exact Nat.le_add_of_sub_le (le.trans rank.ge)
 
 /-- The covector `B(ξ, ·)` over the smooth germs at a point of the tube. -/
 def germCovector (B : Matrix (Fin n) (Fin n) (smoothOn V)) (s : V) (y : Coord n) :
@@ -116,19 +130,6 @@ private theorem exists_basis_map {R : Type} [CommRing R] (φ : ℝ →+* R)
   rw [Module.Basis.map_apply, Pi.basisFun_apply]
   exact congrFun (Matrix.mulVec_single_one _ i) a
 
-/-- Exactness of a pair of matrices does not depend on the numbering of the frames. -/
-private theorem exact_submatrix_iff {R : Type} [CommRing R] {a b e a' b' e' : Type} [Fintype b]
-    [Fintype e] [Fintype b'] [Fintype e'] (M : Matrix a b R) (N : Matrix b e R) (ρ : a' ≃ a)
-    (σ : b' ≃ b) (τ : e' ≃ e) :
-    Function.Exact (N.submatrix σ τ).mulVec (M.submatrix ρ σ).mulVec ↔
-      Function.Exact N.mulVec M.mulVec := by
-  have square {a b a' b' : Type} [Fintype b] [Fintype b'] (M : Matrix a b R) (ρ : a' ≃ a)
-      (σ : b' ≃ b) : (M.submatrix ρ σ).mulVecLin ∘ₗ (LinearEquiv.funCongrLeft R R σ).toLinearMap =
-        (LinearEquiv.funCongrLeft R R ρ).toLinearMap ∘ₗ M.mulVecLin := by
-    refine LinearMap.ext fun v ↦ (M.submatrix_mulVec_equiv _ ρ σ).trans ?_
-    exact congrArg (fun u ↦ (M *ᵥ u) ∘ ρ) (funext fun i ↦ congrArg v (σ.apply_symm_apply i))
-  exact Function.Exact.iff_of_ladder_linearEquiv (square N σ τ) (square M ρ σ)
-
 /-- On the zero module contraction is exact in every positive degree. -/
 theorem contract_exact_zero {R : Type} [CommRing R] (f : Module.Dual R (Fin 0 → R))
     (k : ℕ) : Function.Exact (contract f (k + 1)) (contract f k) := by
@@ -199,6 +200,14 @@ theorem value_gradient (B : Matrix (Fin n) (Fin n) (smoothOn V)) (i : Fin n)
     value (gradient B i) x = ∑ j, (B i j).1 ⟨x.1, h⟩ * x.2 j := by
   simp [value_of_mem _ h, fibre, gradient]
 
+/-- The components of the covector of a family of diagonal forms. -/
+theorem value_gradient_diagonal {b : Fin n → smoothOn V} (i : Fin n) (s : V) (y : Coord n) :
+    value (gradient (Matrix.diagonal b) i) ((s : E), y) = (b i).1 s * y i := by
+  have eq : gradient (Matrix.diagonal b) i = C (b i) * X i := by
+    simp [gradient, Matrix.diagonal_apply, apply_ite C]
+  rw [eq, value_of_mem _ s.2]
+  simp [fibre]
+
 /-- The vertical derivative of a component of the covector is given by the coefficients. -/
 theorem fderiv_value_gradient (B : Matrix (Fin n) (Fin n) (smoothOn V)) (i : Fin n)
     (s : V) (y η : Coord n) :
@@ -226,12 +235,8 @@ theorem linearIndependent_fderiv {r : ℕ} {e : Fin r → Fin n} {s : V}
 
 /-- A polynomial that does not vanish at a point has an invertible germ there. -/
 theorem isUnit_toGerm {P : Poly V n} {s : V} {y : Coord n}
-    (h : value P ((s : E), y) ≠ 0) : IsUnit (toGerm s y P) := by
-  have smooth := smoothNear_value P s y
-  refine IsUnit.of_mul_eq_one (germAt (smooth.inv h)) ?_
-  refine (germAt_eq_iff (hf := smooth.mul (smooth.inv h)) (hg := .const 1)).mpr ?_
-  filter_upwards [smooth.contDiffAt.continuousAt.eventually_ne h] with x hx
-  exact mul_inv_cancel₀ hx
+    (h : value P ((s : E), y) ≠ 0) : IsUnit (toGerm s y P) :=
+  isUnit_germAt (hf := smoothNear_value P s y) h
 
 /-- The contraction with `B(ξ, ·)` is exact over smooth germs in every exterior degree at least
 two, at every point of the tube. -/

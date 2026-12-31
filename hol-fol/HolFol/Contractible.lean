@@ -12,9 +12,14 @@ This is the algebraic form of Theorem `thm:adapted-independence`. The `n`-simpli
 `HolFol.structSSet` are the structures of an `L∞`-algebroid on `Ω (Δ ^ n) ⊗ 𝓦` whose unary bracket
 is the differential of `Ω (Δ ^ n) ⊗ 𝓦` and for which `1 ⊗ p` is a strict morphism, and the
 `n`-simplices of `HolFol.homSSet` are the `L∞`-morphisms over `𝓜` between the scalar extensions of
-two structures. Here `Ω (Δ ^ n)` is the algebra of polynomial forms. We prove that every map from
-the boundary of a simplex to these simplicial sets extends to the simplex. Such a simplicial set is
-a contractible Kan complex; for `n = 0` the statement says that it is not empty.
+two structures. Here `Ω (Δ ^ n)` is the algebra of polynomial forms.
+
+Suppose that the dg algebra `𝓐` has no nonzero elements of negative degree, that `𝓦` is graded
+projective with generators in degrees which are bounded above, and that `p`, or for the space of
+morphisms the map `p'` from their target to `𝓜`, is surjective with a kernel which is acyclic for a
+finite filtration. This is the case for adapted resolutions. We prove that every map from the
+boundary of a simplex to these simplicial sets extends to the simplex. Such a simplicial set is a
+contractible Kan complex; for `n = 0` the statement says that it is not empty.
 -/
 
 @[expose] public section
@@ -37,6 +42,15 @@ theorem IsContractibleKan.rlp {X : SSet.{u}} (hX : IsContractibleKan X) {P : SSe
   refine ⟨fun {f g} sq ↦ ?_⟩
   obtain ⟨σ, hσ⟩ := hX n f
   exact ⟨⟨{ l := σ, fac_left := hσ, fac_right := hP.hom_ext _ _ }⟩⟩
+
+/-- A simplicial set with the extension property has a vertex. -/
+theorem IsContractibleKan.nonempty {X : SSet.{u}} (hX : IsContractibleKan X) :
+    Nonempty (X _⦋0⦌) := by
+  have i : Limits.IsInitial ((∂Δ[0] : SSet.Subcomplex Δ[0]) : SSet.{u}) := by
+    rw [SSet.boundary_zero]
+    exact SSet.Subcomplex.isInitialBot
+  obtain ⟨σ, -⟩ := hX 0 (i.to X)
+  exact ⟨SSet.yonedaEquiv σ⟩
 
 /-- A simplicial set has the extension property as soon as it has a vertex and every family of
 simplices on the faces of a simplex which agree on the common faces comes from a simplex. -/
@@ -82,45 +96,23 @@ noncomputable def structSSet (𝓦 : DGModule 𝓐 W) {𝓜 : DGModule 𝓐 M} (
     exact (congrArg s.map (formPullback_comp k g.unop f.unop)).trans (s.map_comp _ _)
 
 /-- The simplicial set of comparisons: `L∞`-morphisms from `s` to `s'` over `𝓜`. -/
-noncomputable def homSSet {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M}
+noncomputable def homSSet {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'}
     {s : LInfAlgebroid 𝓦.toGrModule} (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x)
-    {s' : LInfAlgebroid 𝓦'.toGrModule} (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x)
-    {ℓ : LInfAlgebroid 𝓜.toGrModule} {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}
-    (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)
-    (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p') : SSet.{u} where
+    {s' : LInfAlgebroid 𝓦'.toGrModule} (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x) (𝓜 : DGModule 𝓐 M)
+    (p : W →ₗ[A] M) (p' : W' →ₗ[A] M) : SSet.{u} where
   obj a := HomOver (formCdga k a.unop.len) s hs s' hs' 𝓜 p p'
-  map f := ↾fun F ↦ (HomOver.exists_map hp hp' (formPullback k f.unop) F).choose
+  map f := ↾fun F ↦ F.map (formPullback k f.unop)
   map_id a := by
     ext F
-    refine HomOver.eq_of_bmapS (HomOver.exists_map hp hp' (formPullback k (𝟙 a.unop)) F).choose_spec
-      fun z ↦ ?_
-    rw [formPullback_id, ParamExt.bmapS_id, bmap_id]
-    rfl
+    exact (congrArg F.map (formPullback_id k a.unop)).trans F.map_id
   map_comp f g := by
     ext F
-    refine HomOver.eq_of_bmapS
-      (HomOver.exists_map hp hp' (formPullback k (g.unop ≫ f.unop)) F).choose_spec fun z ↦ ?_
-    rw [formPullback_comp, ParamExt.bmapS_comp, bmap_comp,
-      ← (HomOver.exists_map hp hp' (formPullback k f.unop) F).choose_spec z]
-    exact (HomOver.exists_map hp hp' (formPullback k g.unop) _).choose_spec _
+    exact (congrArg F.map (formPullback_comp k g.unop f.unop)).trans (F.map_comp _ _)
 
-/-- The restriction of a comparison along a map of simplices commutes with the pullback of forms. -/
-theorem homSSet_map_spec {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M}
-    {s : LInfAlgebroid 𝓦.toGrModule} (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x)
-    {s' : LInfAlgebroid 𝓦'.toGrModule} (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x)
-    {ℓ : LInfAlgebroid 𝓜.toGrModule} {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}
-    (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)
-    (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p') {a b : SimplexCategory}
-    (f : a ⟶ b) (F : HomOver (formCdga k b.len) s hs s' hs' 𝓜 p p')
-    (z : GSym (𝓦.tensor (formCdga k b.len)).gr) :
-    (HomOver.F (𝓑 := formCdga k a.len) ((homSSet hs hs' hp hp').map f.op F)).F
-        (bmapS 𝓦.toGrModule (formPullback k f) z) =
-      bmap 𝓦'.toGrModule (formPullback k f) (F.F.F z) :=
-  (HomOver.exists_map hp hp' (formPullback k f) F).choose_spec z
-
-/-- **Contractibility of the space of structures**, in the form with an acyclic kernel. -/
+/-- **Contractibility of the space of structures**, for a surjective map `p` with a kernel which is
+acyclic for a finite filtration. -/
 theorem isContractibleKan_structSSet (h𝓐 : 𝓐.IsNonneg) {𝓦 : DGModule 𝓐 W}
-    (𝓔 : DualBasis 𝓦.toGrModule) (h𝓔 : 𝓔.Bounded) {𝓜 : DGModule 𝓐 M}
+    (𝓔 : DualBasis 𝓦.toGrModule) (h𝓔 : 𝓔.BoundedAbove) {𝓜 : DGModule 𝓐 M}
     (ℓ : LInfAlgebroid 𝓜.toGrModule) (hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x) (p : W →ₗ[A] M)
     (hp : ∀ i, ∀ x ∈ 𝓦.gr i, p x ∈ 𝓜.gr i) (hp' : Function.Surjective p)
     (hd : ∀ x, p (𝓦.d x) = 𝓜.d (p x)) {𝓝 : FilModule 𝓐 W} (h𝓝 : IsAcyclicKernel 𝓦 p 𝓝) :
@@ -143,16 +135,17 @@ theorem isContractibleKan_structSSet (h𝓐 : 𝓐.IsNonneg) {𝓦 : DGModule �
     refine (key i f).symm.trans (Eq.trans ?_ (key j g))
     rw [ht', ← hw, ← hw, ← formPullback_comp, ← formPullback_comp, hfg]
 
-/-- **Contractibility of the space of comparisons**, in the form with an acyclic kernel. -/
+/-- **Contractibility of the space of comparisons**, for a surjective map `p'` with a kernel which
+is acyclic for a finite filtration. -/
 theorem isContractibleKan_homSSet (h𝓐 : 𝓐.IsNonneg) {𝓦 : DGModule 𝓐 W}
-    (𝓔 : DualBasis 𝓦.toGrModule) (h𝓔 : 𝓔.Bounded) {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M}
+    (𝓔 : DualBasis 𝓦.toGrModule) (h𝓔 : 𝓔.BoundedAbove) {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M}
     {s : LInfAlgebroid 𝓦.toGrModule} (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x)
     {s' : LInfAlgebroid 𝓦'.toGrModule} (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x)
     {ℓ : LInfAlgebroid 𝓜.toGrModule} (hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x) {p : W →ₗ[A] M}
     {p' : W' →ₗ[A] M} (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)
     (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p')
     (hp'' : Function.Surjective p') {𝓝 : FilModule 𝓐 W'} (h𝓝 : IsAcyclicKernel 𝓦' p' 𝓝) :
-    IsContractibleKan (homSSet hs hs' hp hp') := by
+    IsContractibleKan (homSSet hs hs' 𝓜 p p') := by
   have hb := formCdga_bounded k (isUnit_iff_ne_zero.2 two_ne_zero)
   refine isContractibleKan_of_faces ?_ fun n t ht ↦ ?_
   · obtain ⟨F, -⟩ := HomOver.exists_lift (hs := hs) (hs' := hs') (I := PEmpty.{1})
@@ -163,14 +156,14 @@ theorem isContractibleKan_homSSet (h𝓐 : 𝓐.IsNonneg) {𝓦 : DGModule 𝓐 
       (formCdga_isNonneg k (n + 1)) (hb (n + 1)) 𝓔 h𝓔 hℓ hp hp' hp'' h𝓝
       (fun i ↦ formPullback k (SimplexCategory.δ i)) t fun z ↦
         exists_form_extension 𝓦'.toGrModule _ fun i j a f g hfg ↦ by
-          have key (i) (f : a ⟶ ⦋n⦌) := homSSet_map_spec hs hs' hp hp' f (t i)
+          have key (i) (f : a ⟶ ⦋n⦌) := HomOver.map_spec (formPullback k f) (t i)
             (bmapS 𝓦.toGrModule (formPullback k (SimplexCategory.δ i)) z)
           have hw (i) (f : a ⟶ ⦋n⦌) := ParamExt.bmapS_comp 𝓦.toGrModule (formPullback k f)
             (formPullback k (SimplexCategory.δ i)) z
+          have ht' : (t i).map (formPullback k f) = (t j).map (formPullback k g) := ht i j a f g hfg
           refine (key i f).symm.trans (Eq.trans ?_ (key j g))
-          rw [ht i j a f g hfg, ← hw, ← hw, ← formPullback_comp, ← formPullback_comp, hfg]
-    exact ⟨F, fun i ↦ HomOver.eq_of_bmapS
-      (homSSet_map_spec hs hs' hp hp' (SimplexCategory.δ i) F) (hF i)⟩
+          rw [ht', ← hw, ← hw, ← formPullback_comp, ← formPullback_comp, hfg]
+    exact ⟨F, fun i ↦ HomOver.map_eq (hF i)⟩
 
 section Adapted
 
@@ -187,9 +180,9 @@ theorem AdaptedResolution.isContractibleKan_structSSet (h : 𝓐.IsFormAlgebra A
     {𝓦 : DGModule 𝓐 W} {𝓜 : DGModule 𝓐 M} (R : AdaptedResolution A₀ V L₀ t 𝓦 𝓜)
     (ℓ : LInfAlgebroid 𝓜.toGrModule) (hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x) :
     IsContractibleKan (structSSet 𝓦 ℓ hℓ R.p) := by
-  obtain ⟨𝓔, h𝓔⟩ := R.exists_bounded_dualBasis h
+  obtain ⟨𝓔, h𝓔⟩ := R.exists_dualBasis h
   obtain ⟨𝓝, h𝓝⟩ := R.exists_isAcyclicKernel h
-  exact HolFol.isContractibleKan_structSSet h.isNonneg 𝓔 h𝓔 ℓ hℓ R.p R.p_mem
+  exact HolFol.isContractibleKan_structSSet h.isNonneg 𝓔 ⟨t, h𝓔⟩ ℓ hℓ R.p R.p_mem
     R.p_surjective R.p_d h𝓝
 
 /-- **Weak contractibility of the comparisons** (Theorem `thm:adapted-independence`, second part).
@@ -204,10 +197,10 @@ theorem AdaptedResolution.isContractibleKan_homSSet (h : 𝓐.IsFormAlgebra A₀
     {ℓ : LInfAlgebroid 𝓜.toGrModule} (hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x)
     (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid R.p)
     (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid R'.p) :
-    IsContractibleKan (homSSet hs hs' hp hp') := by
-  obtain ⟨𝓔, h𝓔⟩ := R.exists_bounded_dualBasis h
+    IsContractibleKan (homSSet hs hs' 𝓜 R.p R'.p) := by
+  obtain ⟨𝓔, h𝓔⟩ := R.exists_dualBasis h
   obtain ⟨𝓝, h𝓝⟩ := R'.exists_isAcyclicKernel h
-  exact HolFol.isContractibleKan_homSSet h.isNonneg 𝓔 h𝓔 hs hs' hℓ hp hp'
+  exact HolFol.isContractibleKan_homSSet h.isNonneg 𝓔 ⟨t, h𝓔⟩ hs hs' hℓ hp hp'
     R'.p_surjective h𝓝
 
 end Adapted

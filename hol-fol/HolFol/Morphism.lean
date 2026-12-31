@@ -8,9 +8,10 @@ public import HolFol.Expo
 
 An `L∞`-morphism `𝓦 → 𝓜` of `L∞`-algebroids over the same dg algebra is given by one linear map
 `F : GSym 𝓦.gr → M` of degree zero, whose restriction to words with `n` letters is the `n`-ary
-Taylor coefficient. The main result `HolFol.LInfHom.exists_lift` says that `L∞`-morphisms from a
-graded projective `L∞`-algebroid lift through strict surjections with acyclic kernel. For the
-morphism `p` of an adapted resolution this is the existence of comparisons in Theorem
+Taylor coefficient. The main result `HolFol.LInfHom.exists_lift` is about `L∞`-morphisms from a
+graded projective `L∞`-algebroid whose generators have degrees which are bounded above. They lift
+through strict surjections with a kernel which is acyclic for a finite filtration. For the morphism
+`p` of an adapted resolution this is the existence of comparisons in Theorem
 `thm:adapted-independence`.
 -/
 
@@ -39,6 +40,17 @@ structure LInfHom {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M} (s : PreLInf
   map_q : ∀ c, t.q (expo F c) = F (coder s.q c)
   /-- The morphism is compatible with the anchors. -/
   map_Q : ∀ a c, s.Q a c = t.Q a (expo F c)
+
+omit [IsScalarTower k A W] [IsScalarTower k A M] in
+/-- An `L∞`-morphism is determined by its Taylor coefficients. -/
+@[ext]
+theorem LInfHom.ext {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M} {s : PreLInfAlgebroid 𝓦}
+    {t : PreLInfAlgebroid 𝓜} {F G : LInfHom s t} (h : F.F = G.F) : F = G := by
+  cases F
+  cases G
+  dsimp only at h
+  subst h
+  rfl
 
 omit [Algebra ℚ k] in
 theorem IsStrictHom.isHomog_comp_letter {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M}
@@ -290,7 +302,7 @@ theorem map_defect (hF : IsPartialLift s s' p P.F n F)
 /-- One step of the construction: the defect in the lowest arity is closed and has values in the
 acyclic kernel, and therefore it can be removed. -/
 theorem exists_step (hF : IsPartialLift s s' p P.F n F) (h𝓐 : 𝓐.IsNonneg)
-    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded) (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x)
+    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove) (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x)
     (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x)
     (hp : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p) {𝓝 : FilModule 𝓐 W'}
     (h𝓝 : IsAcyclicKernel 𝓦' p 𝓝) :
@@ -392,12 +404,12 @@ theorem LInfHom.exists_isPartialLift_zero (𝓑 : DualBasis 𝓦.toGrModule)
 
 end Lift
 
-/-- **Lifting of `L∞`-morphisms.** Let `p : 𝓦' → 𝓜` be a strict surjective morphism of
-`L∞`-algebroids whose kernel is acyclic for a finite filtration, and let `𝓦` be graded projective
-with generators in a bounded range of degrees. Then every `L∞`-morphism `P : 𝓦 → 𝓜` lifts to an
-`L∞`-morphism `𝓦 → 𝓦'`. -/
+/-- **Lifting of `L∞`-morphisms.** Let `𝓐` have no nonzero elements of negative degree. Let
+`p : 𝓦' → 𝓜` be a strict surjective morphism of `L∞`-algebroids whose kernel is acyclic for a finite
+filtration, and let `𝓦` be graded projective with generators in degrees which are bounded above.
+Then every `L∞`-morphism `P : 𝓦 → 𝓜` lifts to an `L∞`-morphism `𝓦 → 𝓦'`. -/
 theorem LInfHom.exists_lift (h𝓐 : 𝓐.IsNonneg) {𝓦 : DGModule 𝓐 W}
-    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded) {s : LInfAlgebroid 𝓦.toGrModule}
+    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove) {s : LInfAlgebroid 𝓦.toGrModule}
     (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x) {𝓦' : DGModule 𝓐 W'} {s' : LInfAlgebroid 𝓦'.toGrModule}
     (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x) {𝓜 : GrModule 𝓐 M} {ℓ : LInfAlgebroid 𝓜}
     {p : W' →ₗ[A] M} (hp : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)

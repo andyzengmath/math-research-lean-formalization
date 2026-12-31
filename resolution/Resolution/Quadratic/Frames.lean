@@ -7,8 +7,9 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 # Changes of the frame of the bundle
 
 The differential, the anchor and the bracket of a quadratic form do not depend on the frame of the
-bundle. Hence the operations defined in local frames agree on overlaps, and define the dg Lie
-algebroid of Proposition 9.3 on the whole bundle.
+bundle. This is proved over one ring of functions. In the paper it shows that the operations defined
+in local frames agree on overlaps, and so define the dg Lie algebroid of Proposition 9.3 on the
+whole bundle; the bundle itself does not occur here.
 -/
 
 @[expose] public section

@@ -1,6 +1,6 @@
 module
 
-public import Resolution.Basic
+public import Resolution.Algebra.Splice
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Algebra.Polynomial.Eval.SMul
@@ -38,9 +38,7 @@ variable {R S : Type} [CommRing R] [CommRing S] {a b e f : ℕ}
 private theorem map_mulVec_map_mulVec (π : R →+* S) {M : Matrix (Fin a) (Fin b) R}
     {N : Matrix (Fin b) (Fin e) R} (h : Function.Exact N.mulVec M.mulVec) (t : Fin e → S) :
     M.map π *ᵥ (N.map π *ᵥ t) = 0 := by
-  have zero : M * N = 0 := Matrix.ext_of_mulVec_single fun j ↦ by
-    rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
-    exact (h _).mpr ⟨_, rfl⟩
+  have zero : M * N = 0 := mul_eq_zero_of_exact_mulVec h
   rw [Matrix.mulVec_mulVec, ← Matrix.map_mul, zero, Matrix.map_zero _ (map_zero π),
     Matrix.zero_mulVec]
 

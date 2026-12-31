@@ -31,24 +31,6 @@ private theorem sum_smul_sum_smul {l ι κ V : Type} [Fintype ι] [Fintype κ] [
   simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
   exact Finset.sum_comm
 
-/-- The derivative along the Euler field of a function smooth near a point is smooth near it. -/
-private theorem smoothNear_fderiv_euler {f : E × Coord c → ℝ} {p : E × Coord c}
-    (hf : SmoothNear f p) : SmoothNear (fun x ↦ fderiv ℝ f x (euler x)) p := by
-  filter_upwards [hf] with x hx
-  have se : ContDiff ℝ ∞ (euler : E × Coord c → E × Coord c) := contDiff_const.prodMk contDiff_snd
-  exact (hx.fderiv_right (m := ∞) (by simp)).clm_apply se.contDiffAt
-
-/-- The rule `lieBracket_euler_sum` for combinations indexed by any finite type. -/
-private theorem lieBracket_euler_fintype_sum {ι : Type} [Fintype ι] {f : ι → E × Coord c → ℝ}
-    {Z : ι → E × Coord c → E × Coord c} {x : E × Coord c}
-    (hf : ∀ i, DifferentiableAt ℝ (f i) x) (hZ : ∀ i, DifferentiableAt ℝ (Z i) x) :
-    lieBracket ℝ euler (fun z ↦ ∑ i, f i z • Z i z) x =
-      ∑ i, (fderiv ℝ (f i) x (euler x) • Z i x + f i x • lieBracket ℝ euler (Z i) x) := by
-  let e := (Fintype.equivFin ι).symm
-  have sum := lieBracket_euler_sum (fun i ↦ hf (e i)) (fun i ↦ hZ (e i))
-  rw [← e.sum_comp, ← sum]
-  exact congrArg (lieBracket ℝ euler · x) (funext fun z ↦ (e.sum_comp _).symm)
-
 /-- Let the bracket with the Euler field act on the fields `Zᵢ` by a matrix `D`. Near a point of the
 zero section it maps the combinations of the `Zᵢ` with a coefficient matrix `M` to combinations of
 the `Zᵢ`, whose coefficient matrix at the point itself is `M * D`. -/
@@ -62,12 +44,12 @@ private theorem exists_lieBracket_euler {l ι : Type} [Fintype ι] {s₀ : E}
         ∀ a, lieBracket ℝ euler (fun x ↦ ∑ i, M x a i • Z i x) =ᶠ[𝓝 (s₀, 0)]
           fun x ↦ ∑ i, N x a i • Z i x := by
   refine ⟨fun x ↦ Matrix.of (fun a i ↦ fderiv ℝ (fun z ↦ M z a i) x (euler x)) + M x * D x,
-    SmoothMatrix.add (fun a i ↦ smoothNear_fderiv_euler (hM a i)) (hM.mul hD), ?_, fun a ↦ ?_⟩
+    SmoothMatrix.add (fun a i ↦ (hM a i).fderiv_euler) (hM.mul hD), ?_, fun a ↦ ?_⟩
   · ext a i
     simp [euler_zero]
   · filter_upwards [eventually_all.mpr (hM a), eventually_all.mpr hZ, eventually_all.mpr act]
       with x h₁ h₂ h₃
-    rw [lieBracket_euler_fintype_sum (fun i ↦ (h₁ i).differentiableAt (by simp))
+    rw [lieBracket_sum_right _ (fun i ↦ (h₁ i).differentiableAt (by simp))
       fun i ↦ (h₂ i).differentiableAt (by simp)]
     simp only [h₃, Finset.sum_add_distrib, Matrix.add_apply, Matrix.of_apply, add_smul,
       sum_smul_sum_smul]
@@ -99,8 +81,7 @@ private theorem exists_iterate_lieBracket_euler {l ι κ : Type} [Fintype ι] [D
     obtain ⟨A', hA', -, right⟩ := exists_lieBracket_euler hG hC hA actG
     refine ⟨N', A', hN', hA', ?_, fun a ↦ ?_⟩
     · rw [at_point', at_point, pow_succ, Matrix.mul_assoc]
-    · exact (left a).symm.trans (((EventuallyEq.refl _ _).lieBracket_vectorField (same a)).trans
-        (right a))
+    · exact (left a).symm.trans ((lieBracket_euler_congr (same a)).trans (right a))
 
 /-- A square system of linear equations with smooth coefficients whose matrix is invertible at a
 point can be solved near this point by smooth coefficients. -/

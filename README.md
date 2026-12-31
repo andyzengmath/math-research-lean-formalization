@@ -2,17 +2,19 @@
 
 ## Normal models and resolutions of singular foliations
 
-The [resolution project](resolution/) proves the three main theorems of the
-paper *Normal models and geometric resolutions of smooth singular foliations*
-over a chart of the parameter manifold. If the images of a homogeneous normal
-model have the same dimension in each weight at all parameters, and the normal
-codimension is at most three, then near each parameter the model has a finite
-resolution by polynomial matrices that stays exact over smooth germs. A locally
-finitely generated module of vector fields that is tangent to the zero section
-and invariant under the Euler field has finitely many homogeneous generators
-near each point of the zero section. The quadratic-orbit foliation of a family
-of symmetric forms of corank at most one has a resolution by polynomial
-matrices, which is a strict dg Lie algebroid over the smooth germs at each point.
+The [resolution project](resolution/) proves the results of the paper *Normal
+models and geometric resolutions of smooth singular foliations* over a chart of
+the parameter manifold. If the images of a homogeneous normal model have the
+same dimension in each weight at all parameters, and the normal codimension is
+at most three, then near each parameter the model has a finite resolution by
+polynomial matrices that stays exact over smooth germs. A locally finitely
+generated module of vector fields that is tangent to the zero section and
+invariant under the Euler field has finitely many homogeneous generators near
+each point of the zero section. The quadratic-orbit foliation of a family of
+symmetric forms of corank at most one has a resolution by polynomial matrices.
+Over the smooth germs at each point this resolution is a strict dg Lie algebroid
+and a universal L∞ algebroid of the foliation. No human has reviewed the
+project.
 [Theorem index](resolution/README.md#main-theorem-index) ·
 [Verification](resolution/README.md#verification) ·
 [Results that are not included](resolution/README.md#results-that-are-not-included)
@@ -30,8 +32,12 @@ of the main theorem of a paper in preparation by Jonathan Block, Zhaoting Wei
 and Qingyun Zeng. An adapted resolution of a dg Lie algebroid carries an
 L∞ algebroid structure for which the resolution is a strict morphism. The
 space of these structures is contractible, and so is the space of comparisons
-between two of them. The geometric input enters as hypotheses, and no human
-has reviewed the project.
+between two of them. The geometric input enters as hypotheses. A separate part
+is about a commutative algebra over a field of characteristic zero. It proves
+that every module of derivations that is closed under the commutator has a
+resolution by an L∞ algebroid, and that the space of L∞ morphisms to this
+resolution from any L∞ algebroid on projective modules in negative degrees with
+anchor in the module is contractible. No human has reviewed the project.
 [Theorem index](hol-fol/README.md#main-theorem-index) ·
 [Verification](hol-fol/README.md#verification) ·
 [Results that are not included](hol-fol/README.md#results-that-are-not-included)

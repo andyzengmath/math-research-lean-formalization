@@ -1,6 +1,7 @@
 module
 
 public import HolFol.AdaptedBaseChange
+public import HolFol.Derivations
 public import HolFol.Dolbeault
 
 /-!
@@ -47,50 +48,12 @@ omit [IsScalarTower k O H] in
 /-- Over an algebra in degree zero, an `L∞`-algebroid on `𝓗[1]` has no higher anchors if `𝓗` has no
 elements of positive degree, because the values of these anchors have negative degree. -/
 theorem LInfAlgebroid.strictAnchor_of_nonpos {𝓗 : DGModule (Cdga.ofComm k O) H}
-    (h𝓗 : ∀ i > 0, 𝓗.gr i = ⊥) (m : LInfAlgebroid 𝓗.shift.toGrModule) : m.StrictAnchor := by
-  have h𝒲 : ∀ i, -1 < i → ∀ x ∈ 𝓗.shift.gr i, x = 0 := fun i hi x hx ↦ by
+    (h𝓗 : ∀ i > 0, 𝓗.gr i = ⊥) (m : LInfAlgebroid 𝓗.shift.toGrModule) : m.StrictAnchor :=
+  m.strictAnchor_of_neg fun i hi ↦ (Submodule.eq_bot_iff _).2 fun x hx ↦ by
     obtain ⟨x, rfl⟩ := (shift _ H).surjective x
     have h := 𝓗.shift_mem.1 hx
     rw [h𝓗 _ (by lia), Submodule.mem_bot] at h
     rw [h, map_zero]
-  -- every word is a sum of words of degree at most zero
-  have key : ∀ c, c ∈ Submodule.span k {c | ∃ i ≤ 0, c ∈ GSym.gr 𝓗.shift.gr i} := fun c ↦ by
-    induction c using GSym.induction with
-    | one => exact Submodule.subset_span ⟨0, le_rfl, one_mem_wt _⟩
-    | add c c' hc hc' => exact add_mem hc hc'
-    | smul r c hc => exact Submodule.smul_mem _ r hc
-    | mul i x hx c hc =>
-      rcases lt_or_ge (-1) i with hi | hi
-      · rw [h𝒲 i hi x hx, map_zero, zero_mul]
-        exact zero_mem _
-      · induction hc using Submodule.span_induction with
-        | mem c hc =>
-          obtain ⟨j, hj, hc⟩ := hc
-          exact Submodule.subset_span ⟨i + j, by lia, ι_mul_mem_gr hx hc⟩
-        | zero => rw [mul_zero]; exact zero_mem _
-        | add c c' _ _ hc hc' => rw [mul_add]; exact add_mem hc hc'
-        | smul r c _ hc => rw [mul_smul_comm]; exact Submodule.smul_mem _ r hc
-  intro f x y c
-  induction x using Decomposition.inductionOn 𝓗.shift.gr with
-  | zero => rw [map_zero, zero_mul, map_zero]
-  | add x x' hx hx' => rw [map_add, add_mul, map_add, hx, hx', add_zero]
-  | @homogeneous i x =>
-    induction y using Decomposition.inductionOn 𝓗.shift.gr with
-    | zero => rw [map_zero, zero_mul, mul_zero, map_zero]
-    | add y y' hy hy' => rw [map_add, add_mul, mul_add, map_add, hy, hy', add_zero]
-    | @homogeneous j y =>
-      rcases lt_or_ge (-1) i with hi | hi
-      · rw [h𝒲 i hi x x.2, map_zero, zero_mul, map_zero]
-      rcases lt_or_ge (-1) j with hj | hj
-      · rw [h𝒲 j hj y y.2, map_zero, zero_mul, mul_zero, map_zero]
-      induction key c using Submodule.span_induction with
-      | mem c hc =>
-        obtain ⟨l, hl, hc⟩ := hc
-        exact (Cdga.mem_ofComm_gr.1 (m.isHomog_Q (Cdga.mem_ofComm_gr.2 (.inl rfl)) _ _
-          (ι_mul_mem_gr x.2 (ι_mul_mem_gr y.2 hc)))).resolve_left (by lia)
-      | zero => rw [mul_zero, mul_zero, map_zero]
-      | add c c' _ _ hc hc' => rw [mul_add, mul_add, map_add, hc, hc', add_zero]
-      | smul r c _ hc => rw [mul_smul_comm, mul_smul_comm, map_smul, hc, smul_zero]
 
 /-- **The augmentation of a holomorphic model is strict.** Let `Φ` be a Lie algebroid over `O` with
 injective anchor, and let `m` be an `L∞`-algebroid on `𝓗[1]`, where `𝓗` has no elements of positive
@@ -272,14 +235,15 @@ theorem isContractibleKan_local_comparisons (h' : 𝓐'.IsFormAlgebra A₀')
       (s' : LInfAlgebroid 𝓔'.shift.toGrModule)
       (m' : LInfAlgebroid (𝓗.dolbeault hO).shift.toGrModule)
       (hs' : ∀ x, s'.q (ι _ x) = 𝓔'.shift.d x)
-      (hm₁ : ∀ x, m'.q (ι _ x) = (𝓗.dolbeault hO).shift.d x)
-      (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom 𝓐' R'.p))
-      (hm₂ : IsStrictHom m'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom 𝓐' S'.p)),
+      (hm₁ : ∀ x, m'.q (ι _ x) = (𝓗.dolbeault hO).shift.d x),
+      IsStrictHom s'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom 𝓐' R'.p) ∧
+      IsStrictHom m'.toPreLInfAlgebroid ℓ'.toPreLInfAlgebroid (shiftHom 𝓐' S'.p) ∧
       (∀ x, R'.p (j x) = i (R.p x)) ∧ (∀ a x, S'.p (a ⊗ₜ x) = a ⊗ₜ S.p x) ∧
       IsStrictHomOver φ s.toPreLInfAlgebroid s'.toPreLInfAlgebroid (shiftLin 𝓐 𝓐' j) ∧
       IsStrictHomOver hO.hom m.toPreLInfAlgebroid m'.toPreLInfAlgebroid
         (shiftLin _ 𝓐' (dolbeaultInc k A' H)) ∧
-      IsContractibleKan (homSSet hm₁ hs' hm₂ hp') ∧
+      IsContractibleKan (homSSet hm₁ hs' ((DGModule.ofModule k O F).dolbeault hO).shift
+        (shiftHom 𝓐' S'.p) (shiftHom 𝓐' R'.p)) ∧
       (∃ G : LInfHom m'.toPreLInfAlgebroid s'.toPreLInfAlgebroid,
         ∀ c, shiftHom 𝓐' R'.p (G.F c) = shiftHom 𝓐' S'.p (letter _ c)) ∧
       ∀ G : LInfHom m'.toPreLInfAlgebroid s'.toPreLInfAlgebroid,

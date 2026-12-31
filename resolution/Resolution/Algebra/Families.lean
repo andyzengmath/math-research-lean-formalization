@@ -70,9 +70,7 @@ private theorem exact_map_of_rank_eq {R ι : Type} [CommRing R] [Algebra ℝ R] 
     (ex : Function.Exact N.mulVec M.mulVec) (i : ι) :
     Function.Exact (N.map (e i)).mulVec (M.map (e i)).mulVec := by
   classical
-  have zero : M * N = 0 := Matrix.ext_of_mulVec_single fun j ↦ by
-    rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
-    exact (ex _).mpr ⟨_, rfl⟩
+  have zero : M * N = 0 := mul_eq_zero_of_exact_mulVec ex
   intro x
   constructor
   · intro hx
@@ -181,12 +179,8 @@ private theorem exists_mul_mul_eq_self {m n : Type} [Fintype m] [Fintype n]
       (minor_eq_zero_of_rank_lt ((hr s).trans_lt r.lt_succ_self) I J))
   obtain ⟨u, hu⟩ : IsUnit (∑ I : Fin r → m, ∑ J : Fin r → n, minor M I J ^ 2) := by
     refine isUnit_of_forall_ne_zero fun s ↦ ?_
-    obtain ⟨I, J, ne⟩ := exists_minor_ne_zero (hr s).ge
     rw [← evalAt_apply]
-    simp only [map_sum, map_pow, evalAt_apply, value]
-    refine (Finset.sum_pos' (fun I _ ↦ Finset.sum_nonneg fun J _ ↦ sq_nonneg _)
-      ⟨I, Finset.mem_univ I, ?_⟩).ne'
-    exact Finset.sum_pos' (fun J _ ↦ sq_nonneg _) ⟨J, Finset.mem_univ J, by positivity⟩
+    simpa only [map_sum, map_pow, evalAt_apply, value] using sum_minor_sq_ne_zero (hr s)
   refine ⟨(↑u⁻¹ : smoothOn V) • ∑ I : Fin r → m, ∑ J : Fin r → n,
     minor M I J • minorInverse M I J, ?_⟩
   simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sum, Matrix.sum_mul,
@@ -241,7 +235,7 @@ theorem exact_of_forall_fibre {A : Matrix (Fin m) (Fin n) (Poly V c)}
     rw [← fibre_mulVec, hz]
     exact funext fun _ ↦ map_zero _
   · rintro ⟨u, rfl⟩
-    rw [Matrix.mulVec_mulVec, mul_eq_zero_of_exact ex, Matrix.zero_mulVec]
+    rw [Matrix.mulVec_mulVec, mul_eq_zero_of_exact_fibre ex, Matrix.zero_mulVec]
 
 /-- Real polynomials as polynomials with constant coefficients. -/
 def constPoly (V : Opens E) (c : ℕ) : MvPolynomial (Fin c) ℝ →+* Poly V c :=

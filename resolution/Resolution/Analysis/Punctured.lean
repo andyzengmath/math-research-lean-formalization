@@ -20,31 +20,7 @@ open scoped ContDiff Matrix
 
 namespace Resolution
 
-variable {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y]
-  [NormedSpace ℝ Y] {a b e f : ℕ} {p : X}
-
-theorem GenericExact.comp_fst {M : X → Matrix (Fin a) (Fin b) ℝ} {N : X → Matrix (Fin b) (Fin e) ℝ}
-    (h : GenericExact M N p) (y : Y) :
-    GenericExact (fun x : X × Y ↦ M x.1) (fun x : X × Y ↦ N x.1) (p, y) := by
-  have first : SmoothNear (Prod.fst : X × Y → X) (p, y) := .of_contDiff contDiff_fst
-  filter_upwards [first.continuousAt.eventually h] with x hx
-  exact (Continuous.prodMk_left x.2).continuousAt.tendsto.frequently hx
-
-theorem SmoothMatrix.comp_fst {M : X → Matrix (Fin a) (Fin b) ℝ} (h : SmoothMatrix M p) (y : Y) :
-    SmoothMatrix (fun x : X × Y ↦ M x.1) (p, y) :=
-  SmoothMatrix.comp (q := Prod.fst) h (.of_contDiff contDiff_fst)
-
-/-- Exactness with an additional passive parameter implies exactness without it. -/
-theorem ExactNear.of_comp_fst {M : X → Matrix (Fin a) (Fin b) ℝ} {N : X → Matrix (Fin b) (Fin e) ℝ}
-    {y : Y} (h : ExactNear (fun x : X × Y ↦ M x.1) (fun x : X × Y ↦ N x.1) (p, y)) :
-    ExactNear M N p := by
-  intro z sz hz
-  have first : SmoothNear (Prod.fst : X × Y → X) (p, y) := .of_contDiff contDiff_fst
-  have slice : SmoothNear (fun x : X ↦ (x, y)) p := .of_contDiff (contDiff_id.prodMk contDiff_const)
-  obtain ⟨w, sw, hw⟩ := h (fun x ↦ z x.1) (SmoothNear.comp (q := Prod.fst) sz first)
-    (first.continuousAt.eventually hz)
-  exact ⟨fun x ↦ w (x, y), SmoothNear.comp (q := fun x ↦ (x, y)) sw slice,
-    slice.continuousAt.eventually hw⟩
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {a b e f : ℕ} {p : X}
 
 /-- Two functions smooth near `p` that agree on a set dense near `p` agree near `p`. -/
 private theorem SmoothNear.eventuallyEq {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -79,8 +55,9 @@ theorem exactNear_of_rank {M : X → Matrix (Fin a) (Fin b) ℝ} {N : X → Matr
     (rank.mono fun x hx ↦ by rw [mul_pinv_mul hx, one_smul]) sz hz] with x hx
   rw [hx, one_smul]
 
-/-- Separated monics `P` and `Q` that act on the second matrix through generalized inverses give
-exactness on germs, without constant rank of the second matrix. -/
+/-- Let the pairs `M`, `N` and `N`, `L` be generically exact, let `N L = 0`, and let `L` have
+constant rank. If `N B N = P N` and `N C N = Q N` for separated monics `P` and `Q`, then the pair
+`M`, `N` is exact on germs. The rank of `N` may vary. -/
 theorem exactNear_of_monics [FiniteDimensional ℝ X] {M : X → Matrix (Fin a) (Fin b) ℝ}
     {N : X → Matrix (Fin b) (Fin e) ℝ} {L : X → Matrix (Fin e) (Fin f) ℝ}
     (hN : SmoothMatrix N p) (hL : SmoothMatrix L p) (zero : ∀ᶠ x in 𝓝 p, N x * L x = 0)

@@ -16,15 +16,22 @@ public import Mathlib.Topology.Sets.Opens
 /-!
 # Homogeneous normal models and their complexes
 
-The parameter manifold is represented by an open set `V` of a finite-dimensional real normed
-space `E`, and the normal space by `Coord c = Fin c → ℝ`. A point of the tube is a pair `(s, y)`.
+The parameter manifold is represented by an open set `V` of a real normed space `E`, which is
+finite-dimensional in the theorems of analysis, and the normal space by `Coord c = Fin c → ℝ`. A
+point of the tube is a pair `(s, y)`.
 
+* `SmoothNear f p` says that `f` is smooth on a neighborhood of `p`, and `SmoothGerm p` is the ring
+  of the germs at `p` of such real functions. For a pair of matrices of functions, `ExactNear` is
+  exactness on germs at `p`, and `GenericExact` is exactness at the points of a set dense near `p`.
 * `smoothOn V` is the ring of smooth real functions on `V`, and `Poly V c` is the polynomial ring
   over it in `c` normal variables.
 * `fibre s` evaluates the coefficients at `s`; `toGerm s y` sends a polynomial to the germ at
   `(s, y)` of the function it defines on `V × Coord c`.
 * `Homogeneous`, `HReal` and `GradedComplex` express weighted homogeneity, the constant realized
   Hilbert function hypothesis (H-real), and finite complexes of graded free modules.
+* `imageAt A s y` is the stalk at `(s, y)` of the image of `A` over the smooth functions, and
+  `comparison A s y` is the natural map from the smooth germs tensored with the image of `A` over
+  the polynomials to the vectors of smooth germs.
 -/
 
 @[expose] public section
@@ -124,6 +131,11 @@ theorem prodMk {h : X → G} (hf : SmoothNear f p) (hh : SmoothNear h p) :
     SmoothNear (fun x ↦ (f x, h x)) p := by
   filter_upwards [hf, hh] with x a b using a.prodMk b
 
+/-- The derivative of a smooth function along a smooth vector field is smooth. -/
+theorem fderiv_apply {v : X → X} (hf : SmoothNear f p) (hv : SmoothNear v p) :
+    SmoothNear (fun x ↦ fderiv ℝ f x (v x)) p := by
+  filter_upwards [hf, hv] with x a b using (a.fderiv_right (m := ∞) (by simp)).clm_apply b
+
 end SmoothNear
 
 /-- The germs at `p` of real functions smooth near `p`, as a subring of all germs. -/
@@ -155,6 +167,20 @@ theorem exists_germAt (g : SmoothGerm p) : ∃ (f : X → ℝ) (h : SmoothNear f
   obtain ⟨_, f, h, rfl⟩ := g
   exact ⟨f, h, rfl⟩
 
+/-- A sum of germs of smooth functions is the germ of the sum. -/
+theorem sum_germAt {ι : Type} {f : ι → X → ℝ} (hf : ∀ i, SmoothNear (f i) p) (s : Finset ι) :
+    ∑ i ∈ s, germAt (hf i) = germAt (SmoothNear.sum (s := s) fun i _ ↦ hf i) := by
+  refine Subtype.ext ((map_sum (smoothGerms p).subtype _ _).trans ?_)
+  exact (map_sum (Germ.coeAddHom (𝓝 p)) f s).symm.trans (congrArg _ (Finset.sum_fn _ _))
+
+/-- A combination of germs of maps with smooth coefficients is the germ of the combination. -/
+theorem sum_germAt_smul {ι : Type} [Fintype ι] {a : ι → X → ℝ} (ha : ∀ i, SmoothNear (a i) p)
+    (Y : ι → X → F) :
+    ∑ i, germAt (ha i) • (Y i : Germ (𝓝 p) F) =
+      ((fun x ↦ ∑ i, a i x • Y i x : X → F) : Germ (𝓝 p) F) :=
+  (map_sum (Germ.coeAddHom (𝓝 p)) (fun i x ↦ a i x • Y i x) Finset.univ).symm.trans
+    (congrArg _ (Finset.sum_fn _ _))
+
 /-- Exactness of `M₂` followed by `M₁` on germs at `p` of smooth vector functions, stated with
 representatives. The composite is not assumed to vanish. -/
 def ExactNear {a b e : ℕ} (M₁ : X → Matrix (Fin a) (Fin b) ℝ) (M₂ : X → Matrix (Fin b) (Fin e) ℝ)
@@ -162,7 +188,8 @@ def ExactNear {a b e : ℕ} (M₁ : X → Matrix (Fin a) (Fin b) ℝ) (M₂ : X 
   ∀ z : X → Fin b → ℝ, SmoothNear z p → (∀ᶠ x in 𝓝 p, M₁ x *ᵥ z x = 0) →
     ∃ w : X → Fin e → ℝ, SmoothNear w p ∧ ∀ᶠ x in 𝓝 p, M₂ x *ᵥ w x = z x
 
-/-- Pointwise exactness of `M₂ x` followed by `M₁ x` on a set of points dense near `p`. -/
+/-- Pointwise exactness of `M₂ x` followed by `M₁ x` on a set of points dense near `p`. The
+composite is not assumed to vanish. -/
 def GenericExact {a b e : ℕ} (M₁ : X → Matrix (Fin a) (Fin b) ℝ)
     (M₂ : X → Matrix (Fin b) (Fin e) ℝ) (p : X) : Prop :=
   ∀ᶠ x in 𝓝 p, ∃ᶠ x' in 𝓝 x, ∀ v, M₁ x' *ᵥ v = 0 → ∃ u, M₂ x' *ᵥ u = v
@@ -242,6 +269,24 @@ def value (P : Poly V c) (x : E × Coord c) : ℝ :=
 theorem value_of_mem (P : Poly V c) {x : E × Coord c} (h : x.1 ∈ V) :
     value P x = eval x.2 (fibre ⟨x.1, h⟩ P) := dite_eq_left h
 
+/-- The function defined by a polynomial of degree zero is its coefficient. -/
+theorem value_C (f : smoothOn V) {x : E × Coord c} (h : x.1 ∈ V) :
+    value (C f : Poly V c) x = f.1 ⟨x.1, h⟩ := by
+  simp [value_of_mem _ h, fibre]
+
+/-- A vertical vector is the combination of the standard vertical vectors with its components. -/
+theorem vertical_eq_sum (w : Coord c) :
+    ((0, w) : E × Coord c) = ∑ i, w i • ((0, Pi.single i 1) : E × Coord c) := by
+  refine Prod.ext ?_ ?_
+  · simp [Prod.fst_sum]
+  · simpa [Prod.snd_sum] using pi_eq_sum_univ' w
+
+/-- The derivative of a normal coordinate in the direction `v` is the component of `v`. -/
+theorem fderiv_coordinate (i : Fin c) (x v : E × Coord c) :
+    fderiv ℝ (fun z : E × Coord c ↦ z.2 i) x v = v.2 i :=
+  DFunLike.congr_fun ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin c ↦ ℝ) i).comp
+    (ContinuousLinearMap.snd ℝ E (Coord c))).fderiv v
+
 omit [NormedSpace ℝ E] in
 theorem isOpen_tube (V : Opens E) (c : ℕ) : IsOpen {x : E × Coord c | x.1 ∈ V} :=
   V.isOpen.preimage continuous_fst
@@ -303,7 +348,8 @@ def piece (c : ℕ) (w : Fin n → ℤ) (D : ℤ) : Submodule ℝ (Fin n → MvP
   zero_mem' b k h := absurd (by simp) h
   smul_mem' r v hv b k h := hv b k fun e ↦ h (by simp [e])
 
-/-- The dimension of the weight-`D` part of the image of a real polynomial matrix. -/
+/-- The dimension of the image of the vectors of weight `D` under a real polynomial matrix. For a
+homogeneous matrix this image is the weight-`D` part of the image. -/
 def hilbert (w₁ : Fin n → ℤ) (A : Matrix (Fin m) (Fin n) (MvPolynomial (Fin c) ℝ))
     (D : ℤ) : ℕ :=
   Module.finrank ℝ ((piece c w₁ D).map (A.mulVecLin.restrictScalars ℝ))
@@ -312,8 +358,9 @@ def hilbert (w₁ : Fin n → ℤ) (A : Matrix (Fin m) (Fin n) (MvPolynomial (Fi
 def HReal (w₁ : Fin n → ℤ) (A : Matrix (Fin m) (Fin n) (Poly V c)) : Prop :=
   ∀ (D : ℤ) (s s' : V), hilbert w₁ (A.map (fibre s)) D = hilbert w₁ (A.map (fibre s')) D
 
-/-- A finite complex of finite graded free modules over `Poly V c`, indexed from its target
-`F₀ ← F₁ ← F₂ ← ⋯`. Only the shape is recorded; exactness is a separate property. -/
+/-- A finite sequence `F₀ ← F₁ ← F₂ ← ⋯` of graded free modules of finite rank over `Poly V c` with
+homogeneous matrices of degree zero, indexed from its target. It is not required that the products
+of consecutive matrices vanish; this follows if the sequence is exact. -/
 structure GradedComplex (V : Opens E) (c : ℕ) where
   /-- The rank of `Fᵢ`. -/
   rank : ℕ → ℕ
@@ -328,7 +375,7 @@ structure GradedComplex (V : Opens E) (c : ℕ) where
 
 namespace GradedComplex
 
-/-- The first differential is `A`, up to numbering of the frames. -/
+/-- The first differential is `A` with the weights `w₀` and `w₁`, up to numbering of the frames. -/
 def StartsWith (K : GradedComplex V c) (w₀ : Fin m → ℤ) (w₁ : Fin n → ℤ)
     (A : Matrix (Fin m) (Fin n) (Poly V c)) : Prop :=
   ∃ (e₀ : Fin m ≃ Fin (K.rank 0)) (e₁ : Fin n ≃ Fin (K.rank 1)),
@@ -362,7 +409,7 @@ def imageAt (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V) (y : Coord c) :
 abbrev germAlgebra (s : V) (y : Coord c) :
     Algebra (Poly V c) (SmoothGerm ((s : E), y)) := (toGerm s y).toAlgebra
 
-/-- The inclusion of the polynomial image of `A` into vectors of smooth germs at `(s, y)`. -/
+/-- The natural map from the polynomial image of `A` to the vectors of smooth germs at `(s, y)`. -/
 def imageToGerm (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V) (y : Coord c) :
     letI := germAlgebra s y
     LinearMap.range A.mulVecLin →ₗ[Poly V c] (Fin m → SmoothGerm ((s : E), y)) :=

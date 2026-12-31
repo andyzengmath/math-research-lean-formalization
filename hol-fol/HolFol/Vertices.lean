@@ -22,6 +22,8 @@ numbers.
   parameters the scalar extension of a dg module is the module itself, and the same holds for its
   words;
 * `HolFol.StructOver.exists_equiv`, `HolFol.structSSet_vertices`: the structures;
+* `HolFol.LInfHom.exists_equiv`: for such parameters the `L∞`-morphisms between the scalar
+  extensions are the `L∞`-morphisms from `s` to `s'`;
 * `HolFol.HomOver.exists_equiv`, `HolFol.homSSet_vertices`: the comparisons.
 -/
 
@@ -270,7 +272,7 @@ variable {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule �
   {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}
 
 /-- The coalgebra map of an extension `G` of `F` to the words of `𝓑 ⊗ 𝓦`. -/
-private theorem expo_incS {𝓦 : GrModule 𝓐 W} {𝓦' : GrModule 𝓐 W'} {F : GSym 𝓦.gr →ₗ[k] W'}
+theorem LInfHom.expo_incS {𝓦 : GrModule 𝓐 W} {𝓦' : GrModule 𝓐 W'} {F : GSym 𝓦.gr →ₗ[k] W'}
     (hF : IsHomog (GSym.gr 𝓦.gr) 𝓦'.gr 0 F) (hF1 : F 1 = 0)
     {G : GSym (𝓦.tensor 𝓑).gr →ₗ[k] TMod 𝓑 𝓦'} (h : ∀ c, G (incS 𝓑 𝓦 c) = tmk 𝓑 𝓦' 1 (F c))
     (c : GSym 𝓦.gr) :
@@ -285,42 +287,77 @@ private theorem coder_tensor_incS (c : GSym 𝓦.gr) :
     coder (s.tensor 𝓑 hs).q (incS 𝓑 𝓦.toGrModule c) = incS 𝓑 𝓦.toGrModule (coder s.q c) :=
   (map_coder _ _ (fun c ↦ ((s.tensor_spec 𝓑 hs).2.1 c).symm) c).symm
 
+/-- Every `L∞`-morphism from `s` to `s'` extends to the scalar extensions. -/
+theorem LInfHom.exists_of_base (F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid) :
+    ∃ G : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid,
+      ∀ c, G.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) := by
+  obtain ⟨-, hsq', hsQ', -⟩ := s'.tensor_spec 𝓑 hs'
+  have hE (c) : expo (ℳ := (𝓦'.tensor 𝓑).gr) (tmk 𝓑 𝓦'.toGrModule 1 ∘ₗ F.F) c =
+      incS 𝓑 𝓦'.toGrModule (expo (ℳ := 𝓦'.gr) F.F c) := (map_expo F.isHomog_F F.F_one _ _ c).symm
+  refine LInfHom.exists_of_incS (f := tmk 𝓑 𝓦'.toGrModule 1 ∘ₗ F.F) ?_
+    (fun i c hc ↦ tmk_one_mem (F.isHomog_F i c hc)) (fun i a ha x c ↦ ?_) (fun c ↦ ?_) fun a c ↦ ?_
+  · rw [LinearMap.comp_apply, F.F_one, map_zero]
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, F.isLin_F ha, zero_mul, Int.negOnePow_zero,
+      one_smul, ParamExt.one_tm_smul_one_tmk]
+  · rw [hE, hsq', F.map_q, LinearMap.comp_apply]
+  · rw [hE, hsQ', F.map_Q]
+
+/-- If `k → 𝓑` is bijective, then every `L∞`-morphism between the scalar extensions is the extension
+of an `L∞`-morphism from `s` to `s'`. -/
+theorem LInfHom.exists_base (hB : Function.Bijective (algebraMap k B))
+    (G : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid) :
+    ∃ F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid,
+      ∀ c, G.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) := by
+  have hW' := bijective_tmk_one (𝓑 := 𝓑) hB 𝓦'.toGrModule
+  have hA := bijective_tm_one (𝓑 := 𝓑) 𝓐 hB
+  obtain ⟨-, hsq, hsQ, -⟩ := s.tensor_spec 𝓑 hs
+  obtain ⟨-, hsq', hsQ', -⟩ := s'.tensor_spec 𝓑 hs'
+  let e := LinearEquiv.ofBijective _ hW'
+  let F : GSym 𝓦.gr →ₗ[k] W' :=
+    e.symm.toLinearMap ∘ₗ G.F ∘ₗ (incS 𝓑 𝓦.toGrModule).toLinearMap
+  have hF (c) : G.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F c) :=
+    (e.apply_symm_apply _).symm
+  have hF1 : F 1 = 0 := hW'.1 (by rw [← hF, map_one, G.F_one, map_zero])
+  have hFh : IsHomog (GSym.gr 𝓦.gr) 𝓦'.gr 0 F := fun i c hc ↦
+    mem_gr_of_map_mem (𝒳 := 𝓦'.gr) hW'.1 (fun _ _ h ↦ tmk_one_mem h) (by
+      rw [← hF]; exact G.isHomog_F i _ (map_mem_wt _ _ _ hc))
+  have hE := LInfHom.expo_incS hFh hF1 hF
+  refine ⟨⟨F, hF1, hFh, fun i a ha x c ↦ hW'.1 ?_, fun c ↦ hW'.1 ?_, fun a c ↦ hA.1 ?_⟩, hF⟩
+  · have ha' : tm 𝓑 𝓐 1 a ∈ (𝓑.tensor 𝓐).gr i := (inclA 𝓑 𝓐).map_mem ha
+    rw [← hF, ParamExt.incS_ι_mul, ← ParamExt.one_tm_smul_one_tmk, G.isLin_F ha', map_units_smul,
+      ← ParamExt.one_tm_smul_one_tmk, ← hF, ParamExt.incS_ι_mul]
+  · rw [← hsq', ← hE, G.map_q, coder_tensor_incS, hF]
+  · rw [← hsQ, ← hsQ', ← hE, G.map_Q]
+
+variable (hs hs') in
+/-- **The morphisms over constant parameters.** If `k → 𝓑` is bijective, then the `L∞`-morphisms
+between the scalar extensions are the `L∞`-morphisms from `s` to `s'`. On the words of `𝓦` the
+Taylor coefficients of `e F` are those of `F`. -/
+theorem LInfHom.exists_equiv (hB : Function.Bijective (algebraMap k B)) :
+    ∃ e : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid ≃
+        LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid,
+      ∀ F c, (e F).F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) := by
+  obtain ⟨e, he⟩ := exists_equiv_of_rel (P := fun _ ↦ True)
+    (fun (F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid)
+      (G : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid) ↦
+        ∀ c, G.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c))
+    (fun F _ ↦ LInfHom.exists_of_base F)
+    (fun G ↦ (LInfHom.exists_base hB G).imp fun _ h ↦ ⟨trivial, h⟩)
+    (fun F G G' h h' ↦ LInfHom.ext_incS fun c ↦ (h c).trans (h' c).symm)
+    fun F F' G _ _ h h' ↦ LInfHom.ext (LinearMap.ext fun c ↦
+      (bijective_tmk_one hB 𝓦'.toGrModule).1 ((h c).symm.trans (h' c)))
+  exact ⟨(Equiv.subtypeUnivEquiv fun _ ↦ trivial).symm.trans e, fun F ↦ he ⟨F, trivial⟩⟩
+
 /-- If `k → 𝓑` is bijective, then every `L∞`-morphism over `𝓜` extends to the scalar extensions. -/
 theorem HomOver.exists_of_base (hB : Function.Bijective (algebraMap k B))
     (F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid)
     (hF : ∀ z, p' (F.F z) = p (letter 𝓦.gr z)) :
     ∃ G : HomOver 𝓑 s hs s' hs' 𝓜 p p',
       ∀ c, G.F.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) := by
-  have hW := bijective_tmk_one (𝓑 := 𝓑) hB 𝓦.toGrModule
-  have hA := bijective_tm_one (𝓑 := 𝓑) 𝓐 hB
-  have hS := bijective_incS (𝓑 := 𝓑) hB 𝓦.toGrModule
-  obtain ⟨-, hsq, hsQ, -⟩ := s.tensor_spec 𝓑 hs
-  obtain ⟨-, hsq', hsQ', -⟩ := s'.tensor_spec 𝓑 hs'
-  let e := LinearEquiv.ofBijective (incS 𝓑 𝓦.toGrModule).toLinearMap hS
-  let G : GSym (𝓦.tensor 𝓑).gr →ₗ[k] TMod 𝓑 𝓦'.toGrModule :=
-    tmk 𝓑 𝓦'.toGrModule 1 ∘ₗ F.F ∘ₗ e.symm.toLinearMap
-  have hG (c) : G (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) :=
-    congrArg (fun c ↦ tmk 𝓑 𝓦'.toGrModule 1 (F.F c)) (e.symm_apply_apply c)
-  have hE := expo_incS F.isHomog_F F.F_one hG
-  refine ⟨⟨⟨G, ?_, fun i z hz ↦ ?_, fun i b hb y z ↦ ?_, fun z ↦ ?_, fun b z ↦ ?_⟩, fun z ↦ ?_⟩, hG⟩
-  · rw [← map_one (incS 𝓑 𝓦.toGrModule), hG, F.F_one, map_zero]
-  · obtain ⟨c, rfl⟩ := hS.2 z
-    rw [hG]
-    exact tmk_one_mem (F.isHomog_F i c (mem_gr_of_map_mem (𝒳 := GSym.gr 𝓦.gr)
-      (𝒴 := GSym.gr (𝓦.tensor 𝓑).gr) (f := (incS 𝓑 𝓦.toGrModule).toLinearMap) hS.1
-      (fun _ _ h ↦ map_mem_wt _ _ _ h) hz))
-  · obtain ⟨c, rfl⟩ := hS.2 z
-    obtain ⟨x, rfl⟩ := hW.2 y
-    obtain ⟨a, rfl⟩ := hA.2 b
-    rw [ParamExt.one_tm_smul_one_tmk, ← ParamExt.incS_ι_mul, ← ParamExt.incS_ι_mul, hG, hG,
-      F.isLin_F (mem_gr_of_tm_one hB hb), map_units_smul, ParamExt.one_tm_smul_one_tmk]
-  · obtain ⟨c, rfl⟩ := hS.2 z
-    rw [hE, hsq', F.map_q, coder_tensor_incS, hG]
-  · obtain ⟨c, rfl⟩ := hS.2 z
-    obtain ⟨a, rfl⟩ := hA.2 b
-    rw [hE, hsQ', hsQ, F.map_Q]
-  · obtain ⟨c, rfl⟩ := hS.2 z
-    rw [hG, ParamExt.incS_letter, lmap_tmk, lmap_tmk, hF]
+  obtain ⟨G, hG⟩ := LInfHom.exists_of_base (𝓑 := 𝓑) (hs := hs) (hs' := hs') F
+  refine ⟨⟨G, fun z ↦ ?_⟩, hG⟩
+  obtain ⟨c, rfl⟩ := (bijective_incS (𝓑 := 𝓑) hB 𝓦.toGrModule).2 z
+  rw [hG, ParamExt.incS_letter, lmap_tmk, lmap_tmk, hF]
 
 /-- If `k → 𝓑` is bijective, then every morphism over `𝓑` is the extension of an `L∞`-morphism from
 `s` to `s'` over `𝓜`. -/
@@ -329,30 +366,10 @@ theorem HomOver.exists_base (hB : Function.Bijective (algebraMap k B))
     ∃ F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid,
       (∀ z, p' (F.F z) = p (letter 𝓦.gr z)) ∧
         ∀ c, G.F.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) := by
-  have hW' := bijective_tmk_one (𝓑 := 𝓑) hB 𝓦'.toGrModule
-  have hM := bijective_tmk_one (𝓑 := 𝓑) hB 𝓜.toGrModule
-  have hA := bijective_tm_one (𝓑 := 𝓑) 𝓐 hB
-  obtain ⟨-, hsq, hsQ, -⟩ := s.tensor_spec 𝓑 hs
-  obtain ⟨-, hsq', hsQ', -⟩ := s'.tensor_spec 𝓑 hs'
-  let e := LinearEquiv.ofBijective _ hW'
-  let F : GSym 𝓦.gr →ₗ[k] W' :=
-    e.symm.toLinearMap ∘ₗ G.F.F ∘ₗ (incS 𝓑 𝓦.toGrModule).toLinearMap
-  have hF (c) : G.F.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F c) :=
-    (e.apply_symm_apply _).symm
-  have hF1 : F 1 = 0 := hW'.1 (by rw [← hF, map_one, G.F.F_one, map_zero])
-  have hFh : IsHomog (GSym.gr 𝓦.gr) 𝓦'.gr 0 F := fun i c hc ↦
-    mem_gr_of_map_mem (𝒳 := 𝓦'.gr) hW'.1 (fun _ _ h ↦ tmk_one_mem h) (by
-      rw [← hF]; exact G.F.isHomog_F i _ (map_mem_wt _ _ _ hc))
-  have hE := expo_incS hFh hF1 hF
-  refine ⟨⟨F, hF1, hFh, fun i a ha x c ↦ hW'.1 ?_, fun c ↦ hW'.1 ?_, fun a c ↦ hA.1 ?_⟩,
-    fun z ↦ hM.1 ?_, hF⟩
-  · have ha' : tm 𝓑 𝓐 1 a ∈ (𝓑.tensor 𝓐).gr i := (inclA 𝓑 𝓐).map_mem ha
-    rw [← hF, ParamExt.incS_ι_mul, ← ParamExt.one_tm_smul_one_tmk, G.F.isLin_F ha', map_units_smul,
-      ← ParamExt.one_tm_smul_one_tmk, ← hF, ParamExt.incS_ι_mul]
-  · rw [← hsq', ← hE, G.F.map_q, coder_tensor_incS, hF]
-  · rw [← hsQ, ← hsQ', ← hE, G.F.map_Q]
-  · have h := G.comp_eq (incS 𝓑 𝓦.toGrModule z)
-    rwa [hF, ParamExt.incS_letter, lmap_tmk, lmap_tmk] at h
+  obtain ⟨F, hF⟩ := LInfHom.exists_base hB G.F
+  refine ⟨F, fun z ↦ (bijective_tmk_one (𝓑 := 𝓑) hB 𝓜.toGrModule).1 ?_, hF⟩
+  have h := G.comp_eq (incS 𝓑 𝓦.toGrModule z)
+  rwa [hF, ParamExt.incS_letter, lmap_tmk, lmap_tmk] at h
 
 variable (hs hs' 𝓜 p p') in
 /-- **The comparisons over constant parameters.** If `k → 𝓑` is bijective, then the morphisms over
@@ -367,12 +384,9 @@ theorem HomOver.exists_equiv (hB : Function.Bijective (algebraMap k B)) :
       (G : HomOver 𝓑 s hs s' hs' 𝓜 p p') ↦
     ∀ c, G.F.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c))
     (fun F hF ↦ HomOver.exists_of_base hB F hF) (fun G ↦ G.exists_base hB)
-    (fun F G G' h h' ↦ HomOver.ext_incS fun c ↦ (h c).trans (h' c).symm) fun F F' G _ _ h h' ↦ ?_
-  obtain ⟨F, _⟩ := F
-  obtain ⟨F', _⟩ := F'
-  obtain rfl : F = F' := LinearMap.ext fun c ↦
-    (bijective_tmk_one hB 𝓦'.toGrModule).1 ((h c).symm.trans (h' c))
-  rfl
+    (fun F G G' h h' ↦ HomOver.ext_incS fun c ↦ (h c).trans (h' c).symm)
+    fun F F' G _ _ h h' ↦ LInfHom.ext (LinearMap.ext fun c ↦
+      (bijective_tmk_one hB 𝓦'.toGrModule).1 ((h c).symm.trans (h' c)))
 
 end Comparisons
 
@@ -401,14 +415,12 @@ theorem structSSet_vertices (𝓦 : DGModule 𝓐 W) {𝓜 : DGModule 𝓐 M} (�
 /-- **The vertices of the space of comparisons.** The vertices of `homSSet` are the `L∞`-morphisms
 `F` from `s` to `s'` for which the composition with `p'` is `p` in arity one and zero in the other
 arities. The bijection is the scalar extension to the forms on a point. -/
-theorem homSSet_vertices [CharZero k] {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M}
+theorem homSSet_vertices [CharZero k] {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'}
     {s : LInfAlgebroid 𝓦.toGrModule} (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x)
-    {s' : LInfAlgebroid 𝓦'.toGrModule} (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x)
-    {ℓ : LInfAlgebroid 𝓜.toGrModule} {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}
-    (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)
-    (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p') :
+    {s' : LInfAlgebroid 𝓦'.toGrModule} (hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x) (𝓜 : DGModule 𝓐 M)
+    (p : W →ₗ[A] M) (p' : W' →ₗ[A] M) :
     ∃ e : {F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid //
-        ∀ z, p' (F.F z) = p (letter 𝓦.gr z)} ≃ (homSSet hs hs' hp hp').obj (op ⦋0⦌),
+        ∀ z, p' (F.F z) = p (letter 𝓦.gr z)} ≃ (homSSet hs hs' 𝓜 p p').obj (op ⦋0⦌),
       ∀ F c, (show HomOver (formCdga k 0) s hs s' hs' 𝓜 p p' from e F).F.F
           (incS (formCdga k 0) 𝓦.toGrModule c) =
         tmk (formCdga k 0) 𝓦'.toGrModule 1 (F.1.F c) :=

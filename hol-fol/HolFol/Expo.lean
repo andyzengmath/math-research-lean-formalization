@@ -458,6 +458,14 @@ theorem expo_ι_mul (hF : IsHomog (gr 𝒲) ℳ 0 F) (hF1 : F 1 = 0) (x : W) (c 
     · exact fun n c hc ↦ ar_le_arLE le_rfl (ι_mul_mem_ar x.2 hc)
 
 omit [Decomposition ℳ] in
+/-- The coalgebra map of `F` on one letter. -/
+theorem expo_ι (hF : IsHomog (gr 𝒲) ℳ 0 F) (hF1 : F 1 = 0) (x : W) :
+    expo (ℳ := ℳ) F (ι 𝒲 x) = ι ℳ (F (ι 𝒲 x)) := by
+  have h := expo_ι_mul hF hF1 x 1
+  rwa [mul_one, ins_one, curry_apply, mul_one, LinearMap.compl₂_apply, expo_one hF1, mulι_apply,
+    mul_one] at h
+
+omit [Decomposition ℳ] in
 theorem isHomog_expo (hF : IsHomog (gr 𝒲) ℳ 0 F) (hF1 : F 1 = 0) :
     IsHomog (gr 𝒲) (gr ℳ) 0 (expo (ℳ := ℳ) F) := by
   intro i c hc

@@ -36,12 +36,6 @@ instance : Algebra ℝ (SmoothGerm p) :=
       map_zero' := rfl
       map_add' _ _ := rfl }
 
-/-- The derivative of a smooth function along a smooth vector field is smooth. -/
-theorem SmoothNear.fderiv_apply {f : X → ℝ} (hf : SmoothNear f p) (hY : SmoothNear Y p) :
-    SmoothNear (fun x ↦ fderiv ℝ f x (Y x)) p := by
-  filter_upwards [hf, hY] with x a b
-  exact (a.fderiv_right (m := ∞) (by simp)).clm_apply b
-
 /-- The derivative of a smooth germ along a vector field that is smooth near `p`. -/
 def derivAlong (hY : SmoothNear Y p) (g : SmoothGerm p) : SmoothGerm p :=
   ⟨g.1.liftOn (fun f ↦ ((fun x ↦ fderiv ℝ f x (Y x) : X → ℝ) : Germ (𝓝 p) ℝ))
@@ -104,22 +98,25 @@ theorem alongField_congr (hY : SmoothNear Y p) (hZ : SmoothNear Z p) (e : Y =ᶠ
   filter_upwards [e] with x hx
   rw [hx]
 
-/-- The derivations along constant vector fields commute. -/
-theorem alongField_const_comm (v w : X) :
-    ⁅alongField (.const v : SmoothNear _ p), alongField (.const w : SmoothNear _ p)⁆ = 0 := by
+/-- The derivations along two vector fields commute if the bracket of the fields vanishes near the
+point. -/
+theorem alongField_comm (hY : SmoothNear Y p) (hZ : SmoothNear Z p)
+    (h : ∀ᶠ x in 𝓝 p, VectorField.lieBracket ℝ Y Z x = 0) :
+    ⁅alongField hY, alongField hZ⁆ = 0 := by
   refine Derivation.ext fun g ↦ ?_
   obtain ⟨f, hf, rfl⟩ := exists_germAt g
-  have second (a b : X) {x : X} (hx : ContDiffAt ℝ ∞ f x) :
-      fderiv ℝ (fun z ↦ fderiv ℝ f z a) x b = fderiv ℝ (fderiv ℝ f) x b a := by
-    have diff : DifferentiableAt ℝ (fderiv ℝ f) x :=
-      (hx.fderiv_right (m := ∞) (by simp)).differentiableAt (by simp)
-    rw [fderiv_clm_apply diff (differentiableAt_const a)]
-    simp
   rw [Derivation.commutator_apply, zero_apply, sub_eq_zero, alongField_germAt, alongField_germAt,
     alongField_germAt, alongField_germAt, germAt_eq_iff]
-  filter_upwards [hf] with x hx
-  rw [second w v hx, second v w hx]
-  exact (hx.isSymmSndFDerivAt (by simp)) v w
+  filter_upwards [hf, hY, hZ, h] with x hx h₁ h₂ zero
+  have eq := VectorField.fderiv_apply_lieBracket hx (by simp) (h₁.differentiableAt (by simp))
+    (h₂.differentiableAt (by simp))
+  rw [zero, map_zero] at eq
+  exact sub_eq_zero.mp eq.symm
+
+/-- The derivations along constant vector fields commute. -/
+theorem alongField_const_comm (v w : X) :
+    ⁅alongField (.const v : SmoothNear _ p), alongField (.const w : SmoothNear _ p)⁆ = 0 :=
+  alongField_comm _ _ (.of_forall fun x ↦ by simp [VectorField.lieBracket])
 
 end Derivative
 
@@ -245,18 +242,6 @@ private theorem quadraticAnchor_eq_verticalGerm (s : V) (y : Coord n)
       (ExteriorAlgebra.ιInv (contractLeft (germCovector B s y) (a : ExteriorAlgebra _ _))) :=
   congrArg (verticalGerm ((s : E), y)) (oneEquiv_eq_ιInv _)
 
-/-- The germ of a finite sum of smooth functions is the sum of their germs. -/
-private theorem germAt_sum {X ι : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {p : X}
-    {f : ι → X → ℝ} (hf : ∀ i, SmoothNear (f i) p) (t : Finset ι) :
-    ∑ i ∈ t, germAt (hf i) = germAt (SmoothNear.sum (s := t) fun i _ ↦ hf i) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => exact (germAt_eq_iff (hf := .const 0)).mpr (.of_forall fun _ ↦ Finset.sum_empty.symm)
-  | insert i t hi ih =>
-    rw [Finset.sum_insert hi, ih]
-    exact (germAt_eq_iff (hf := (hf i).add (.sum fun i _ ↦ hf i))).mpr
-      (.of_forall fun _ ↦ by simp only [Finset.sum_insert hi])
-
 /-- The vertical derivation whose components are the germs of smooth functions is the derivation
 along the vertical vector field with these functions as components. -/
 private theorem field_germAt (sym : B.IsSymm) (s : V) (y : Coord n)
@@ -267,13 +252,9 @@ private theorem field_germAt (sym : B.IsSymm) (s : V) (y : Coord n)
   refine Derivation.ext fun g ↦ ?_
   obtain ⟨f, hf, rfl⟩ := exists_germAt g
   rw [QuadraticData.field, Fintype.linearCombination_apply, _root_.sum_apply, alongField_germAt]
-  refine (germAt_sum (fun i ↦ (hw i).mul (hf.fderiv_apply (.const (0, Pi.single i 1))))
+  refine (sum_germAt (fun i ↦ (hw i).mul (hf.fderiv_apply (.const (0, Pi.single i 1))))
     Finset.univ).trans (germAt_eq_iff.mpr (.of_forall fun x ↦ ?_))
-  have split : ((0, fun i ↦ w i x) : E × Coord n) = ∑ i, w i x • (0, Pi.single i 1) := by
-    refine Prod.ext ?_ ?_
-    · simp [Prod.fst_sum]
-    · simpa [Prod.snd_sum] using pi_eq_sum_univ' fun i ↦ w i x
-  simp only [split, map_sum, map_smul, smul_eq_mul]
+  simp only [vertical_eq_sum fun i ↦ w i x, map_sum, map_smul, smul_eq_mul]
 
 /-- The anchor of a bivector is the derivation along a smooth vector field that represents the
 anchor of the foliation. -/
@@ -361,7 +342,7 @@ private theorem IsQuadraticModel.anchor_unique (h : IsQuadraticModel B s y A)
 end Uniqueness
 
 /-- The standard basis vectors are basic sections. -/
-private theorem basicSection_single (i : Fin n) (s : V) (y : Coord n) :
+theorem basicSection_single (i : Fin n) (s : V) (y : Coord n) :
     basicSection (Pi.single i 1) s y = Pi.single i 1 := by
   funext j
   rw [basicSection, Pi.single_apply, Pi.single_apply]

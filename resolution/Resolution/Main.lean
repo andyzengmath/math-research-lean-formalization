@@ -27,7 +27,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {c m n q : ℕ} {
 /-- Two successive differentials of a fibrewise exact complex have product zero. -/
 theorem GradedComplex.d_mul_d (K : GradedComplex V c) (ex : ∀ s, K.FibreExact s) (i : ℕ) :
     K.d i * K.d (i + 1) = 0 :=
-  mul_eq_zero_of_exact fun s ↦ ex s i
+  mul_eq_zero_of_exact_fibre fun s ↦ ex s i
 
 /-- If a complex that starts with `A` is exact over smooth germs, then the smooth image of `A` is
 the base change of its polynomial image. -/
@@ -37,19 +37,13 @@ theorem GradedComplex.StartsWith.comparison_injective {K : GradedComplex V c}
     Function.Injective (comparison A s y) := by
   obtain ⟨e₀, e₁, -, -, h⟩ := st
   obtain rfl : A = (K.d 0).submatrix e₀ e₁ := Matrix.ext fun a b ↦ (h a b).symm
-  refine Resolution.comparison_injective (B := (K.d 1).submatrix e₁ id) ?_ fun z ↦ ?_
-  · rw [Matrix.submatrix_mul_equiv, zero]
-    rfl
-  · have shift : ∀ x, ((K.d 1).submatrix e₁ id).map (toGerm s y) *ᵥ x =
-        ((K.d 1).map (toGerm s y) *ᵥ x) ∘ e₁ := fun _ ↦ rfl
-    rw [← Matrix.submatrix_map, Matrix.submatrix_mulVec_equiv]
-    refine Iff.trans ⟨fun hz ↦ ?_, fun hz ↦ by rw [hz]; rfl⟩ ((ex 0 (z ∘ e₁.symm)).trans ?_)
-    · exact e₀.surjective.injective_comp_right hz
-    · exact exists_congr fun x ↦ by
-        rw [shift]
-        exact (Equiv.eq_comp_symm e₁ _ _).trans Iff.rfl
+  refine Resolution.comparison_injective (B := (K.d 1).submatrix e₁ id) ?_
+    ((exact_submatrix_iff _ _ e₀ e₁ (.refl _)).mpr (ex 0))
+  rw [Matrix.submatrix_mul_equiv, zero]
+  rfl
 
-/-- Matrices with the same fibre images have the same smooth image near every point. -/
+/-- If every fibre image of `B` is contained in that of `A`, then the smooth image of `B` is
+contained in that of `A` at every point. -/
 theorem imageAt_le_of_range_le {A : Matrix (Fin m) (Fin n) (Poly V c)}
     {B : Matrix (Fin m) (Fin q) (Poly V c)} (hA : Homogeneous w₀ w₁ A) (h : HReal w₁ A)
     (le : ∀ s : V, LinearMap.range (B.map (fibre s)).mulVecLin ≤
@@ -148,18 +142,18 @@ theorem normal_model_realization [FiniteDimensional ℝ E] (hc : 1 ≤ c) (hc' :
     le_antisymm (imageAt_le_of_range_le (hA.shrink le) (h.shrink le) (fun s ↦ (same s).le) s y)
       (imageAt_le_of_range_le (hB.shrink _) (hB'.shrink _) (fun s ↦ (same s).ge) s y)
   refine ⟨V₁ ⊓ V₃, le, ⟨h₁, h₃⟩, ⟨_, stK, ?_, GradedComplex.polynomialExact _ exK, exK,
-    GradedComplex.smoothExact hc hc' _ exK⟩, ⟨q, w, _, _, stL', ?_,
-    GradedComplex.smoothExact hc hc' _ exL', image⟩, fun s y ↦ ?_,
+    GradedComplex.smoothExact hc' _ exK⟩, ⟨q, w, _, _, stL', ?_,
+    GradedComplex.smoothExact hc' _ exL', image⟩, fun s y ↦ ?_,
     fun U le' s y ↦ ⟨?_, range_comparison _ s y⟩⟩
   · exact len.trans (by lia)
   · exact lenL.trans (by lia)
-  · exact ((GradedComplex.projectiveDimensionLE _ (GradedComplex.smoothExact hc hc' _ exL' s y)
+  · exact ((GradedComplex.projectiveDimensionLE _ (GradedComplex.smoothExact hc' _ exL' s y)
       (lenL.trans (by lia))).of_startsWith stL').of_imageAt_eq (image s y)
   · have stU := stK.shrink le'
     rw [map_shrink_shrink] at stU
     have exU : ∀ s, ((K.shrink (inf_le_left : V₁ ⊓ V₃ ≤ V₁)).shrink le').FibreExact s :=
       fun s ↦ (exK _).shrink _
     exact stU.comparison_injective (GradedComplex.d_mul_d _ exU 0)
-      (GradedComplex.smoothExact hc hc' _ exU s y)
+      (GradedComplex.smoothExact hc' _ exU s y)
 
 end Resolution

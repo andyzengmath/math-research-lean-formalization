@@ -8,6 +8,7 @@ public import HolFol.Adapted
 * `HolFol.concGr`: the grading of a module which is concentrated in one degree;
 * `HolFol.prodGr`: the grading of the direct sum of two graded modules;
 * `HolFol.Cdga.ofComm k A`: a commutative algebra as a dg algebra in degree zero;
+* `HolFol.GrModule.baseGr`: the grading of a graded module over such an algebra by submodules;
 * `HolFol.DGModule.ofModule`: a module as a dg module in degree zero.
 -/
 
@@ -96,6 +97,10 @@ variable {k A} in
 theorem Cdga.mem_ofComm_gr {i : ℤ} {a : A} : a ∈ (Cdga.ofComm k A).gr i ↔ i = 0 ∨ a = 0 :=
   mem_concGr
 
+variable {k A} in
+theorem Cdga.mem_ofComm_gr_zero (a : A) : a ∈ (Cdga.ofComm k A).gr 0 :=
+  Cdga.mem_ofComm_gr.2 (.inl rfl)
+
 /-- A commutative algebra in degree zero satisfies the hypotheses on the algebra of forms. -/
 theorem Cdga.isFormAlgebra_ofComm : (Cdga.ofComm k A).IsFormAlgebra A where
   isNonneg _ hi := ite_eq_right hi.ne
@@ -103,8 +108,39 @@ theorem Cdga.isFormAlgebra_ofComm : (Cdga.ofComm k A).IsFormAlgebra A where
   flat := inferInstance
   algebraMap_mem _ := mem_concGr.2 (.inl rfl)
 
-variable (X Y : Type*) [AddCommGroup X] [Module k X] [Module A X] [AddCommGroup Y] [Module k Y]
-  [Module A Y]
+variable (X : Type*) [AddCommGroup X] [Module k X] [Module A X]
+
+variable {k A X} in
+/-- The homogeneous parts of a graded module over a commutative algebra in degree zero, as modules
+over this algebra. -/
+def GrModule.baseGr (𝓧 : GrModule (Cdga.ofComm k A) X) (i : ℤ) : Submodule A X where
+  carrier := 𝓧.gr i
+  add_mem' := add_mem
+  zero_mem' := zero_mem _
+  smul_mem' a x hx := by
+    rw [← zero_add i]
+    exact 𝓧.smul_mem (Cdga.mem_ofComm_gr_zero a) hx
+
+variable {k A X} in
+noncomputable instance (𝓧 : GrModule (Cdga.ofComm k A) X) : Decomposition 𝓧.baseGr :=
+  ⟨Decomposition.decompose' (ℳ := 𝓧.gr), Decomposition.left_inv, Decomposition.right_inv⟩
+
+section Linear
+
+variable {k A} {W : Type*} [AddCommGroup W] [Module k W] [Module A W]
+  (𝓦 : DGModule (Cdga.ofComm k A) W)
+
+/-- The differential of a dg module over an algebra in degree zero is linear over this algebra. -/
+theorem DGModule.d_smul_ofComm (a : A) (x : W) : 𝓦.d (a • x) = a • 𝓦.d x := by
+  have h := 𝓦.d_smul (Cdga.mem_ofComm_gr_zero a) x
+  rwa [Int.negOnePow_zero, one_smul, show (Cdga.ofComm k A).d a = 0 from rfl, zero_smul,
+    zero_add] at h
+
+theorem DGModule.decompose_smul_ofComm (a : A) (x : W) (i : ℤ) :
+    (decompose 𝓦.gr (a • x) i : W) = a • (decompose 𝓦.gr x i : W) :=
+  congrArg (fun z : ⨁ i, 𝓦.baseGr i ↦ (z i : W)) (decompose_smul 𝓦.baseGr a x)
+
+end Linear
 
 /-- A module as a dg module which is concentrated in degree zero. -/
 noncomputable def DGModule.ofModule : DGModule (Cdga.ofComm k A) X where

@@ -1,6 +1,7 @@
 module
 
 public import Resolution.Analysis.Hadamard
+public import Resolution.Analysis.Local
 public import Resolution.Quadratic.Koszul
 public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -171,25 +172,13 @@ private theorem exists_retraction [FiniteDimensional ℝ X] {x : ι → X → �
     filter_upwards [left, hφ.contDiffAt.continuousAt.eventually eN, near eN] with q a b c
     rw [← c, ← eM, b, a]
 
-/-- Composition with a smooth map that fixes a point is an endomorphism of the ring of smooth germs
-at this point. -/
-private theorem exists_pullback {ρ : X → X} (hρ : SmoothNear ρ p) (fix : ρ p = p) :
-    ∃ e : SmoothGerm p →+* SmoothGerm p, ∀ (f : X → ℝ) (hf : SmoothNear f p)
+/-- Composition with a smooth map that takes `p` to `p'` is a homomorphism from the ring of smooth
+germs at `p'` to the one at `p`. -/
+private theorem exists_pullback {ρ : X → X} {p' : X} (hρ : SmoothNear ρ p) (fix : ρ p = p') :
+    ∃ e : SmoothGerm p' →+* SmoothGerm p, ∀ (f : X → ℝ) (hf : SmoothNear f p')
       (hf' : SmoothNear (fun q ↦ f (ρ q)) p), e (germAt hf) = germAt hf' := by
-  have lim : Tendsto ρ (𝓝 p) (𝓝 p) := by
-    simpa only [ContinuousAt, fix] using hρ.contDiffAt.continuousAt
-  refine ⟨{
-    toFun b := ⟨b.1.compTendsto ρ lim, by
-      obtain ⟨_, f, hf, rfl⟩ := b
-      exact ⟨fun q ↦ f (ρ q), SmoothNear.comp (fix.symm ▸ hf) hρ, rfl⟩⟩
-    map_one' := rfl
-    map_mul' := by
-      rintro ⟨_, f, hf, rfl⟩ ⟨_, g, hg, rfl⟩
-      rfl
-    map_zero' := rfl
-    map_add' := by
-      rintro ⟨_, f, hf, rfl⟩ ⟨_, g, hg, rfl⟩
-      rfl }, fun f hf hf' ↦ rfl⟩
+  subst fix
+  exact ⟨germComp hρ, fun _ _ _ ↦ rfl⟩
 
 section Expansion
 

@@ -113,18 +113,6 @@ noncomputable def Cdga.IsClosedBase.dLin (h : 𝓐.IsClosedBase O) : A →ₗ[O]
 
 variable {E : Type*} [AddCommGroup E] [Module k E] [Module O E]
 
-/-- The homogeneous parts of a dg module over `O` as modules over `O`. -/
-def DGModule.baseGr (𝓔 : DGModule (Cdga.ofComm k O) E) (i : ℤ) : Submodule O E where
-  carrier := 𝓔.gr i
-  add_mem' := add_mem
-  zero_mem' := zero_mem _
-  smul_mem' f e he := by
-    rw [← zero_add i]
-    exact 𝓔.smul_mem (Cdga.mem_ofComm_gr.2 (.inl rfl)) he
-
-noncomputable instance (𝓔 : DGModule (Cdga.ofComm k O) E) : Decomposition 𝓔.baseGr :=
-  ⟨Decomposition.decompose' (ℳ := 𝓔.gr), Decomposition.left_inv, Decomposition.right_inv⟩
-
 /-- The differential of a dg module over `O` is linear over `O`. -/
 noncomputable def DGModule.dLin (𝓔 : DGModule (Cdga.ofComm k O) E) : E →ₗ[O] E where
   toFun := 𝓔.d

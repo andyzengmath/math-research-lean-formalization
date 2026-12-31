@@ -1,7 +1,7 @@
 module
 
 public import HolFol.Tensor
-public import HolFol.Morphism
+public import HolFol.Composition
 
 /-!
 # Scalar extension of `L∞`-algebroids
@@ -1537,15 +1537,6 @@ theorem tensor_id_apply (a : TAlg 𝓑 𝓐) : ((CdgaHom.id 𝓑).tensor 𝓐).t
       rw [AlgHom.toLinearMap_apply, CdgaHom.tensor_tm]
       rfl) a
 
-theorem map_id_apply' {V : Type*} [AddCommGroup V] [Module k V] {𝒱 : ℤ → Submodule k V}
-    [Decomposition 𝒱] {p : V →ₗ[k] V} (hp : ∀ i, ∀ x ∈ 𝒱 i, p x ∈ 𝒱 i) (hp' : ∀ x, p x = x)
-    (z : GSym 𝒱) : GSym.map p hp z = z :=
-  LinearMap.congr_fun (f := (GSym.map p hp).toLinearMap) (g := .id)
-    (GSym.hom_ext (by simp) fun i x _ c hc ↦ by
-      rw [AlgHom.toLinearMap_apply] at hc ⊢
-      rw [map_mul, map_ι, hp', hc]
-      rfl) z
-
 theorem map_incS {p : W →ₗ[k] W'} (hp : ∀ i, ∀ x ∈ 𝓦.gr i, p x ∈ 𝓦'.gr i)
     (h : ∀ x, π (tmk 𝓑 𝓦 1 x) = tmk 𝓑' 𝓦' 1 (p x)) (c : GSym 𝓦.gr) :
     GSym.map π hπ (incS 𝓑 𝓦 c) = incS 𝓑' 𝓦' (GSym.map p hp c) := by
@@ -1616,7 +1607,7 @@ theorem LInfAlgebroid.eq_tensor {ℓ : LInfAlgebroid 𝓜.toGrModule}
   have hid' : ∀ b x, (LinearMap.id : _ →ₗ[k] _) (tmk 𝓑 𝓜.toGrModule b x) =
       tm 𝓑 𝓐 ((CdgaHom.id 𝓑).toAlgHom b) 1 • (LinearMap.id : _ →ₗ[k] _) (tmk 𝓑 𝓜.toGrModule 1 x) :=
     fun b x ↦ (ParamExt.tm_one_smul_one_tmk b x).symm
-  have hm := ParamExt.map_id_apply' hid fun _ ↦ rfl
+  have hm := GSym.map_id_apply hid fun _ ↦ rfl
   constructor
   · refine LinearMap.ext fun z ↦ ?_
     have h := ParamExt.bracket_ext (𝓦 := 𝓜.toGrModule) (φ := .id 𝓑) hid hid'
@@ -1702,7 +1693,7 @@ theorem bracket_ext_id {𝓦 : GrModule 𝓐 W} {q q' : GSym (𝓦.tensor 𝓑).
     (fun i b hb x c ↦ by rw [← tm_one_smul_one_tmk b x, hq' hb, one_mul, parAct_id_apply]) h
 
 theorem bmapS_id (𝓦 : GrModule 𝓐 W) (z : GSym (𝓦.tensor 𝓑).gr) : bmapS 𝓦 (.id 𝓑) z = z :=
-  map_id_apply' (bmap_mem _) bmap_id z
+  GSym.map_id_apply (bmap_mem _) bmap_id z
 
 theorem bmapS_comp (𝓦 : GrModule 𝓐 W) (ψ : CdgaHom 𝓑' 𝓑'') (φ : CdgaHom 𝓑 𝓑')
     (z : GSym (𝓦.tensor 𝓑).gr) : bmapS 𝓦 (ψ.comp φ) z = bmapS 𝓦 ψ (bmapS 𝓦 φ z) := by
@@ -1923,55 +1914,174 @@ end StructOver
 
 end StructOver
 
-section HomOver
+section Hom
 
 variable [Algebra ℚ k]
 
-namespace ParamExt
+variable {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'}
+  {s : LInfAlgebroid 𝓦.toGrModule} {hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x}
+  {s' : LInfAlgebroid 𝓦'.toGrModule} {hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x}
 
-omit [Algebra ℚ k] [IsScalarTower k A M] in
-/-- The coderivation of the brackets, applied to one letter. -/
-theorem coder_ι_letter {𝓜 : GrModule 𝓐 M} (ℓ : PreLInfAlgebroid 𝓜) (x : M) :
-    coder ℓ.q (ι 𝓜.gr x) = ι 𝓜.gr (ℓ.q (ι 𝓜.gr x)) := by
-  induction x using Decomposition.inductionOn 𝓜.gr with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | homogeneous x =>
-    have h := coder_ι_mul ℓ.isHomog_q x.2 1
-    rw [mul_one, coder_one, coder_one, ℓ.q_one, map_zero, mul_zero, smul_zero, add_zero,
-      GSym.curry_apply, mul_one] at h
-    exact h
+namespace LInfHom
 
-/-- The dg module which underlies an `L∞`-algebroid. -/
-noncomputable def unaryModule {𝓜 : GrModule 𝓐 M} (ℓ : LInfAlgebroid 𝓜) : DGModule 𝓐 M where
-  toGrModule := 𝓜
-  d := ℓ.q ∘ₗ ι 𝓜.gr
-  d_mem hx := ℓ.isHomog_q _ _ (ι_mem_gr hx)
-  d_smul {i a} ha x := by
-    rw [LinearMap.comp_apply, LinearMap.comp_apply]
-    induction x using Decomposition.inductionOn 𝓜.gr with
-    | zero => simp
-    | add x y hx hy => simp only [smul_add, map_add, hx, hy]; abel
-    | homogeneous x =>
-      have h := ℓ.leibniz ha x.2 1
-      rw [mul_one, mul_one, sg_one, ℓ.Q_one] at h
-      rw [h, add_comm]
-  d_d x := by
-    have h := ℓ.jacobi (ι 𝓜.gr x)
-    rwa [coder_ι_letter] at h
+/-- An `L∞`-morphism of scalar extensions is determined by its values on the words of `𝓦`. -/
+theorem ext_incS
+    {F G : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid}
+    (h : ∀ c, F.F (incS 𝓑 𝓦.toGrModule c) = G.F (incS 𝓑 𝓦.toGrModule c)) : F = G :=
+  ext (isLin_tensor_ext F.isLin_F G.isLin_F h)
 
-omit [IsScalarTower k A W] [IsScalarTower k A M] in
-theorem lInfHom_ext {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M} {s : PreLInfAlgebroid 𝓦}
-    {t : PreLInfAlgebroid 𝓜} {F G : LInfHom s t} (h : F.F = G.F) : F = G := by
-  cases F
-  cases G
-  dsimp only at h
-  subst h
-  rfl
+/-- The coalgebra map of the image of `F` under a homomorphism of the algebras of parameters. -/
+theorem expo_bmapS {φ : CdgaHom 𝓑 𝓑'}
+    {F : GSym (𝓦.toGrModule.tensor 𝓑).gr →ₗ[k] TMod 𝓑 𝓦'.toGrModule}
+    (hF : IsHomog (GSym.gr (𝓦.toGrModule.tensor 𝓑).gr) (𝓦'.toGrModule.tensor 𝓑).gr 0 F)
+    (hF1 : F 1 = 0) {G : GSym (𝓦.toGrModule.tensor 𝓑').gr →ₗ[k] TMod 𝓑' 𝓦'.toGrModule}
+    (h : ∀ z, G (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F z))
+    (z : GSym (𝓦.toGrModule.tensor 𝓑).gr) :
+    expo (ℳ := (𝓦'.toGrModule.tensor 𝓑').gr) G (bmapS 𝓦.toGrModule φ z) =
+      bmapS 𝓦'.toGrModule φ (expo (ℳ := (𝓦'.toGrModule.tensor 𝓑).gr) F z) := by
+  have e : G ∘ₗ (bmapS 𝓦.toGrModule φ).toLinearMap = bmap 𝓦'.toGrModule φ ∘ₗ F := LinearMap.ext h
+  refine (expo_map (bmap_mem φ) G z).trans ?_
+  refine Eq.trans ?_ (map_expo hF hF1 (bmap 𝓦'.toGrModule φ) (bmap_mem φ) z).symm
+  exact congrArg (fun f ↦ expo (ℳ := (𝓦'.toGrModule.tensor 𝓑').gr) f z) e
 
-end ParamExt
+/-- **Extension of scalars for morphisms.** Let `f` be a system of multilinear maps from `𝓦` to the
+scalar extension `𝓑 ⊗ 𝓦'` which is compatible with the brackets and with the anchors of the
+elements of `𝓐`. Then `f` extends to an `L∞`-morphism between the scalar extensions. -/
+theorem exists_of_incS {f : GSym 𝓦.gr →ₗ[k] TMod 𝓑 𝓦'.toGrModule} (f_one : f 1 = 0)
+    (hf : IsHomog (GSym.gr 𝓦.gr) (𝓦'.toGrModule.tensor 𝓑).gr 0 f)
+    (hf' : ∀ i, ∀ a ∈ 𝓐.gr i, ∀ x c,
+      f (ι 𝓦.gr (a • x) * c) = tm 𝓑 𝓐 1 a • f (ι 𝓦.gr x * c))
+    (hq : ∀ c, (s'.tensor 𝓑 hs').q (expo (ℳ := (𝓦'.toGrModule.tensor 𝓑).gr) f c) =
+      f (coder s.q c))
+    (hQ : ∀ a c, (s'.tensor 𝓑 hs').Q (tm 𝓑 𝓐 1 a)
+      (expo (ℳ := (𝓦'.toGrModule.tensor 𝓑).gr) f c) = tm 𝓑 𝓐 1 (s.Q a c)) :
+    ∃ F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid,
+      ∀ c, F.F (incS 𝓑 𝓦.toGrModule c) = f c := by
+  let V : GrModule 𝓐 W := 𝓦.toGrModule
+  let V' : GrModule 𝓐 W' := 𝓦'.toGrModule
+  obtain ⟨-, hsq, hsQ, -⟩ := s.tensor_spec 𝓑 hs
+  -- the Taylor coefficients
+  obtain ⟨G, hG, hG', hGi⟩ := exists_isLin_tensor (𝓑 := 𝓑) (𝓦 := V) (N := TMod 𝓑 V')
+    (𝒩 := (V'.tensor 𝓑).gr) (V'.tensor 𝓑).smul_mem (m := 0) hf
+    (fun i a ha x c ↦ by rw [hf' i a ha, zero_mul, Int.negOnePow_zero, one_smul])
+  have hG1 : G 1 = 0 := by rw [← map_one (incS 𝓑 V), hGi, f_one]
+  have hexp (c) : expo (ℳ := (V'.tensor 𝓑).gr) G (incS 𝓑 V c) =
+      expo (ℳ := (V'.tensor 𝓑).gr) f c :=
+    (expo_map _ G c).trans
+      (congrArg (fun f ↦ expo (ℳ := (V'.tensor 𝓑).gr) f c) (LinearMap.ext hGi))
+  -- the anchors
+  have hQ₁ : ∀ i, ∀ a ∈ 𝓐.gr i, ∀ z, (s.tensor 𝓑 hs).Q (tm 𝓑 𝓐 1 a) z =
+      (s'.tensor 𝓑 hs').Q (tm 𝓑 𝓐 1 a) (expo (ℳ := (V'.tensor 𝓑).gr) G z) := fun i a ha ↦
+    LinearMap.congr_fun (isLin_tensor_ext ((s.tensor 𝓑 hs).isLin_Q (ParamExt.one_tm_mem ha))
+      (((s'.tensor 𝓑 hs').isLin_Q (ParamExt.one_tm_mem ha)).comp_expo hG hG1 hG') fun c ↦ by
+        rw [hsQ, LinearMap.comp_apply, hexp, hQ])
+  have hQ' : ∀ a z, (s.tensor 𝓑 hs).Q a z =
+      (s'.tensor 𝓑 hs').Q a (expo (ℳ := (V'.tensor 𝓑).gr) G z) := fun a z ↦ by
+    refine LinearMap.congr_fun (f := (s.tensor 𝓑 hs).Q.flip z)
+      (g := (s'.tensor 𝓑 hs').Q.flip (expo (ℳ := (V'.tensor 𝓑).gr) G z))
+      (tm_ext fun i j b hb a ha ↦ ?_) a
+    change (s.tensor 𝓑 hs).Q (tm 𝓑 𝓐 b a) z =
+      (s'.tensor 𝓑 hs').Q (tm 𝓑 𝓐 b a) (expo (ℳ := (V'.tensor 𝓑).gr) G z)
+    rw [← ParamExt.tm_one_mul_one_tm b a,
+      ParamExt.anchor_tm_mul (fun _ _ _ h _ h' ↦ (s.tensor 𝓑 hs).Q_mul h h')
+        (ParamExt.tensor_Q_tm_one s hs) hb,
+      ParamExt.anchor_tm_mul (fun _ _ _ h _ h' ↦ (s'.tensor 𝓑 hs').Q_mul h h')
+        (ParamExt.tensor_Q_tm_one s' hs') hb, hQ₁ j a ha, counit_expo hG hG1]
+  -- the brackets
+  have hD : defect (s.tensor 𝓑 hs) (s'.tensor 𝓑 hs') G = 0 := by
+    refine (ParamExt.parLin_of_isLin (𝓦 := V)
+      (isLin_defect _ _ hG hG1 hG' hQ')).eq_zero fun c ↦ sub_eq_zero.2 ?_
+    refine (congrArg _ (hexp c)).trans ((hq c).trans ?_)
+    exact (hGi _).symm.trans (congrArg G (map_coder _ _ (fun c ↦ (hsq c).symm) c))
+  exact ⟨⟨G, hG1, hG, hG', fun c ↦ sub_eq_zero.1 (LinearMap.congr_fun hD c), hQ'⟩, hGi⟩
 
-variable {𝓦 : DGModule 𝓐 W} {𝓦' : DGModule 𝓐 W'} {𝓜 : DGModule 𝓐 M}
+/-- **Change of parameters.** The image of an `L∞`-morphism of scalar extensions under a
+homomorphism of the algebras of parameters. -/
+theorem exists_map (φ : CdgaHom 𝓑 𝓑')
+    (F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid) :
+    ∃ G : LInfHom (s.tensor 𝓑' hs).toPreLInfAlgebroid (s'.tensor 𝓑' hs').toPreLInfAlgebroid,
+      ∀ z, G.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F z) := by
+  let V : GrModule 𝓐 W := 𝓦.toGrModule
+  let V' : GrModule 𝓐 W' := 𝓦'.toGrModule
+  have h0 : ∀ i : ℤ, (0 * i).negOnePow = 1 := fun i ↦ by rw [zero_mul, Int.negOnePow_zero]
+  have e₁ : ∀ a, (φ.tensor 𝓐).toAlgHom (tm 𝓑 𝓐 1 a) = tm 𝓑' 𝓐 1 a := fun a ↦ by
+    rw [CdgaHom.tensor_tm, map_one φ.toAlgHom]
+  have hexp (c) : expo (ℳ := (V'.tensor 𝓑').gr) (bmap V' φ ∘ₗ F.F ∘ₗ (incS 𝓑 V).toLinearMap) c =
+      bmapS V' φ (expo (ℳ := (V'.tensor 𝓑).gr) F.F (incS 𝓑 V c)) :=
+    (expo_map (G := bmap V' φ ∘ₗ F.F) _ c).symm.trans
+      (map_expo F.isHomog_F F.F_one (bmap V' φ) (bmap_mem φ) _).symm
+  obtain ⟨G, hG⟩ := exists_of_incS (𝓑 := 𝓑') (hs := hs) (hs' := hs')
+    (f := bmap V' φ ∘ₗ F.F ∘ₗ (incS 𝓑 V).toLinearMap)
+    (by
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply, map_one, F.F_one,
+        map_zero])
+    (fun i c hc ↦ bmap_mem φ _ _ (F.isHomog_F i _ (map_mem_wt _ _ _ hc)))
+    (fun i a ha x c ↦ by
+      change bmap V' φ (F.F (incS 𝓑 V (ι V.gr (a • x) * c))) =
+        tm 𝓑' 𝓐 1 a • bmap V' φ (F.F (incS 𝓑 V (ι V.gr x * c)))
+      rw [ParamExt.incS_ι_mul, ParamExt.incS_ι_mul, ← ParamExt.one_tm_smul_one_tmk,
+        F.isLin_F (ParamExt.one_tm_mem ha), h0, one_smul, bmap_smul, e₁])
+    (fun c ↦ by
+      rw [hexp]
+      refine ((s'.tensor_bmap φ hs').1 _).trans (congrArg (bmap V' φ) ((F.map_q _).trans ?_))
+      exact congrArg F.F (map_coder _ _ (fun c ↦ ((s.tensor_spec 𝓑 hs).2.1 c).symm) c).symm)
+    (fun a c ↦ by
+      rw [hexp, ← e₁, ← e₁, ← (s.tensor_spec 𝓑 hs).2.2.1, F.map_Q]
+      exact (s'.tensor_bmap φ hs').2 _ _)
+  refine ⟨G, fun z ↦ LinearMap.congr_fun (f := G.F ∘ₗ (bmapS V φ).toLinearMap)
+    (g := bmap V' φ ∘ₗ F.F) (ParamExt.ParLin.ext (ρ := ParamExt.parAct 𝓐 (TMod 𝓑' V') φ) (m := 0)
+      (fun i b hb x c ↦ ?_) (fun i b hb x c ↦ ?_) fun c ↦ ?_) z⟩
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
+      AlgHom.toLinearMap_apply, map_mul (bmapS V φ), map_mul (bmapS V φ), bmapS, map_ι, map_ι,
+      ParamExt.bmap_tmk_eq φ b x, G.isLin_F (ParamExt.tm_one_mem (φ.map_mem hb)),
+      ParamExt.parAct_apply]
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, ← ParamExt.tm_one_smul_one_tmk b x,
+      F.isLin_F (ParamExt.tm_one_mem hb), map_units_smul, bmap_smul, CdgaHom.tensor_tm,
+      ParamExt.parAct_apply]
+  · exact (congrArg G.F (bmapS_incS φ c)).trans (hG c)
+
+/-- The image of an `L∞`-morphism under a homomorphism of the algebras of parameters is
+determined by the property in `LInfHom.exists_map`. -/
+theorem eq_of_bmapS {φ : CdgaHom 𝓑 𝓑'}
+    {F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid}
+    {G G' : LInfHom (s.tensor 𝓑' hs).toPreLInfAlgebroid (s'.tensor 𝓑' hs').toPreLInfAlgebroid}
+    (h : ∀ z, G.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F z))
+    (h' : ∀ z, G'.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F z)) : G = G' :=
+  ext_incS fun c ↦ by rw [← bmapS_incS φ, h, h']
+
+/-- The image of an `L∞`-morphism of scalar extensions under a homomorphism of the algebras of
+parameters. -/
+noncomputable def map (φ : CdgaHom 𝓑 𝓑')
+    (F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid) :
+    LInfHom (s.tensor 𝓑' hs).toPreLInfAlgebroid (s'.tensor 𝓑' hs').toPreLInfAlgebroid :=
+  (exists_map φ F).choose
+
+theorem map_spec (φ : CdgaHom 𝓑 𝓑')
+    (F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid)
+    (z : GSym (𝓦.toGrModule.tensor 𝓑).gr) :
+    (F.map φ).F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F z) :=
+  (exists_map φ F).choose_spec z
+
+/-- An `L∞`-morphism which has the property in `LInfHom.map_spec` is the image. -/
+theorem map_eq {φ : CdgaHom 𝓑 𝓑'}
+    {F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid}
+    {G : LInfHom (s.tensor 𝓑' hs).toPreLInfAlgebroid (s'.tensor 𝓑' hs').toPreLInfAlgebroid}
+    (h : ∀ z, G.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F z)) : F.map φ = G :=
+  eq_of_bmapS (F.map_spec φ) h
+
+theorem map_id
+    (F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid) :
+    F.map (.id 𝓑) = F :=
+  map_eq fun z ↦ by rw [ParamExt.bmapS_id, bmap_id]
+
+theorem map_comp (ψ : CdgaHom 𝓑' 𝓑'') (φ : CdgaHom 𝓑 𝓑')
+    (F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid) :
+    F.map (ψ.comp φ) = (F.map φ).map ψ :=
+  map_eq fun z ↦ by rw [ParamExt.bmapS_comp, bmap_comp, map_spec, map_spec]
+
+end LInfHom
+
+variable {𝓜 : DGModule 𝓐 M}
 
 /-- The `L∞`-morphisms `F : 𝓑 ⊗ s → 𝓑 ⊗ s'` over `𝓑 ⊗ 𝓜`: the composition of `F` with `1 ⊗ p'` is
 `1 ⊗ p` in arity one and zero in the other arities. -/
@@ -1984,142 +2094,73 @@ structure HomOver (𝓑 : Cdga k B) (s : LInfAlgebroid 𝓦.toGrModule)
   comp_eq : ∀ z, lmap 𝓑 (𝓜 := 𝓜.toGrModule) p' (F.F z) =
     lmap 𝓑 (𝓜 := 𝓜.toGrModule) p (letter _ z)
 
-variable {s : LInfAlgebroid 𝓦.toGrModule} {hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x}
-  {s' : LInfAlgebroid 𝓦'.toGrModule} {hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x}
-  {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}
+variable {p : W →ₗ[A] M} {p' : W' →ₗ[A] M}
 
 namespace HomOver
 
-theorem ext_incS {F G : HomOver 𝓑 s hs s' hs' 𝓜 p p'}
-    (h : ∀ c, F.F.F (incS 𝓑 𝓦.toGrModule c) = G.F.F (incS 𝓑 𝓦.toGrModule c)) : F = G := by
-  have hF : F.F = G.F := ParamExt.lInfHom_ext (isLin_tensor_ext F.F.isLin_F G.F.isLin_F h)
+theorem ext {F G : HomOver 𝓑 s hs s' hs' 𝓜 p p'} (h : F.F = G.F) : F = G := by
   cases F
   cases G
-  dsimp only at hF
-  subst hF
+  dsimp only at h
+  subst h
   rfl
 
-/-- The image of the Taylor coefficients of a morphism under a homomorphism of the algebras of
-parameters. -/
-theorem exists_map_F (φ : CdgaHom 𝓑 𝓑') (F : HomOver 𝓑 s hs s' hs' 𝓜 p p') :
-    ∃ G : GSym (𝓦.toGrModule.tensor 𝓑').gr →ₗ[k] TMod 𝓑' 𝓦'.toGrModule,
-      IsHomog (GSym.gr (𝓦.toGrModule.tensor 𝓑').gr) (𝓦'.toGrModule.tensor 𝓑').gr 0 G ∧
-      IsLin (𝓦.toGrModule.tensor 𝓑') 0 G ∧ G 1 = 0 ∧
-      (∀ z, G (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F.F z)) ∧
-      ∀ z, lmap 𝓑' (𝓜 := 𝓜.toGrModule) p' (G z) =
-        lmap 𝓑' (𝓜 := 𝓜.toGrModule) p (letter (𝓦.toGrModule.tensor 𝓑').gr z) := by
-  let V : GrModule 𝓐 W := 𝓦.toGrModule
-  let V' : GrModule 𝓐 W' := 𝓦'.toGrModule
-  let N : GrModule 𝓐 M := 𝓜.toGrModule
-  have hFl : IsLin (V.tensor 𝓑) 0 F.F.F := F.F.isLin_F
-  have h0 : ∀ i : ℤ, (0 * i).negOnePow = 1 := fun i ↦ by rw [zero_mul, Int.negOnePow_zero]
-  have e₁ : ∀ a, (φ.tensor 𝓐).toAlgHom (tm 𝓑 𝓐 1 a) = tm 𝓑' 𝓐 1 a := fun a ↦ by
-    rw [CdgaHom.tensor_tm, map_one φ.toAlgHom]
-  obtain ⟨G, hG, hG', hGi⟩ := exists_isLin_tensor (𝓑 := 𝓑') (𝓦 := V) (N := TMod 𝓑' V')
-    (𝒩 := (V'.tensor 𝓑').gr) (V'.tensor 𝓑').smul_mem (m := 0)
-    (f := bmap V' φ ∘ₗ F.F.F ∘ₗ (incS 𝓑 V).toLinearMap)
-    (fun i c hc ↦ bmap_mem φ _ _ (F.F.isHomog_F i _ (map_mem_wt _ _ _ hc)))
-    (fun i a ha x c ↦ by
-      change bmap V' φ (F.F.F (incS 𝓑 V (ι V.gr (a • x) * c))) = (0 * i).negOnePow • tm 𝓑' 𝓐 1 a •
-        bmap V' φ (F.F.F (incS 𝓑 V (ι V.gr x * c)))
-      rw [ParamExt.incS_ι_mul, ParamExt.incS_ι_mul, ← ParamExt.one_tm_smul_one_tmk,
-        hFl (ParamExt.one_tm_mem ha), h0, one_smul, one_smul, bmap_smul, e₁])
-  have hGi' : ∀ c, G (incS 𝓑' V c) = bmap V' φ (F.F.F (incS 𝓑 V c)) := hGi
-  refine ⟨G, hG, hG', ?_, fun z ↦ ?_, fun z ↦ ?_⟩
-  · have h := hGi' 1
-    rwa [map_one (incS 𝓑' V), map_one (incS 𝓑 V), F.F.F_one, map_zero] at h
-  · refine LinearMap.congr_fun (f := G ∘ₗ (bmapS V φ).toLinearMap) (g := bmap V' φ ∘ₗ F.F.F)
-      (ParamExt.ParLin.ext (ρ := ParamExt.parAct 𝓐 (TMod 𝓑' V') φ) (m := 0) (fun i b hb x c ↦ ?_)
-        (fun i b hb x c ↦ ?_) fun c ↦ ?_) z
-    · rw [LinearMap.comp_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
-        AlgHom.toLinearMap_apply, map_mul (bmapS V φ), map_mul (bmapS V φ), bmapS, map_ι, map_ι,
-        ParamExt.bmap_tmk_eq φ b x, hG' (ParamExt.tm_one_mem (φ.map_mem hb)), ParamExt.parAct_apply]
-    · rw [LinearMap.comp_apply, LinearMap.comp_apply, ← ParamExt.tm_one_smul_one_tmk b x,
-        hFl (ParamExt.tm_one_mem hb), map_units_smul, bmap_smul, CdgaHom.tensor_tm,
-        ParamExt.parAct_apply]
-    · rw [LinearMap.comp_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
-        bmapS_incS, hGi']
-  · refine LinearMap.congr_fun
-      (f := (lmap 𝓑' (𝓦 := V') (𝓜 := N) p').restrictScalars k ∘ₗ G)
+theorem ext_incS {F G : HomOver 𝓑 s hs s' hs' 𝓜 p p'}
+    (h : ∀ c, F.F.F (incS 𝓑 𝓦.toGrModule c) = G.F.F (incS 𝓑 𝓦.toGrModule c)) : F = G :=
+  ext (LInfHom.ext_incS h)
+
+/-- The image of a morphism over `𝓑 ⊗ 𝓜` under a homomorphism of the algebras of parameters. -/
+noncomputable def map (φ : CdgaHom 𝓑 𝓑') (F : HomOver 𝓑 s hs s' hs' 𝓜 p p') :
+    HomOver 𝓑' s hs s' hs' 𝓜 p p' where
+  F := F.F.map φ
+  comp_eq z := by
+    let V : GrModule 𝓐 W := 𝓦.toGrModule
+    let V' : GrModule 𝓐 W' := 𝓦'.toGrModule
+    let N : GrModule 𝓐 M := 𝓜.toGrModule
+    have h0 : ∀ i : ℤ, (0 * i).negOnePow = 1 := fun i ↦ by rw [zero_mul, Int.negOnePow_zero]
+    refine LinearMap.congr_fun
+      (f := (lmap 𝓑' (𝓦 := V') (𝓜 := N) p').restrictScalars k ∘ₗ (F.F.map φ).F)
       (g := (lmap 𝓑' (𝓦 := V) (𝓜 := N) p).restrictScalars k ∘ₗ letter (V.tensor 𝓑').gr)
       (ParamExt.ParLin.ext (ρ := ParamExt.parAct 𝓐 (TMod 𝓑' N) (.id 𝓑')) (m := 0)
         (fun i b hb x c ↦ ?_) (fun i b hb x c ↦ ?_) fun c ↦ ?_) z
     · rw [LinearMap.comp_apply, LinearMap.comp_apply, ← ParamExt.tm_one_smul_one_tmk b x,
-        hG' (ParamExt.tm_one_mem hb), h0, one_smul, one_smul, ParamExt.parAct_id_apply]
+        (F.F.map φ).isLin_F (ParamExt.tm_one_mem hb), h0, one_smul, one_smul,
+        ParamExt.parAct_id_apply]
       exact map_smul (lmap 𝓑' (𝓦 := V') (𝓜 := N) p') _ _
     · rw [LinearMap.comp_apply, LinearMap.comp_apply, letter_ι_mul, letter_ι_mul, map_smul,
         map_smul, h0, one_smul, map_smul, ParamExt.parAct_id_apply]
       exact congrArg _ (ParamExt.tm_one_smul_one_tmk b (p x)).symm
-    · change lmap 𝓑' (𝓦 := V') (𝓜 := N) p' (G (incS 𝓑' V c)) =
+    · change lmap 𝓑' (𝓦 := V') (𝓜 := N) p' ((F.F.map φ).F (incS 𝓑' V c)) =
         lmap 𝓑' (𝓦 := V) (𝓜 := N) p (letter (V.tensor 𝓑').gr (incS 𝓑' V c))
       have h := F.comp_eq (incS 𝓑 V c)
       have h' : letter (V.tensor 𝓑).gr (incS 𝓑 V c) = tmk 𝓑 V 1 (letter V.gr c) :=
         ParamExt.incS_letter c
-      rw [hGi', lmap_bmap, ParamExt.incS_letter]
+      rw [ParamExt.incS_letter, ← bmapS_incS φ, F.F.map_spec, lmap_bmap]
       refine (congrArg _ (h.trans (congrArg _ h'))).trans ?_
       rw [lmap_tmk, lmap_tmk, bmap_tmk, map_one φ.toAlgHom]
 
-/-- The image of a morphism under a homomorphism of the algebras of parameters. The compatibility of
-the image with the anchors follows since `p` and `p'` are strict morphisms to the same
-`L∞`-algebroid. -/
-theorem exists_map {ℓ : LInfAlgebroid 𝓜.toGrModule}
-    (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)
-    (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p') (φ : CdgaHom 𝓑 𝓑')
-    (F : HomOver 𝓑 s hs s' hs' 𝓜 p p') :
-    ∃ G : HomOver 𝓑' s hs s' hs' 𝓜 p p', ∀ z,
-      G.F.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F.F z) := by
-  obtain ⟨G, hG, hG', hG1, hGb, hGp⟩ := F.exists_map_F φ
-  let 𝓜' : DGModule 𝓐 M := ParamExt.unaryModule ℓ
-  have hℓ : ∀ x, ℓ.q (ι 𝓜'.gr x) = 𝓜'.d x := fun _ ↦ rfl
-  have hq : IsStrictHom (s.tensor 𝓑' hs).toPreLInfAlgebroid
-      (LInfAlgebroid.tensor (𝓜 := 𝓜') 𝓑' ℓ hℓ).toPreLInfAlgebroid
-      (lmap 𝓑' (𝓦 := 𝓦.toGrModule) (𝓜 := 𝓜.toGrModule) p) :=
-    IsStrictHom.tensor (𝓜 := 𝓜') 𝓑' hs hℓ hp
-  have hq' : IsStrictHom (s'.tensor 𝓑' hs').toPreLInfAlgebroid
-      (LInfAlgebroid.tensor (𝓜 := 𝓜') 𝓑' ℓ hℓ).toPreLInfAlgebroid
-      (lmap 𝓑' (𝓦 := 𝓦'.toGrModule) (𝓜 := 𝓜.toGrModule) p') :=
-    IsStrictHom.tensor (𝓜 := 𝓜') 𝓑' hs' hℓ hp'
-  have hQ : ∀ a c, (s.tensor 𝓑' hs).Q a c = (s'.tensor 𝓑' hs').Q a (expo G c) := fun a c ↦ by
-    have e : (lmap 𝓑' (𝓦 := 𝓦'.toGrModule) (𝓜 := 𝓜.toGrModule) p').restrictScalars k ∘ₗ G =
-        (lmap 𝓑' (𝓦 := 𝓦.toGrModule) (𝓜 := 𝓜.toGrModule) p).restrictScalars k ∘ₗ
-          letter (𝓦.toGrModule.tensor 𝓑').gr := LinearMap.ext hGp
-    refine (hq.map_Q a c).trans (Eq.trans ?_ (hq'.map_Q a (expo G c)).symm)
-    refine congrArg _ (Eq.symm ?_)
-    refine (map_expo hG hG1 _ hq'.map_mem c).trans ?_
-    refine (congrArg (fun f ↦ expo (ℳ := (𝓜.toGrModule.tensor 𝓑').gr) f c) e).trans ?_
-    exact expo_comp_letter _ hq.map_mem c
-  have hexp : ∀ z, expo (ℳ := (𝓦'.toGrModule.tensor 𝓑').gr) G (bmapS 𝓦.toGrModule φ z) =
-      bmapS 𝓦'.toGrModule φ (expo (ℳ := (𝓦'.toGrModule.tensor 𝓑).gr) F.F.F z) := fun z ↦ by
-    have e : G ∘ₗ (bmapS 𝓦.toGrModule φ).toLinearMap = bmap 𝓦'.toGrModule φ ∘ₗ F.F.F :=
-      LinearMap.ext hGb
-    refine (expo_map (bmap_mem φ) G z).trans ?_
-    refine Eq.trans ?_ (map_expo F.F.isHomog_F F.F.F_one (bmap 𝓦'.toGrModule φ) (bmap_mem φ) z).symm
-    exact congrArg (fun f ↦ expo (ℳ := (𝓦'.toGrModule.tensor 𝓑').gr) f z) e
-  have hc : ∀ z, coder (s.tensor 𝓑' hs).q (bmapS 𝓦.toGrModule φ z) =
-      bmapS 𝓦.toGrModule φ (coder (s.tensor 𝓑 hs).q z) := fun z ↦
-    (map_coder (bmap 𝓦.toGrModule φ) (bmap_mem φ) (fun c ↦ ((s.tensor_bmap φ hs).1 c).symm) z).symm
-  have hD : defect (s.tensor 𝓑' hs) (s'.tensor 𝓑' hs') G = 0 := by
-    refine (ParamExt.parLin_of_isLin (𝓦 := 𝓦.toGrModule)
-      (isLin_defect _ _ hG hG1 hG' hQ)).eq_zero fun c ↦ ?_
-    rw [← bmapS_incS φ, defect, LinearMap.sub_apply, LinearMap.comp_apply,
-      LinearMap.comp_apply, sub_eq_zero]
-    refine ((congrArg _ (hexp _)).trans ((s'.tensor_bmap φ hs').1 _)).trans ?_
-    refine Eq.trans (congrArg _ (F.F.map_q _)) ?_
-    exact ((congrArg G (hc _)).trans (hGb _)).symm
-  refine ⟨⟨⟨G, hG1, hG, hG', fun c ↦ ?_, hQ⟩, hGp⟩, hGb⟩
-  have h := LinearMap.congr_fun hD c
-  rwa [defect, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.zero_apply, sub_eq_zero] at h
+/-- The Taylor coefficients of the image commute with the homomorphism of the algebras of
+parameters. -/
+theorem map_spec (φ : CdgaHom 𝓑 𝓑') (F : HomOver 𝓑 s hs s' hs' 𝓜 p p')
+    (z : GSym (𝓦.toGrModule.tensor 𝓑).gr) :
+    (F.map φ).F.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F.F z) :=
+  F.F.map_spec φ z
 
-theorem eq_of_bmapS {φ : CdgaHom 𝓑 𝓑'} {F : HomOver 𝓑 s hs s' hs' 𝓜 p p'}
-    {G G' : HomOver 𝓑' s hs s' hs' 𝓜 p p'}
-    (h : ∀ z, G.F.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F.F z))
-    (h' : ∀ z, G'.F.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F.F z)) : G = G' := by
-  refine ext_incS fun c ↦ ?_
-  rw [← bmapS_incS φ, h, h']
+/-- A morphism over `𝓑' ⊗ 𝓜` which has the property in `HomOver.map_spec` is the image. -/
+theorem map_eq {φ : CdgaHom 𝓑 𝓑'} {F : HomOver 𝓑 s hs s' hs' 𝓜 p p'}
+    {G : HomOver 𝓑' s hs s' hs' 𝓜 p p'}
+    (h : ∀ z, G.F.F (bmapS 𝓦.toGrModule φ z) = bmap 𝓦'.toGrModule φ (F.F.F z)) : F.map φ = G :=
+  ext (LInfHom.map_eq h)
+
+theorem map_id (F : HomOver 𝓑 s hs s' hs' 𝓜 p p') : F.map (.id 𝓑) = F :=
+  ext F.F.map_id
+
+theorem map_comp (ψ : CdgaHom 𝓑' 𝓑'') (φ : CdgaHom 𝓑 𝓑') (F : HomOver 𝓑 s hs s' hs' 𝓜 p p') :
+    F.map (ψ.comp φ) = (F.map φ).map ψ :=
+  ext (F.F.map_comp ψ φ)
 
 end HomOver
 
-end HomOver
+end Hom
 
 end HolFol

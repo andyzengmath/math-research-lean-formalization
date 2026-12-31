@@ -5,11 +5,12 @@ public import HolFol.Correction
 /-!
 # Transfer of an `L∞`-algebroid along a surjection with acyclic kernel
 
-Let `p : 𝓦 → 𝓜` be a surjective map of dg modules, where `𝓜` is an `L∞`-algebroid with differential
-`ℓ.q ∘ ι` and `𝓦` is graded projective with generators in a bounded range. If the kernel of `p` is
-acyclic for a finite filtration, then `𝓦` has the structure of an `L∞`-algebroid with the given
-differential for which `p` is a strict morphism (`HolFol.exists_transfer`). This is the algebraic
-form of Theorem `thm:adapted-transfer`.
+Let `𝓐` be a dg algebra without nonzero elements of negative degree over a ring `k` which contains
+the rational numbers. Let `p : 𝓦 → 𝓜` be a surjective map of dg modules over `𝓐`, where `𝓜` is an
+`L∞`-algebroid with differential `ℓ.q ∘ ι` and `𝓦` is graded projective with generators in degrees
+which are bounded above. If the kernel of `p` is acyclic for a finite filtration, then `𝓦` has the
+structure of an `L∞`-algebroid with the given differential for which `p` is a strict morphism
+(`HolFol.exists_transfer`). This is the algebraic form of Theorem `thm:adapted-transfer`.
 -/
 
 @[expose] public section
@@ -319,7 +320,7 @@ theorem exists_preLInfAlgebroid [Algebra ℚ k] {𝓦 : DGModule 𝓐 W} (𝓑 :
 
 /-- **Transfer of `L∞`-algebroids** (the algebraic form of Theorem `thm:adapted-transfer`). -/
 theorem exists_transfer [Algebra ℚ k] (h𝓐 : 𝓐.IsNonneg) {𝓦 : DGModule 𝓐 W}
-    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.Bounded) {𝓜 : GrModule 𝓐 M} (ℓ : LInfAlgebroid 𝓜)
+    (𝓑 : DualBasis 𝓦.toGrModule) (h𝓑 : 𝓑.BoundedAbove) {𝓜 : GrModule 𝓐 M} (ℓ : LInfAlgebroid 𝓜)
     (p : W →ₗ[A] M) (hp : ∀ i, ∀ x ∈ 𝓦.gr i, p x ∈ 𝓜.gr i) (hp' : Function.Surjective p)
     (hd : ∀ x, p (𝓦.d x) = ℓ.q (ι 𝓜.gr (p x))) {𝓝 : FilModule 𝓐 W} (h𝓝 : IsAcyclicKernel 𝓦 p 𝓝) :
     ∃ s : LInfAlgebroid 𝓦.toGrModule, (∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x) ∧

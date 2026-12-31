@@ -437,7 +437,7 @@ theorem isContractibleKan_adapted_comparisons (h : 𝓐.IsFormAlgebra A₀) {�
     {s' : LInfAlgebroid 𝓔'.shift.toGrModule} (hs' : ∀ x, s'.q (ι 𝓔'.shift.gr x) = 𝓔'.shift.d x)
     (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (shiftHom 𝓐 R.p))
     (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (shiftHom 𝓐 R'.p)) :
-    IsContractibleKan (homSSet hs hs' hp hp') := by
+    IsContractibleKan (homSSet hs hs' 𝓛.shift (shiftHom 𝓐 R.p) (shiftHom 𝓐 R'.p)) := by
   let _ := shiftModule 𝓐 A₀ E
   let _ := shiftModule 𝓐 A₀ E'
   let _ := shiftModule 𝓐 A₀ L

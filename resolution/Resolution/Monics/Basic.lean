@@ -83,16 +83,6 @@ theorem sq_left (h : SeparatedMonics u v P Q) : SeparatedMonics u v (fun x ↦ P
 theorem sq_right (h : SeparatedMonics u v P Q) : SeparatedMonics u v P fun x ↦ Q x * Q x :=
   h.symm.sq_left.symm
 
-/-- Pull back along the first projection. -/
-theorem comp_fst {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-    (h : SeparatedMonics u v P Q) :
-    SeparatedMonics (X := X × Y) (u, 0) (v, 0) (fun x ↦ P x.1) fun x ↦ Q x.1 := by
-  obtain ⟨d, hd⟩ := h.monic_left
-  obtain ⟨e, he⟩ := h.monic_right
-  exact ⟨h.smooth_left.comp contDiff_fst, h.smooth_right.comp contDiff_fst,
-    ⟨d, fun x ↦ hd x.1⟩, ⟨e, fun x ↦ he x.1⟩, fun x t ↦ h.constant_left x.1 t,
-    fun x t ↦ h.constant_right x.1 t⟩
-
 end SeparatedMonics
 
 end Resolution

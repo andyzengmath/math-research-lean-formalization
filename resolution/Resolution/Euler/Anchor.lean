@@ -53,15 +53,12 @@ private theorem sum_smul_frame (β : Module.Basis (Fin e) ℝ E) (r : Fin (e + c
 
 /-- The field whose coefficients are the germs of smooth functions is the germ of the combination
 of the constant frame with these functions. -/
-private theorem fieldOf_germAt (β : Module.Basis (Fin e) ℝ E) {p : E × Coord c}
+theorem fieldOf_germAt (β : Module.Basis (Fin e) ℝ E) {p : E × Coord c}
     {f : Fin (e + c) → E × Coord c → ℝ} (hf : ∀ a, SmoothNear (f a) p) :
     fieldOf β p (fun a ↦ germAt (hf a)) =
       ((fun x ↦ ∑ a, f a x • frame β a : E × Coord c → E × Coord c) :
-        Germ (𝓝 p) (E × Coord c)) := by
-  have sum := map_sum (Germ.coeAddHom (𝓝 p)) (fun a x ↦ f a x • (frame β a : E × Coord c))
-    Finset.univ
-  rw [Finset.sum_fn] at sum
-  exact (Fintype.linearCombination_apply _ _ _).trans sum.symm
+        Germ (𝓝 p) (E × Coord c)) :=
+  (Fintype.linearCombination_apply _ _ _).trans (sum_germAt_smul hf fun a _ ↦ frame β a)
 
 theorem fieldOf_injective (β : Module.Basis (Fin e) ℝ E) (p : E × Coord c) :
     Function.Injective (fieldOf β p) := by
@@ -130,7 +127,7 @@ theorem exists_anchor (β : Module.Basis (Fin e) ℝ E) {V : Opens E} {ε : ℝ}
 /-- Theorem 3.1 in matrix form: near a point of the zero section, an Euler-invariant locally
 finitely generated module tangent to the zero section is the smooth image of a homogeneous
 matrix. -/
-theorem exists_homogeneous_anchor [FiniteDimensional ℝ E] {F : FieldModule E c} {s₀ : E}
+theorem exists_homogeneous_anchor {F : FieldModule E c} {s₀ : E}
     (β : Module.Basis (Fin e) ℝ E) (fg : LocallyFinitelyGenerated F (s₀, 0))
     (tan : ∀ᶠ s in 𝓝 s₀, TangentAt F s)
     (inv : ∀ᶠ q in 𝓝 (s₀, (0 : Coord c)), EulerInvariantAt F q) :
@@ -138,20 +135,10 @@ theorem exists_homogeneous_anchor [FiniteDimensional ℝ E] {F : FieldModule E c
       s₀ ∈ V ∧ 0 < ε ∧ Homogeneous (frameWeight e c) (fun i ↦ (w i : ℤ)) A ∧
         ∀ (s : V), ∀ y ∈ Metric.ball (0 : Coord c) ε,
           F ((s : E), y) = (imageAt A s y).map (fieldOf β ((s : E), y)) := by
+  have := β.finiteDimensional_of_finite
   obtain ⟨V, ε, n, w, Y, hs, pos, sY, bracket, gen⟩ := (euler_homogenization fg tan).mp inv
   obtain ⟨A, hA, -, image⟩ := exists_anchor β pos sY bracket
   exact ⟨V, ε, n, w, A, hs, pos, hA, fun s y hy ↦ (gen _ ⟨s.2, hy⟩).trans (image s y hy)⟩
-
-/-- Restriction to a smaller parameter set does not change the stalks of the smooth image. -/
-private theorem imageAt_shrink {V V' : Opens E} {m : ℕ} (le : V' ≤ V)
-    (A : Matrix (Fin m) (Fin n) (Poly V c)) (s : V') (y : Coord c) :
-    imageAt (A.map (shrink le)) s y = imageAt A ⟨s, le s.2⟩ y := by
-  have same : (A.map (shrink le)).map (toGerm s y) = A.map (toGerm (⟨s, le s.2⟩ : V) y) := by
-    ext1 a b
-    refine (germAt_eq_iff (hf := smoothNear_value _ s y)
-      (hg := smoothNear_value _ (⟨s, le s.2⟩ : V) y)).mpr ?_
-    filter_upwards [(isOpen_tube V' c).mem_nhds s.2] with x hx using value_shrink le _ hx
-  rw [imageAt, same, imageAt]
 
 /-- **Resolutions of Euler-invariant modules** (Corollary 6.11). Let the module `F` be, on a tube,
 the smooth image of a homogeneous matrix `A` that satisfies (H-real). Near each parameter, `A` is
@@ -159,8 +146,8 @@ the first differential of a finite graded complex with at most `c + 1` terms aft
 is exact in every real fibre. This complex is a resolution of `F` over smooth germs if `c ≤ 3`, or
 if the real fibre images are free at the nonzero normal points, or if the later differentials have
 constant ranks on the unit normal sphere. -/
-theorem euler_realization [FiniteDimensional ℝ E] (hc : 1 ≤ c) {F : FieldModule E c}
-    (β : Module.Basis (Fin e) ℝ E) {V : Opens E} {ε : ℝ} {w₁ : Fin n → ℤ}
+theorem euler_realization (hc : 1 ≤ c) {F : FieldModule E c} (β : Module.Basis (Fin e) ℝ E)
+    {V : Opens E} {ε : ℝ} {w₁ : Fin n → ℤ}
     {A : Matrix (Fin (e + c)) (Fin n) (Poly V c)} (hA : Homogeneous (frameWeight e c) w₁ A)
     (hr : HReal w₁ A) (gen : ∀ (s : V), ∀ y ∈ Metric.ball (0 : Coord c) ε,
       F ((s : E), y) = (imageAt A s y).map (fieldOf β ((s : E), y))) (s₀ : V) :
@@ -171,25 +158,27 @@ theorem euler_realization [FiniteDimensional ℝ E] (hc : 1 ≤ c) {F : FieldMod
           (imageAt (A.map (shrink le)) s y).map (fieldOf β ((s : E), y))) ∧
         (c ≤ 3 ∨ PuncturedFree (A.map (shrink le)) ∨ (∀ i, ConstantSphereRank (K.d (i + 1))) →
           ∀ s y, K.SmoothExact s y) := by
+  have := β.finiteDimensional_of_finite
   obtain ⟨V', le, hs, K, st, len, -, ex⟩ := relative_graded_resolution hc A hA hr s₀
   refine ⟨V', le, hs, K, st, len, ex, fun s y hy ↦ ?_, ?_⟩
   · rw [imageAt_shrink]
     exact gen ⟨s, le s.2⟩ y hy
   · rintro (hc' | free | rank) s y
-    · exact K.smoothExact hc hc' ex s y
+    · exact K.smoothExact hc' ex s y
     · exact K.smoothExact_of_puncturedFree ex st free s y
     · exact K.smoothExact_of_rank ex rank s y
 
 /-- In normal codimension at most three, the stalks of an Euler-invariant module with a homogeneous
 matrix that satisfies (H-real) have projective dimension at most `c - 1`. -/
-theorem euler_projectiveDimensionLE [FiniteDimensional ℝ E] (hc : 1 ≤ c) (hc' : c ≤ 3)
-    {F : FieldModule E c} (β : Module.Basis (Fin e) ℝ E) {V : Opens E} {ε : ℝ} {w₁ : Fin n → ℤ}
+theorem euler_projectiveDimensionLE (hc : 1 ≤ c) (hc' : c ≤ 3) {F : FieldModule E c}
+    (β : Module.Basis (Fin e) ℝ E) {V : Opens E} {ε : ℝ} {w₁ : Fin n → ℤ}
     {A : Matrix (Fin (e + c)) (Fin n) (Poly V c)} (hA : Homogeneous (frameWeight e c) w₁ A)
     (hr : HReal w₁ A) (gen : ∀ (s : V), ∀ y ∈ Metric.ball (0 : Coord c) ε,
       F ((s : E), y) = (imageAt A s y).map (fieldOf β ((s : E), y))) (s : V) (y : Coord c)
     (hy : y ∈ Metric.ball 0 ε) :
     CategoryTheory.HasProjectiveDimensionLE
       (ModuleCat.of (SmoothGerm ((s : E), y)) (F ((s : E), y))) (c - 1) := by
+  have := β.finiteDimensional_of_finite
   obtain ⟨V', le, hs, -, -, dim, -⟩ := normal_model_realization hc hc' A hA hr s
   have image : CategoryTheory.HasProjectiveDimensionLE
       (ModuleCat.of (SmoothGerm ((s : E), y)) (imageAt A s y)) (c - 1) := by

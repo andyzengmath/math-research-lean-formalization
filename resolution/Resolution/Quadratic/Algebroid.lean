@@ -31,7 +31,8 @@ structure StrictDGLieAlgebroid (𝕜 R L : Type) [CommRing 𝕜] [CommRing R] [A
   isInternal : DirectSum.IsInternal part
   /-- The differential. -/
   d : L →ₗ[R] L
-  /-- The bracket. It is additive in each argument, and `𝕜`-bilinear by the Leibniz rule. -/
+  /-- The bracket. It is additive in each argument, and `𝕜`-bilinear by the Leibniz rule and the
+  skew symmetry. -/
   bracket : L →+ L →+ L
   /-- The anchor. -/
   anchor : L →ₗ[R] Derivation 𝕜 R R
@@ -51,16 +52,12 @@ structure StrictDGLieAlgebroid (𝕜 R L : Type) [CommRing 𝕜] [CommRing R] [A
   anchor_bracket : ∀ a b, anchor (bracket a b) = ⁅anchor a, anchor b⁆
   anchor_d : ∀ a, anchor (d a) = 0
 
-namespace StrictDGLieAlgebroid
-
-variable {𝕜 R L : Type} [CommRing 𝕜] [CommRing R] [Algebra 𝕜 R] [AddCommGroup L] [Module R L]
-  (A : StrictDGLieAlgebroid 𝕜 R L)
-
-/-- The bracket is linear over the constants in its second argument. -/
-theorem bracket_algebraMap_smul (a b : L) (r : 𝕜) :
-    A.bracket a (algebraMap 𝕜 R r • b) = algebraMap 𝕜 R r • A.bracket a b := by
-  rw [A.leibniz, Derivation.map_algebraMap, zero_smul, add_zero]
-
-end StrictDGLieAlgebroid
+/-- An additive property of the elements of a strict dg Lie algebroid holds if it holds for the
+elements of the parts. -/
+theorem StrictDGLieAlgebroid.induction_part {𝕜 R L : Type} [CommRing 𝕜] [CommRing R] [Algebra 𝕜 R]
+    [AddCommGroup L] [Module R L] (A : StrictDGLieAlgebroid 𝕜 R L) {P : L → Prop} (zero : P 0)
+    (add : ∀ a b, P a → P b → P (a + b)) (part : ∀ i, ∀ a ∈ A.part i, P a) (a : L) : P a :=
+  Submodule.iSup_induction A.part (motive := P)
+    (A.isInternal.submodule_iSup_eq_top ▸ Submodule.mem_top) part zero add
 
 end Resolution

@@ -116,6 +116,27 @@ theorem coder_ι_mul {m : ℤ} {f : GSym 𝒲 →ₗ[k] W} (hf : IsHomog (gr �
   rw [coder, ins_ι_mul hf mulι hx, h']
   rfl
 
+/-- The coderivation of a map which vanishes on `1` on one letter. -/
+theorem coder_ι {m : ℤ} {f : GSym 𝒲 →ₗ[k] W} (hf : IsHomog (gr 𝒲) 𝒲 m f) (hf1 : f 1 = 0)
+    (x : W) : coder f (ι 𝒲 x) = ι 𝒲 (f (ι 𝒲 x)) := by
+  induction x using Decomposition.inductionOn 𝒲 with
+  | zero => simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | @homogeneous i x =>
+    have h := coder_ι_mul hf x.2 1
+    rwa [mul_one, coder_one, coder_one, hf1, map_zero, mul_zero, smul_zero, add_zero, curry_apply,
+      mul_one] at h
+
+/-- The coderivation of a map which vanishes on `1` on two letters. -/
+theorem coder_ι_mul_ι {m : ℤ} {f : GSym 𝒲 →ₗ[k] W} (hf : IsHomog (gr 𝒲) 𝒲 m f)
+    (hf1 : f 1 = 0) {i j : ℤ} {x y : W} (hx : x ∈ 𝒲 i) (hy : y ∈ 𝒲 j) :
+    coder f (ι 𝒲 x * ι 𝒲 y) = ι 𝒲 (f (ι 𝒲 x * ι 𝒲 y)) +
+      ((m + i) * j).negOnePow • (ι 𝒲 y * ι 𝒲 (f (ι 𝒲 x))) +
+        (m * i).negOnePow • (ι 𝒲 x * ι 𝒲 (f (ι 𝒲 y))) := by
+  have h := coder_ι_mul (isHomog_curry hf hx) hy 1
+  rw [mul_one, coder_one, coder_one, curry_apply, curry_apply, curry_apply, mul_one, mul_one] at h
+  rw [coder_ι_mul hf hx, coder_ι hf hf1, h]
+
 theorem isHomog_coder {m : ℤ} {f : GSym 𝒲 →ₗ[k] W} (hf : IsHomog (gr 𝒲) 𝒲 m f) :
     IsHomog (gr 𝒲) (gr 𝒲) m (coder f) := by
   intro i c hc
@@ -361,6 +382,30 @@ theorem map_coder {f : GSym 𝒲 →ₗ[k] W} {g : GSym ℳ →ₗ[k] M}
 
 end Map
 
+/-- The map of words of the identity is the identity. -/
+theorem map_id_apply {p : W →ₗ[k] W} (hp : ∀ i, ∀ x ∈ 𝒲 i, p x ∈ 𝒲 i) (hp' : ∀ x, p x = x)
+    (c : GSym 𝒲) : map p hp c = c :=
+  LinearMap.congr_fun (f := (map p hp).toLinearMap) (g := .id)
+    (hom_ext (by simp) fun i x _ c hc ↦ by
+      rw [AlgHom.toLinearMap_apply] at hc ⊢
+      rw [map_mul, map_ι, hp', hc]
+      rfl) c
+
+omit [Decomposition ℳ] in
+/-- The map of words of a composition is the composition of the maps of words. -/
+theorem map_map {P : Type*} [AddCommGroup P] [Module k P] {𝒰 : ℤ → Submodule k P} {p : W →ₗ[k] M}
+    (hp : ∀ i, ∀ x ∈ 𝒲 i, p x ∈ ℳ i) {p' : M →ₗ[k] P} (hp' : ∀ i, ∀ x ∈ ℳ i, p' x ∈ 𝒰 i)
+    (c : GSym 𝒲) :
+    map p' hp' (map p hp c) =
+      map (p' ∘ₗ p) (fun i x hx ↦ hp' i _ (hp i x hx) : ∀ i, ∀ x ∈ 𝒲 i, (p' ∘ₗ p) x ∈ 𝒰 i) c :=
+  LinearMap.congr_fun (f := (map p' hp').toLinearMap ∘ₗ (map p hp).toLinearMap)
+    (g := (map (p' ∘ₗ p) _).toLinearMap)
+    (hom_ext (by simp) fun i x _ c hc ↦ by
+      rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.toLinearMap_apply,
+        AlgHom.toLinearMap_apply] at hc ⊢
+      rw [map_mul, map_ι, map_mul, map_ι, hc, map_mul, map_ι]
+      rfl) c
+
 section Arity
 
 theorem sg_mem_ar {n : ℕ} {c : GSym 𝒲} (hc : c ∈ ar 𝒲 n) (m : ℤ) : sg (gr 𝒲) m c ∈ ar 𝒲 n := by
@@ -507,6 +552,13 @@ theorem hom_ext_ar {f g : GSym 𝒲 →ₗ[k] X} (h : ∀ n, ∀ c ∈ ar 𝒲 n
   | zero => simp
   | homogeneous x => exact h _ _ x.2
   | add x y hx hy => rw [map_add, map_add, hx, hy]
+
+/-- A submodule which contains all products of homogeneous letters contains all words. -/
+theorem mem_of_word {S : Submodule k (GSym 𝒲)} (h : ∀ l c, Word l c → c ∈ S) (c : GSym 𝒲) :
+    c ∈ S :=
+  (Submodule.Quotient.mk_eq_zero S).1 <| LinearMap.congr_fun (hom_ext_ar (f := S.mkQ) (g := 0)
+    fun n _ hc ↦ (Submodule.Quotient.mk_eq_zero S).2 <|
+      (Submodule.span_le.2 fun c ⟨l, hl, _⟩ ↦ h l c hl : ar 𝒲 n ≤ S) hc) c
 
 /-- The map which is `f n` on words with `n` letters. -/
 noncomputable def glue (f : ℕ → GSym 𝒲 →ₗ[k] X) : GSym 𝒲 →ₗ[k] X :=

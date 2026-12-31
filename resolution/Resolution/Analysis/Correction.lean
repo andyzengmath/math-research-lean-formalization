@@ -1,8 +1,9 @@
 module
 
-public import Resolution.Algebra.Families
+public import Resolution.Analysis.Completion
 public import Resolution.Analysis.Hadamard
 public import Submersion.Formal.Borel
+public import Mathlib.Analysis.Analytic.Polynomial
 
 /-!
 # Correcting the Taylor series along the zero section
@@ -18,7 +19,7 @@ noncomputable section
 open Filter Topology MvPolynomial TopologicalSpace Set
 open scoped ContDiff Matrix
 open Submersion.Division (FlatAlong)
-open Submersion (Smooth)
+open Submersion (Smooth smoothRing)
 open Submersion.Formal (Series base joint Regular)
 
 namespace Resolution
@@ -28,49 +29,6 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 /-! ### Power series one weight at a time -/
 
-/-- The coefficients of weight `D` of a vector of power series. -/
-private def seriesSlot {n : ℕ} (w : Fin n → ℤ) (D : ℤ) (v : Fin n → Series c) :
-    Slot c w D → ℝ :=
-  fun x ↦ MvPowerSeries.coeff x.1.2 (v x.1.1)
-
-/-- A vector of power series is determined by its coefficients in all weights. -/
-private theorem ext_of_seriesSlot {n : ℕ} (w : Fin n → ℤ) {u v : Fin n → Series c}
-    (h : ∀ D, seriesSlot w D u = seriesSlot w D v) : u = v := by
-  funext i
-  refine MvPowerSeries.ext fun k ↦ ?_
-  exact congrFun (h (k.degree + w i)) ⟨(i, k), by simp⟩
-
-/-- A homogeneous polynomial matrix acts on the coefficients of weight `D` of a vector of power
-series by the same finite matrix as on polynomials. -/
-private theorem seriesSlot_mulVec {A : Matrix (Fin a) (Fin b) (MvPolynomial (Fin c) ℝ)}
-    (hA : Homogeneous w₀ w₁ A) (D : ℤ) (v : Fin b → Series c) :
-    seriesSlot w₀ D ((A.map fun p ↦ (p : Series c)) *ᵥ v) =
-      slotMatrix w₀ w₁ A D *ᵥ seriesSlot w₁ D v := by
-  classical
-  -- truncate at a multidegree above all monomials of weight `D` on both sides
-  let top : Fin c →₀ ℕ := (∑ x : Slot c w₀ D, x.1.2) + ∑ y : Slot c w₁ D, y.1.2
-  have le₀ (x : Slot c w₀ D) : x.1.2 ≤ top :=
-    (Finset.single_le_sum (f := fun x : Slot c w₀ D ↦ x.1.2) (fun _ _ ↦ zero_le)
-      (Finset.mem_univ x)).trans le_self_add
-  have le₁ (y : Slot c w₁ D) : y.1.2 ≤ top :=
-    (Finset.single_le_sum (f := fun y : Slot c w₁ D ↦ y.1.2) (fun _ _ ↦ zero_le)
-      (Finset.mem_univ y)).trans le_add_self
-  let v' : Fin b → MvPolynomial (Fin c) ℝ := fun i ↦ MvPowerSeries.trunc' ℝ top (v i)
-  have eq (i) {k : Fin c →₀ ℕ} (h : k ≤ top) :
-      (v' i).coeff k = MvPowerSeries.coeff k (v i) := by
-    simp [v', MvPowerSeries.coeff_trunc', h]
-  have right : seriesSlot w₁ D v = extract w₁ D v' := funext fun y ↦ (eq _ (le₁ y)).symm
-  rw [right, ← extract_mulVec hA]
-  funext x
-  change MvPowerSeries.coeff x.1.2 (∑ i, (A x.1.1 i : Series c) * v i) =
-    (∑ i, A x.1.1 i * v' i).coeff x.1.2
-  rw [map_sum, coeff_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [MvPowerSeries.coeff_mul, coeff_mul]
-  refine Finset.sum_congr rfl fun p hp ↦ ?_
-  rw [coeff_coe, eq]
-  exact (Finset.HasAntidiagonal.mem_antidiagonal.mp hp ▸ le_add_self : p.2 ≤ x.1.2).trans (le₀ x)
-
 omit [FiniteDimensional ℝ E] in
 /-- Let `N` and `M` be exact over the polynomials with smooth coefficients. Power series with smooth
 coefficients that are annihilated by the fibres of `M` are images under the fibres of `N` of power
@@ -79,10 +37,9 @@ private theorem exists_formal_solution {M : Matrix (Fin a) (Fin b) (Poly V c)}
     {N : Matrix (Fin b) (Fin e) (Poly V c)} (hM : Homogeneous w₀ w₁ M) (hN : Homogeneous w₁ w₂ N)
     (ex : Function.Exact N.mulVec M.mulVec) {Z : Fin b → E → Series c}
     (reg : ∀ j, Regular (V : Set E) (Z j))
-    (cycle : ∀ s : V, ((M.map (fibre s)).map fun p ↦ (p : Series c)) *ᵥ (fun j ↦ Z j s) = 0) :
+    (cycle : ∀ s : V, completion (M.map (fibre s)) *ᵥ (fun j ↦ Z j s) = 0) :
     ∃ W : Fin e → E → Series c, (∀ j, Regular (V : Set E) (W j)) ∧
-      ∀ s : V, ((N.map (fibre s)).map fun p ↦ (p : Series c)) *ᵥ (fun j ↦ W j s) =
-        fun j ↦ Z j s := by
+      ∀ s : V, completion (N.map (fibre s)) *ᵥ (fun j ↦ W j s) = fun j ↦ Z j s := by
   have hMs (s : V) : Homogeneous w₀ w₁ (M.map (fibre s)) := hM.map _
   have hNs (s : V) : Homogeneous w₁ w₂ (N.map (fibre s)) := hN.map _
   -- the part of weight `D` of `Z` is a vector of polynomials with smooth coefficients, and a cycle
@@ -108,7 +65,7 @@ private theorem exists_formal_solution {M : Matrix (Fin a) (Fin b) (Poly V c)}
       simp only at h
       omega
     exact (eg j k s).trans (coeff_fibre s _ k).symm
-  refine ⟨W, hg, fun s ↦ ext_of_seriesSlot w₁ fun D ↦ ?_⟩
+  refine ⟨W, hg, fun s ↦ seriesSlot_ext w₁ fun D ↦ ?_⟩
   rw [seriesSlot_mulVec (hNs s), slots, ← extract_mulVec (hNs s), ← fibre_mulVec, hU, value,
     extract_assemble]
 
@@ -121,33 +78,21 @@ at `y = 0` of `F (y, s)`. -/
 this polynomial. -/
 private theorem base_eq_coe {f : Smooth (Coord c)} {p : MvPolynomial (Fin c) ℝ}
     (h : ∀ᶠ y in 𝓝 (0 : Coord c), f.val y = eval y p) : base c f = (p : Series c) := by
-  suffices ∃ g : Smooth (Coord c), (∀ y, g.val y = eval y p) ∧ base c g = (p : Series c) by
-    obtain ⟨g, hg, e⟩ := this
-    rw [← e]
-    exact Submersion.Formal.base_near (h.mono fun y hy ↦ hy.trans (hg y).symm)
-  clear h
-  induction p using MvPolynomial.induction_on with
-  | C r =>
-    refine ⟨⟨fun _ ↦ r, show ContDiff ℝ ∞ (fun _ : Coord c ↦ r) from contDiff_const⟩,
-      fun y ↦ (eval_C r).symm, ?_⟩
-    rw [coe_C]
-    exact Submersion.Formal.expand_scalar _ _ _ _ fun _ ↦ rfl
-  | add p q hp hq =>
-    obtain ⟨f, hf, ef⟩ := hp
-    obtain ⟨g, hg, eg⟩ := hq
-    refine ⟨f + g, fun y ↦ ?_, by rw [map_add, ef, eg, coe_add]⟩
-    rw [map_add, ← hf, ← hg]
-    rfl
-  | mul_X p i hp =>
-    obtain ⟨f, hf, ef⟩ := hp
-    refine ⟨f * Submersion.Formal.coordinate i, fun y ↦ ?_, by
-      rw [map_mul, ef, Submersion.Formal.coordinate_taylor, coe_mul, coe_X]⟩
-    rw [map_mul, ← hf, eval_X]
-    rfl
+  let φ : MvPolynomial (Fin c) ℝ →+* Smooth (Coord c) :=
+    (RingHom.pi fun y : Coord c ↦ eval y).codRestrict (smoothRing (Coord c)) fun p ↦
+      show ContDiff ℝ ∞ (eval · p) from (AnalyticOnNhd.eval_mvPolynomial p).contDiff
+  have same : (base c).comp φ = coeToMvPowerSeries.ringHom := by
+    refine ringHom_ext (fun r ↦ ?_) fun i ↦ ?_
+    · exact (Submersion.Formal.expand_scalar _ _ _ r fun y ↦ eval_C r).trans (coe_C r).symm
+    · have coordinate : φ (X i) = Submersion.Formal.coordinate i :=
+        Subtype.ext (funext fun y ↦ eval_X i)
+      exact (congrArg _ coordinate).trans
+        ((Submersion.Formal.coordinate_taylor i).trans (coe_X i).symm)
+  exact (Submersion.Formal.base_near (g := φ p) h).trans (DFunLike.congr_fun same p)
 
 /-- A function smooth near `(s₀, 0)` agrees near this point with a globally smooth function, here
 written with the normal variable first. -/
-private theorem exists_smooth_swap {f : E × Coord c → ℝ} {s₀ : E} (h : SmoothNear f (s₀, 0)) :
+theorem exists_smooth_swap {f : E × Coord c → ℝ} {s₀ : E} (h : SmoothNear f (s₀, 0)) :
     ∃ F : Smooth (Coord c × E), ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), F.val (x.2, x.1) = f x := by
   obtain ⟨g, hg, eq⟩ := h.exists_contDiff
   exact ⟨⟨fun x ↦ g (x.2, x.1), show ContDiff ℝ ∞ fun x : Coord c × E ↦ g (x.2, x.1) from
@@ -156,39 +101,40 @@ private theorem exists_smooth_swap {f : E × Coord c → ℝ} {s₀ : E} (h : Sm
 omit [FiniteDimensional ℝ E] in
 /-- The Taylor series along the zero section of the function defined by a polynomial with smooth
 coefficients are the fibres of the polynomial. -/
-private theorem joint_eq_fibre {F : Smooth (Coord c × E)} {P : Poly V c} {s₀ : E}
+theorem joint_eq_fibre {F : Smooth (Coord c × E)} {P : Poly V c} {s₀ : E}
     (h : ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), F.val (x.2, x.1) = value P x) :
     ∀ᶠ s in 𝓝 s₀, ∀ hs : s ∈ V, joint c E F s = (fibre ⟨s, hs⟩ P : Series c) := by
   filter_upwards [h.curry_nhds] with s near hs
   rw [Submersion.Formal.joint_slice]
   exact base_eq_coe (near.mono fun y hy ↦ hy.trans (value_of_mem P hs))
 
-omit [FiniteDimensional ℝ E] in
-/-- A function that vanishes near `(s₀, 0)` has zero Taylor series along the zero section near
-`s₀`. -/
-private theorem joint_eq_zero {F : Smooth (Coord c × E)} {s₀ : E}
-    (h : ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), F.val (x.2, x.1) = 0) :
-    ∀ᶠ s in 𝓝 s₀, joint c E F s = 0 := by
-  filter_upwards [h.curry_nhds] with s near
-  rw [Submersion.Formal.joint_slice, ← map_zero (base c)]
-  exact Submersion.Formal.base_near near
-
-omit [FiniteDimensional ℝ E] in
-/-- The value of a sum of products of smooth functions. -/
-private theorem sum_mul_val {n : ℕ} (F G : Fin n → Smooth (Coord c × E)) (x : Coord c × E) :
-    (∑ j, F j * G j).val x = ∑ j, (F j).val x * (G j).val x :=
-  map_sum ((Pi.evalRingHom (fun _ : Coord c × E ↦ ℝ) x).comp
-    (Submersion.smoothRing (Coord c × E)).subtype) _ _
-
-omit [FiniteDimensional ℝ E] in
-/-- The Taylor series of a sum of products of smooth functions. -/
-private theorem joint_sum_mul {n : ℕ} (F G : Fin n → Smooth (Coord c × E)) (s : E) :
-    joint c E (∑ j, F j * G j) s = ∑ j, joint c E (F j) s * joint c E (G j) s := by
-  rw [map_sum, Finset.sum_apply]
-  exact Finset.sum_congr rfl fun j _ ↦ congrFun (map_mul _ _ _) s
+/-- Let `M z = u` near `(s, 0)` for smooth vector functions `z` and `u`. Then the fibre of `M` at
+`s` maps the Taylor series of `z` at `(s, 0)` in the normal variables to that of `u`. -/
+private theorem completion_mulVec_joint {M : Matrix (Fin a) (Fin b) (Poly V c)} (s : V)
+    {z : Fin b → Smooth (Coord c × E)} {u : Fin a → Smooth (Coord c × E)}
+    (h : ∀ᶠ x in 𝓝 ((s : E), (0 : Coord c)),
+      valueMatrix M x *ᵥ (fun j ↦ (z j).val (x.2, x.1)) = fun i ↦ (u i).val (x.2, x.1)) :
+    completion (M.map (fibre s)) *ᵥ (fun j ↦ joint c E (z j) s) = fun i ↦ joint c E (u i) s := by
+  funext i
+  -- globally smooth functions that agree with the entries of `M` near `(s, 0)`
+  choose A hA using fun j ↦ exists_smooth_swap (smoothNear_value (M i j) s 0)
+  calc ∑ j, (fibre s (M i j) : Series c) * joint c E (z j) s
+      = joint c E (∑ j, A j * z j) s := by
+        rw [map_sum, Finset.sum_apply]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [map_mul, Pi.mul_apply, (joint_eq_fibre (hA j)).self_of_nhds s.2]
+    _ = joint c E (u i) s := by
+        rw [Submersion.Formal.joint_slice, Submersion.Formal.joint_slice]
+        refine Submersion.Formal.base_near ?_
+        filter_upwards [h.curry_nhds.self_of_nhds,
+          (eventually_all.mpr hA).curry_nhds.self_of_nhds] with y h₁ h₂
+        refine Eq.trans ?_ (congrFun h₁ i)
+        refine (map_sum ((Pi.evalRingHom (fun _ : Coord c × E ↦ ℝ) (y, (s : E))).comp
+          (smoothRing (Coord c × E)).subtype) _ _).trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+        exact congrArg (· * (z j).val (y, s)) (h₂ j)
 
 /-- The Borel lemma with parameters near an arbitrary parameter `p`. -/
-private theorem realize_at {U : Set E} {p : E} (hU : U ∈ 𝓝 p) {B : E → Series c}
+theorem realize_at {U : Set E} {p : E} (hU : U ∈ 𝓝 p) {B : E → Series c}
     (reg : Regular U B) : ∃ G : Smooth (Coord c × E), joint c E G =ᶠ[𝓝 p] B := by
   have shift : Tendsto (fun t : E ↦ p + t) (𝓝 0) (𝓝 p) := by
     simpa using (continuous_const_add p).tendsto 0
@@ -207,7 +153,7 @@ private theorem realize_at {U : Set E} {p : E} (hU : U ∈ 𝓝 p) {B : E → Se
 omit [FiniteDimensional ℝ E] in
 /-- A vector of smooth functions whose Taylor series at `y = 0` vanish for all `s` in an open set
 `U` is flat along the zero section over `U`. -/
-private theorem flatAlong_of_joint {n : ℕ} {F : Fin n → Smooth (Coord c × E)} {U : Set E}
+theorem flatAlong_of_joint {n : ℕ} {F : Fin n → Smooth (Coord c × E)} {U : Set E}
     (op : IsOpen U) (h : ∀ i, ∀ s ∈ U, joint c E (F i) s = 0) :
     FlatAlong {x : E × Coord c | x.1 ∈ U ∧ x.2 = 0} fun x i ↦ (F i).val (x.2, x.1) := by
   rintro x ⟨hx, zero⟩ j
@@ -226,130 +172,83 @@ private theorem flatAlong_of_joint {n : ℕ} {F : Fin n → Smooth (Coord c × E
 
 /-! ### The correction -/
 
-omit [FiniteDimensional ℝ E] in
-/-- The values of the image of `N` are annihilated by the values of `M` when the kernel of `M` over
-the polynomials with smooth coefficients is generated by `N`. -/
-private theorem valueMatrix_mulVec_mulVec {M : Matrix (Fin a) (Fin b) (Poly V c)}
-    {N : Matrix (Fin b) (Fin e) (Poly V c)} (ex : Function.Exact N.mulVec M.mulVec)
-    {x : E × Coord c} (hx : x.1 ∈ V) (v : Fin e → ℝ) :
-    valueMatrix M x *ᵥ (valueMatrix N x *ᵥ v) = 0 := by
-  classical
-  have zero : M * N = 0 := Matrix.ext_of_mulVec_single fun j ↦ by
-    rw [← Matrix.mulVec_mulVec, ex.apply_apply_eq_zero, Matrix.zero_mulVec]
-  have value_zero : valueMatrix (0 : Matrix (Fin a) (Fin e) (Poly V c)) x = 0 := by
-    ext i j
-    simp [valueMatrix, value_of_mem _ hx]
-  rw [Matrix.mulVec_mulVec, ← valueMatrix_mul _ _ hx, zero, value_zero, Matrix.zero_mulVec]
+/-- A cycle that is smooth on an open set `O`, and flat along the part of `S` in `O`, agrees near
+each point of `O` with a globally smooth cycle that is flat along `S`. -/
+theorem exists_global_cycle {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [FiniteDimensional ℝ X] {M : X → Matrix (Fin a) (Fin b) ℝ} {z : X → Fin b → ℝ} {O S : Set X}
+    (op : IsOpen O) {p : X} (hp : p ∈ O) (smooth : ContDiffOn ℝ ∞ z O)
+    (flat : FlatAlong (O ∩ S) z) (cycle : ∀ x ∈ O, M x *ᵥ z x = 0) :
+    ∃ z' : X → Fin b → ℝ, ContDiff ℝ ∞ z' ∧ FlatAlong S z' ∧ (∀ x, M x *ᵥ z' x = 0) ∧
+      ∀ᶠ x in 𝓝 p, z' x = z x := by
+  obtain ⟨χ, sχ, one, supp⟩ := exists_cutoff (op.mem_nhds hp)
+  obtain ⟨smooth', flat'⟩ := Submersion.Division.flat_cutoff op supp sχ smooth flat
+  refine ⟨_, smooth', flat', fun x ↦ ?_, one.mono fun x hx ↦ by rw [hx, one_smul]⟩
+  by_cases hx : x ∈ O
+  · rw [Matrix.mulVec_smul, cycle x hx, smul_zero]
+  · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (supp h), zero_smul, Matrix.mulVec_zero]
 
-/-- Let `N` and `M` be exact over the polynomials with smooth coefficients, over every open set of
-parameters. A cycle of germs at the zero section is a boundary up to a cycle that is flat along the
-zero section. -/
-theorem exists_flat_correction_of_exact {M : Matrix (Fin a) (Fin b) (Poly V c)}
+/-- Let `N` and `M` be exact over the polynomials with smooth coefficients. A cycle of germs at the
+zero section is a boundary up to a cycle that is flat along the zero section. -/
+theorem exists_flat_correction {M : Matrix (Fin a) (Fin b) (Poly V c)}
     {N : Matrix (Fin b) (Fin e) (Poly V c)} (hM : Homogeneous w₀ w₁ M) (hN : Homogeneous w₁ w₂ N)
-    (ex : ∀ (V' : Opens E) (le : V' ≤ V),
-      Function.Exact (N.map (shrink le)).mulVec (M.map (shrink le)).mulVec) (s₀ : V)
+    (ex : Function.Exact N.mulVec M.mulVec) (s₀ : V)
     {z : E × Coord c → Fin b → ℝ} (hz : SmoothNear z ((s₀ : E), 0))
     (cycle : ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), valueMatrix M x *ᵥ z x = 0) :
     ∃ (w : E × Coord c → Fin e → ℝ) (z' : E × Coord c → Fin b → ℝ),
       SmoothNear w ((s₀ : E), 0) ∧ ContDiff ℝ ∞ z' ∧ FlatAlong {x | x.2 = 0} z' ∧
         (∀ x, x.1 ∈ V → valueMatrix M x *ᵥ z' x = 0) ∧
         ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), z x = valueMatrix N x *ᵥ w x + z' x := by
-  -- globally smooth functions that agree with `z`, `M` and `N` near `(s₀, 0)`
-  choose Z hZ using fun j ↦ exists_smooth_swap (SmoothNear.pi_iff.mp hz j)
-  choose A hA using fun i j ↦ exists_smooth_swap (smoothNear_value (M i j) s₀ 0)
-  choose B hB using fun i j ↦ exists_smooth_swap (smoothNear_value (N i j) s₀ 0)
-  -- the Taylor series of `z` form a cycle at the parameters in a neighborhood `V'` of `s₀`
-  have formal_cycle : ∀ᶠ s in 𝓝 (s₀ : E), ∀ i,
-      ∑ j, joint c E (A i j) s * joint c E (Z j) s = 0 := by
-    refine eventually_all.mpr fun i ↦ ?_
-    have zero : ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), (∑ j, A i j * Z j).val (x.2, x.1) = 0 := by
-      filter_upwards [eventually_all.mpr hZ, eventually_all.mpr (hA i), cycle] with x h₁ h₂ h₃
-      rw [sum_mul_val]
-      simp only [h₁, h₂]
-      exact congrFun h₃ i
-    filter_upwards [joint_eq_zero zero] with s hs
-    rwa [joint_sum_mul] at hs
-  obtain ⟨O', sub', op', mem'⟩ := mem_nhds_iff.mp (((V.isOpen.eventually_mem s₀.2).and
-    formal_cycle).and (eventually_all.mpr fun i ↦ eventually_all.mpr fun j ↦
-      joint_eq_fibre (hA i j)))
-  let V' : Opens E := ⟨O', op'⟩
-  have le : V' ≤ V := fun s hs ↦ (sub' hs).1.1
-  have hMs : Homogeneous w₀ w₁ (M.map (shrink le)) := hM.map _
-  have hNs : Homogeneous w₁ w₂ (N.map (shrink le)) := hN.map _
-  obtain ⟨W, regular, solves⟩ := exists_formal_solution hMs hNs (ex V' le)
-    (fun j ↦ Submersion.Formal.joint_regular (Z j) V') fun s ↦ funext fun i ↦ by
-      rw [map_fibre_shrink]
-      have := (sub' s.2).1.2 i
-      simp only [(sub' s.2).2 _ _ (le s.2)] at this
-      exact this
-  choose G hG using fun j ↦ realize_at (op'.mem_nhds mem') (regular j)
-  let R (i : Fin b) : Smooth (Coord c × E) := Z i - ∑ j, B i j * G j
-  -- so the Taylor series of `z - N w` vanish
-  have formal_zero : ∀ᶠ s in 𝓝 (s₀ : E), ∀ i, joint c E (R i) s = 0 := by
-    filter_upwards [op'.mem_nhds mem', eventually_all.mpr hG,
-      eventually_all.mpr fun i ↦ eventually_all.mpr fun j ↦ joint_eq_fibre (hB i j)]
-      with s hs h₂ h₄ i
-    have solved := congrFun (solves ⟨s, hs⟩) i
-    rw [map_fibre_shrink] at solved
-    have sum : ∑ j, joint c E (B i j) s * joint c E (G j) s = joint c E (Z i) s := by
-      simp only [h₂, h₄ _ _ (le hs)]
-      exact solved
-    have split : joint c E (R i) s =
-        joint c E (Z i) s - joint c E (∑ j, B i j * G j) s := congrFun (map_sub _ _ _) s
-    rw [split, joint_sum_mul, sum, sub_self]
-  obtain ⟨U, sub, op, mem⟩ := mem_nhds_iff.mp formal_zero
-  let w : E × Coord c → Fin e → ℝ := fun x j ↦ (G j).val (x.2, x.1)
-  let ρ : E × Coord c → Fin b → ℝ := fun x i ↦ (R i).val (x.2, x.1)
+  -- `ζ` is a globally smooth cycle that agrees with `z` near `(s₀, 0)`
+  obtain ⟨O, sub, op, mem⟩ := mem_nhds_iff.mp (hz.and cycle)
+  obtain ⟨ζ, sζ, -, cζ, eζ⟩ := exists_global_cycle (M := valueMatrix M) (S := ∅) op mem
+    (fun x hx ↦ (sub hx).1.contDiffWithinAt) (fun x hx ↦ absurd hx.2 (notMem_empty x))
+    fun x hx ↦ (sub hx).2
+  let Z (j : Fin b) : Smooth (Coord c × E) := ⟨fun x ↦ ζ (x.2, x.1) j,
+    (contDiff_pi.mp sζ j).comp (contDiff_snd.prodMk contDiff_fst)⟩
+  -- its Taylor series are the images of power series with smooth coefficients
+  obtain ⟨W, regular, solves⟩ := exists_formal_solution hM hN ex
+    (fun j ↦ Submersion.Formal.joint_regular (Z j) V) fun s ↦
+      (completion_mulVec_joint (u := 0) s (.of_forall cζ)).trans
+        (funext fun _ ↦ congrFun (map_zero (joint c E)) s)
+  choose G hG using fun j ↦ realize_at (V.isOpen.mem_nhds s₀.2) (regular j)
+  let w (x : E × Coord c) (j : Fin e) : ℝ := (G j).val (x.2, x.1)
   have swap : ContDiff ℝ ∞ fun x : E × Coord c ↦ (x.2, x.1) := contDiff_snd.prodMk contDiff_fst
   have sw : ContDiff ℝ ∞ w := contDiff_pi.mpr fun j ↦ (Submersion.Formal.smooth (G j)).comp swap
-  have sρ : ContDiff ℝ ∞ ρ := contDiff_pi.mpr fun i ↦ (Submersion.Formal.smooth (R i)).comp swap
-  have flat : FlatAlong {x | x.1 ∈ U ∧ x.2 = 0} ρ := flatAlong_of_joint op fun i s hs ↦ sub hs i
+  -- `H` is a globally smooth function that agrees with `N w` near `(s₀, 0)`
+  choose H hH using fun i ↦ exists_smooth_swap (SmoothNear.pi_iff.mp
+    ((smoothMatrix_valueMatrix N s₀ 0).mulVec (.of_contDiff sw)) i)
+  have image : ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)),
+      valueMatrix N x *ᵥ w x = fun i ↦ (H i).val (x.2, x.1) :=
+    (eventually_all.mpr hH).mono fun x hx ↦ funext fun i ↦ (hx i).symm
+  let ρ (x : E × Coord c) (i : Fin b) : ℝ := (Z i - H i).val (x.2, x.1)
+  have sρ : ContDiff ℝ ∞ ρ := contDiff_pi.mpr fun i ↦
+    (Submersion.Formal.smooth (Z i - H i)).comp swap
+  -- so the Taylor series of the difference `ρ` vanish near `s₀`
+  have zero : ∀ᶠ s in 𝓝 (s₀ : E), ∀ i, joint c E (Z i - H i) s = 0 := by
+    have line : Tendsto (fun s : E ↦ (s, (0 : Coord c))) (𝓝 (s₀ : E)) (𝓝 ((s₀ : E), 0)) :=
+      Continuous.tendsto (by fun_prop) _
+    filter_upwards [V.isOpen.mem_nhds s₀.2, eventually_all.mpr hG,
+      line.eventually image.eventually_nhds] with s hs eG near i
+    have series := completion_mulVec_joint (z := G) ⟨s, hs⟩ near
+    simp only [eG] at series
+    rw [map_sub, Pi.sub_apply, ← congrFun series i, congrFun (solves ⟨s, hs⟩) i, sub_self]
+  obtain ⟨U, subU, opU, memU⟩ := mem_nhds_iff.mp zero
+  have flat : FlatAlong {x | x.1 ∈ U ∧ x.2 = 0} ρ := flatAlong_of_joint opU fun i s hs ↦ subU hs i
   have split : ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), z x = valueMatrix N x *ᵥ w x + ρ x := by
-    filter_upwards [eventually_all.mpr hZ, eventually_all.mpr fun i ↦ eventually_all.mpr (hB i)]
-      with x h₁ h₂
-    funext i
-    have val : ρ x i = (Z i).val (x.2, x.1) -
-        ∑ j, (B i j).val (x.2, x.1) * (G j).val (x.2, x.1) :=
-      congrArg ((Z i).val (x.2, x.1) - ·) (sum_mul_val _ _ _)
-    rw [Pi.add_apply, val, h₁]
-    simp only [h₂]
-    exact (add_sub_cancel _ _).symm
-  have exact : Function.Exact N.mulVec M.mulVec := by
-    have id {m n : ℕ} (K : Matrix (Fin m) (Fin n) (Poly V c)) : K.map (shrink le_rfl) = K :=
-      Matrix.ext fun i j ↦ fibre_ext fun s ↦ fibre_shrink le_rfl s (K i j)
-    simpa only [id] using ex V le_rfl
+    filter_upwards [eζ, image] with x h₁ h₂
+    rw [h₂, ← h₁]
+    exact funext fun i ↦ (add_sub_cancel _ _).symm
   have cycle' : ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), valueMatrix M x *ᵥ ρ x = 0 := by
     filter_upwards [split, cycle, (isOpen_tube V c).mem_nhds s₀.2] with x h₁ h₂ hx
-    rwa [h₁, Matrix.mulVec_add, valueMatrix_mulVec_mulVec exact hx, zero_add] at h₂
-  -- cut the difference off to a neighborhood where it is a flat cycle
-  obtain ⟨O, subO, opO, memO⟩ :=
-    mem_nhds_iff.mp (inter_mem ((op.preimage continuous_fst).mem_nhds mem) cycle')
-  obtain ⟨χ, sχ, one, supp⟩ := exists_cutoff (opO.mem_nhds memO)
-  obtain ⟨smooth, flat'⟩ := Submersion.Division.flat_cutoff (S := {x | x.2 = 0}) opO supp sχ
-    sρ.contDiffOn fun x hx ↦ flat x ⟨(subO hx.1).1, hx.2⟩
-  refine ⟨w, _, .of_contDiff sw, smooth, flat', fun x _ ↦ ?_, ?_⟩
-  · by_cases hx : x ∈ O
-    · rw [Matrix.mulVec_smul, (subO hx).2, smul_zero]
-    · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (supp h), zero_smul, Matrix.mulVec_zero]
-  · filter_upwards [split, one] with x h₁ h₂
-    rw [h₂, one_smul]
-    exact h₁
-
-/-- Let `N` and `M` be exact in every fibre, and let `N` satisfy (H-real). A cycle of germs at the
-zero section is a boundary up to a cycle that is flat along the zero section. -/
-theorem exists_flat_correction {M : Matrix (Fin a) (Fin b) (Poly V c)}
-    {N : Matrix (Fin b) (Fin e) (Poly V c)} (hM : Homogeneous w₀ w₁ M) (hN : Homogeneous w₁ w₂ N)
-    (ex : ∀ s : V, Function.Exact (N.map (fibre s)).mulVec (M.map (fibre s)).mulVec)
-    (hr : HReal w₂ N) (s₀ : V) {z : E × Coord c → Fin b → ℝ}
-    (hz : SmoothNear z ((s₀ : E), 0))
-    (cycle : ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), valueMatrix M x *ᵥ z x = 0) :
-    ∃ (w : E × Coord c → Fin e → ℝ) (z' : E × Coord c → Fin b → ℝ),
-      SmoothNear w ((s₀ : E), 0) ∧ ContDiff ℝ ∞ z' ∧ FlatAlong {x | x.2 = 0} z' ∧
-        (∀ x, x.1 ∈ V → valueMatrix M x *ᵥ z' x = 0) ∧
-        ∀ᶠ x in 𝓝 ((s₀ : E), (0 : Coord c)), z x = valueMatrix N x *ᵥ w x + z' x := by
-  refine exists_flat_correction_of_exact hM hN (fun V' le ↦ ?_) s₀ hz cycle
-  refine exact_of_forall_fibre (hN.map _) (hr.shrink le) fun s ↦ ?_
-  rw [map_fibre_shrink, map_fibre_shrink]
-  exact ex _
+    rwa [h₁, Matrix.mulVec_add, Matrix.mulVec_mulVec,
+      valueMatrix_mul_eq_zero (mul_eq_zero_of_exact_mulVec ex) hx, Matrix.zero_mulVec,
+      zero_add] at h₂
+  obtain ⟨O', sub', op', mem'⟩ :=
+    mem_nhds_iff.mp (inter_mem ((opU.preimage continuous_fst).mem_nhds memU) cycle')
+  obtain ⟨z', sz', fz', cz', ez'⟩ := exists_global_cycle (M := valueMatrix M) (S := {x | x.2 = 0})
+    op' mem' sρ.contDiffOn (fun x hx ↦ flat x ⟨(sub' hx.1).1, hx.2⟩) fun x hx ↦ (sub' hx).2
+  refine ⟨w, z', .of_contDiff sw, sz', fz', fun x _ ↦ cz' x, ?_⟩
+  filter_upwards [split, ez'] with x h₁ h₂
+  rw [h₂, h₁]
 
 end Resolution

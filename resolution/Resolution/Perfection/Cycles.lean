@@ -75,27 +75,21 @@ with smooth coefficients is exact over the smooth germs at a point of the zero s
 there form a finitely generated module. -/
 theorem exact_toGerm_zero_of_fg {M : Matrix (Fin a) (Fin b) (Poly V c)}
     {N : Matrix (Fin b) (Fin e) (Poly V c)} (hM : Homogeneous w₀ w₁ M) (hN : Homogeneous w₁ w₂ N)
-    (ex : ∀ (V' : Opens E) (le : V' ≤ V),
-      Function.Exact (N.map (shrink le)).mulVec (M.map (shrink le)).mulVec) (s₀ : V)
+    (ex : Function.Exact N.mulVec M.mulVec) (s₀ : V)
     (fg : (LinearMap.ker (M.map (toGerm s₀ 0)).mulVecLin).FG) :
     Function.Exact (N.map (toGerm s₀ 0)).mulVec (M.map (toGerm s₀ 0)).mulVec := by
-  have zero : M * N = 0 := by
-    have id {m n : ℕ} (K : Matrix (Fin m) (Fin n) (Poly V c)) : K.map (shrink le_rfl) = K :=
-      Matrix.ext fun i j ↦ fibre_ext fun s ↦ fibre_shrink le_rfl s (K i j)
-    have exact : Function.Exact N.mulVec M.mulVec := by simpa only [id] using ex V le_rfl
-    refine Matrix.ext_of_mulVec_single fun j ↦ ?_
-    rw [← Matrix.mulVec_mulVec, exact.apply_apply_eq_zero, Matrix.zero_mulVec]
+  have zero : M * N = 0 := mul_eq_zero_of_exact_mulVec ex
   -- a cycle is a boundary up to a multiple of a cycle by a germ that vanishes at the point
   have step : LinearMap.ker (M.map (toGerm s₀ 0)).mulVecLin ≤
       LinearMap.range (N.map (toGerm s₀ 0)).mulVecLin ⊔
         vanishingIdeal ((s₀ : E), (0 : Coord c)) •
           LinearMap.ker (M.map (toGerm s₀ 0)).mulVecLin := by
     intro ζ hζ
-    obtain ⟨z, hz, eq⟩ := exists_representative ζ
-    obtain rfl : (fun i ↦ germAt (hz i)) = ζ := funext eq
+    obtain ⟨z, sz, rfl⟩ := exists_representative ζ
+    have hz := SmoothNear.pi_iff.mp sz
     have near := (toGerm_mulVec M s₀ 0 hz (g := fun _ _ ↦ 0) fun _ ↦ .const 0).mp hζ
     obtain ⟨w, z', sw, sz', flat, cycle, split⟩ :=
-      exists_flat_correction_of_exact hM hN ex s₀ (SmoothNear.pi_iff.mpr hz) near
+      exists_flat_correction hM hN ex s₀ sz near
     obtain ⟨r, g, sr, r0, sg, hg, div⟩ := cycles_flat_division sz' flat cycle
     have sg' (i : Fin b) : SmoothNear (fun x ↦ g x i) ((s₀ : E), (0 : Coord c)) :=
       .of_contDiff (contDiff_pi.mp sg i)

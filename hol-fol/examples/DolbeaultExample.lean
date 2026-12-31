@@ -629,9 +629,10 @@ theorem adapted_transfer_and_independence :
         (s' : LInfAlgebroid (koszulForms c').shift.toGrModule)
         (hs : ∀ x, s.q (ι _ x) = (koszulForms c).shift.d x)
         (hs' : ∀ x, s'.q (ι _ x) = (koszulForms c').shift.d x)
-        (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (shiftedResolution c))
-        (hp' : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (shiftedResolution c')),
-        IsContractibleKan (homSSet hs hs' hp hp') ∧
+        (_ : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (shiftedResolution c))
+        (_ : IsStrictHom s'.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (shiftedResolution c')),
+        IsContractibleKan (homSSet hs hs' idealForms.shift (shiftedResolution c)
+          (shiftedResolution c')) ∧
         (∃ F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid,
           ∀ w, shiftedResolution c' (F.F w) = shiftedResolution c (letter _ w)) ∧
         ∀ F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid,

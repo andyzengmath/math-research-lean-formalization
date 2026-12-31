@@ -134,9 +134,7 @@ theorem exact_map_of_section {k : Type} [Field k] (φ : R →+* k)
     (hh : ∀ x, D 0 *ᵥ h x = t • (x : Fin (rank 0) → R)) (i : ℕ) :
     Function.Exact ((D (i + 2)).map φ).mulVec ((D (i + 1)).map φ).mulVec := by
   obtain ⟨H, -, H', eq⟩ := exists_homotopy ex h hh i
-  have zero : D (i + 1) * D (i + 2) = 0 := by
-    refine Matrix.ext_of_mulVec_single fun j ↦ ?_
-    rw [← Matrix.mulVec_mulVec, (ex (i + 1)).apply_apply_eq_zero, Matrix.zero_mulVec]
+  have zero : D (i + 1) * D (i + 2) = 0 := mul_eq_zero_of_exact_mulVec (ex (i + 1))
   intro v
   constructor
   · intro hv
@@ -230,16 +228,6 @@ theorem free_range_of_rank {M : Matrix (Fin a) (Fin b) (MvPolynomial (Fin c) ℝ
   change M *ᵥ (q *ᵥ v) = minor N I J • (M *ᵥ v)
   rw [Matrix.sub_mulVec, Matrix.mulVec_sub, ← Matrix.mulVec_mulVec v N, zero, sub_zero,
     Matrix.smul_mulVec, Matrix.one_mulVec, Matrix.mulVec_smul]
-
-/-- Renumbering the rows and columns of a matrix does not change its image up to isomorphism. -/
-def rangeSubmatrixEquiv {R : Type} [CommRing R] (M : Matrix (Fin a) (Fin b) R) (e₀ : Fin m ≃ Fin a)
-    (e₁ : Fin n ≃ Fin b) :
-    LinearMap.range M.mulVecLin ≃ₗ[R] LinearMap.range (M.submatrix e₀ e₁).mulVecLin :=
-  ((LinearEquiv.funCongrLeft R R e₀).submoduleMap _).trans <| .ofEq _ _ <| by
-    rw [Matrix.mulVecLin_submatrix, ← LinearMap.comp_assoc, LinearMap.range_comp_of_range_eq_top,
-      LinearMap.range_comp]
-    · rfl
-    · exact (LinearEquiv.funCongrLeft R R e₁.symm).range
 
 /-- Local freeness of the image does not depend on the numbering of the frames. -/
 theorem GradedComplex.StartsWith.puncturedFree_iff {K : GradedComplex V c}

@@ -2,8 +2,9 @@ module
 
 public import Resolution.Quadratic.Algebroid
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
-public import Mathlib.LinearAlgebra.ExteriorPower.Basic
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 public import Mathlib.LinearAlgebra.StdBasis
+import Mathlib.LinearAlgebra.DirectSum.Basis
 
 /-!
 # Exterior elements of degree at least two
@@ -93,6 +94,13 @@ theorem isInternal_exteriorTail (R : Type) [CommRing R] (n : ℕ) : DirectSum.Is
     simp only [Submodule.map_iSup, map_comap_exteriorTail, Submodule.map_top,
       Submodule.range_subtype]
     rfl
+
+instance (R : Type) [CommRing R] (n : ℕ) : Module.Free R (exteriorTail R n) :=
+  have (i : ℕ) :
+      Module.Free R ((⋀[R]^(i + 2) (Fin n → R)).comap (exteriorTail R n).subtype) :=
+    .of_equiv (Submodule.comapSubtypeEquivOfLe
+      (exteriorPower_le_exteriorTail R n (Nat.le_add_left 2 i))).symm
+  .of_equiv (LinearEquiv.ofBijective (DirectSum.coeLinearMap _) (isInternal_exteriorTail R n))
 
 /-- The product of at least two vectors, as an element of `exteriorTail R n`. -/
 def wedge {k : ℕ} (u : Fin (k + 2) → Fin n → R) : exteriorTail R n :=

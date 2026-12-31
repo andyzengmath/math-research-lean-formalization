@@ -81,11 +81,6 @@ theorem ext_of_extract (w : Fin n → ℤ) {u v : Fin n → MvPolynomial (Fin c)
   ext k
   exact congrFun (h (k.degree + w b)) ⟨(b, k), by simp⟩
 
-theorem extract_add (w : Fin n → ℤ) (D : ℤ) (u v : Fin n → MvPolynomial (Fin c) R) :
-    extract w D (u + v) = extract w D u + extract w D v := by
-  funext x
-  simp [extract]
-
 /-- The weight-`D` component of a vector keeps the coefficients in weight `D` and drops the rest. -/
 private theorem coeff_assemble_extract (w : Fin n → ℤ) (D : ℤ)
     (v : Fin n → MvPolynomial (Fin c) R) (b : Fin n) (k : Fin c →₀ ℕ) :
