@@ -10,6 +10,17 @@ We report zero errata in the passages covered here. The resolution
 comparison, the framed edge isomorphism and the affine results use only
 `propext`, `Classical.choice` and `Quot.sound` as axioms.
 
+The current library proves more than version 0.4.0, so some entries below no
+longer describe the code. It proves the vanishing of the kernel on
+degenerate pullbacks ([series_pull_zero](../GlobalResolutions/BarDegenerateSeries.lean)),
+the finite word identity in every simplex dimension
+([inserted_word](../GlobalResolutions/InsertedWords.lean)), and the flat
+correction with a constructed primitive
+([MCSimplex.flat_solution](../GlobalResolutions/AffineMC.lean)). For a given
+split source with a differential it constructs the simplicial sheaf of
+Lemma 4.1 ([simplicialSheaf](../GlobalResolutions/SplitSimplicialSheaf.lean)).
+The [proof guide](../README.md) describes the current state.
+
 | Source | Errata | Deviations |
 | --- | ---: | ---: |
 | Global resolutions, December 2026 | 0 | 7 |
@@ -100,6 +111,6 @@ None reported.
    share the affine calculations of the September 9 draft. Lean uses
    [rooted horn charts](../GlobalResolutions/AffineDuskinHorn.lean), a
    [given primitive](../GlobalResolutions/AffineManifold.lean) and
-   [restriction modulo $yu$](../GlobalResolutions/AffineCohomology.lean).
+   [restriction](../GlobalResolutions/AffineCohomology.lean) modulo $yu$.
    The scalar comparison and reconstruction of regular coefficients
    remain open in Lean.

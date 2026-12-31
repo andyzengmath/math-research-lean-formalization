@@ -25,12 +25,12 @@ variable {p k l : ℕ} {n E : Type*} [Fintype n]
     {obj : n → Fin (l + 1)} {grade : n → ℤ} {x : E}
 
 /-- Support in one block with homogeneous internal degree. -/
-private def FramedSlot (obj : n → Fin (l + 1)) (grade : n → ℤ) (a b : Fin (l + 1))
+def FramedSlot (obj : n → Fin (l + 1)) (grade : n → ℤ) (a b : Fin (l + 1))
     (m : ℤ) (f : Forms E (Matrix n n ℝ) p) (x : E) : Prop :=
   ∀ (d : Fin (p + 1)) (z : Times p), z ∈ ordered p → ∀ v : Fin d.val → Times p,
     f d (x, z) v ∈ matrixBlock obj a b ⊓ shift (fun _ => (0 : Fin 1)) grade 0 (m - d.val)
 
-private theorem FramedAt.slot {path : Fin (k + 1) → Fin (l + 1)} {m : Fin k → ℤ}
+theorem FramedAt.slot {path : Fin (k + 1) → Fin (l + 1)} {m : Fin k → ℤ}
     {f : Input k → Forms E (Matrix n n ℝ) p} (h : FramedAt obj grade path m f x) (i : Input k) :
     FramedSlot obj grade (path (Sum.elim id Fin.succ i)) (path (Sum.elim id Fin.castSucc i))
       (inputDegree m i) (f i) x := by
@@ -43,7 +43,7 @@ namespace FramedSlot
 variable {a b c : Fin (l + 1)} {m m' : ℤ}
     {f g : Forms E (Matrix n n ℝ) p}
 
-private theorem support (hf : FramedSlot obj grade a b m f x)
+theorem support (hf : FramedSlot obj grade a b m f x)
     (d : Fin (p + 1)) (z : Times p) (hz : z ∈ ordered p) (v : Fin d.val → Times p)
     (r t : n) (hrt : f d (x, z) v r t ≠ 0) :
     obj r = a ∧ obj t = b ∧ grade r - grade t = m - d.val := by
@@ -53,7 +53,7 @@ private theorem support (hf : FramedSlot obj grade a b m f x)
 private theorem hasShift (hf : FramedSlot obj grade a b m f x) :
     HasShift (fun _ => (0 : Fin 1)) grade 0 m f x := fun d z hz v => (hf d z hz v).2
 
-private theorem product [DecidableEq n] (hf : FramedSlot obj grade a b m f x)
+theorem product [DecidableEq n] (hf : FramedSlot obj grade a b m f x)
     (hg : FramedSlot obj grade b c m' g x) :
     FramedSlot obj grade a c (m + m') (product m f g) x := by
   intro d z hz v
@@ -90,7 +90,7 @@ private theorem derivative_mem_block {u : Times p → Matrix n n ℝ} {z : Times
 
 variable [NormedAddCommGroup E] [NormedSpace ℝ E] {P : Set E}
 
-private theorem differential (hf : FramedSlot obj grade a b m f x)
+theorem differential (hf : FramedSlot obj grade a b m f x)
     (hs : SmoothForms P f) (hx : x ∈ P) :
     FramedSlot obj grade a b (m + 1) (differential f) x := by
   intro d z hz v

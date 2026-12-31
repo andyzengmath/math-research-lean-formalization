@@ -94,10 +94,17 @@ lake build
 
 ## Lie algebroids
 
-The [Lie algebroids project](lie-algebroids/) brings together three papers on
-homotopy theory, affine integration, and global resolutions. The Lean library
-proves the local anchor formula, the affine cohomology computation and
-smooth flat correction, and the edge transport comparison in a graded frame.
+The [Lie algebroids project](lie-algebroids/) is a partial formalization of
+three papers on homotopy theory, affine integration, and global resolutions.
+The Lean library proves the local anchor formula, the affine cohomology
+computation and smooth flat correction. In a common graded frame it proves the
+comparison with edge transport and, for flat inputs, the object and Taylor
+equations of the iterated integrals on simplices of every dimension. For a
+split Chevalley–Eilenberg algebra with a given differential it constructs the
+simplicial sheaf of its dg maps to smooth forms. Over the reals it proves that
+a coderivation of degree $-1$ squares to zero exactly when its unary bracket is
+a differential and its brackets satisfy the Jacobi identities. The smooth
+algebroid constructions, localization and descent are not formalized.
 The [proof guide](lie-algebroids/README.md#results-and-verification) gives
 the verified scope and [remaining constructions](lie-algebroids/README.md#remaining-formalization).
 
@@ -194,7 +201,7 @@ added 86 modules and 11,051 lines of Lean to the original calculation.
 | Lean kernel replay | 3,229 constants accepted across 108 modules |
 | Compiled axiom audit | 2,075 declarations, including 1,193 theorems |
 | Axiom dependencies | `propext`, `Classical.choice`, `Quot.sound` |
-| Standalone import checks | 52 examples passed, including one over $\operatorname{End}_{\mathbb C}(\mathbb C^2)$ |
+| Standalone import checks | 52 examples passed, including one over $\mathrm{End}_{\mathbb C}(\mathbb C^2)$ |
 | Source scan | Zero `sorry` or `admit` placeholders |
 
 ### Remaining formalization
