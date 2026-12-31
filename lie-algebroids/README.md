@@ -9,7 +9,7 @@ September manuscripts use the same affine example.
 | --- | --- |
 | *Homotopy Theory of L∞-Algebroids and Higher Smooth Groupoids* (September 9, 2026) | The [coordinate anchor](GlobalResolutions/BodyAnchor.lean) on arbitrary open charts, [section coefficients and fiberwise linearity](GlobalResolutions/FiniteAnchor.lean) for arbitrary generator sets, and the affine results below. |
 | *Full Maurer–Cartan Integration and Regular Coefficients for an Affine Singular Foliation* (September 10, 2026) | The [exact section resolution](GlobalResolutions/AffineResolution.lean), [square-zero CE differential](GlobalResolutions/AffineCE.lean), [graded cohomology](GlobalResolutions/AffineGrading.lean), [crossed module and smooth horn maps](GlobalResolutions/AffineSource.lean), [Kan fillers](GlobalResolutions/AffineKan.lean), [rank-uniform flat correction](GlobalResolutions/AffineManifold.lean), and [edge holonomy](GlobalResolutions/AffineHolonomy.lean) with smooth manifold parameters. |
-| *Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration* (December 2026) | [Comparison of resolutions](#resolution-comparison) with a strict presentation. In a common graded frame: the [object and Taylor equations](#the-graded-equation-with-insertions) of the iterated integrals in every simplex dimension, their [normalization on degenerate simplices](#normalization-of-the-integral), the [change of frame](#changing-all-frames-on-one-simplex), and [variable edge transport](#the-edge-as-inverse-transport). For a given split source: the [CE algebra](#the-split-ce-algebra-and-its-differential), its [simplices of smooth forms](#full-simplices-of-a-split-ce-algebra) as a simplicial sheaf, and the [normalized pairing](#normalized-ce-pairing-and-convolution). Over the reals: the [unshuffle coalgebra](#the-real-unshuffle-coalgebra), its [coderivations](#coderivations-of-the-real-suspension), the [equivalence with the Jacobi identities](#décalage-and-jacobi), and the [anchor on cochains](#the-anchor-on-real-cochains). |
+| *Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration* (December 2026) | The [coherent uniqueness of geometric resolutions](GlobalResolutions/GeometricResolutions.lean) (Theorem 5.2) and a [comparison of resolutions](#resolution-comparison) with a strict presentation. In a common graded frame: the [object and Taylor equations](#the-graded-equation-with-insertions) of the iterated integrals in every simplex dimension, their [normalization on degenerate simplices](#normalization-of-the-integral), the [change of frame](#changing-all-frames-on-one-simplex), and [variable edge transport](#the-edge-as-inverse-transport). For a given split source: the [CE algebra](#the-split-ce-algebra-and-its-differential), its [simplices of smooth forms](#full-simplices-of-a-split-ce-algebra) as a simplicial sheaf, and the [normalized pairing](#normalized-ce-pairing-and-convolution). Over the reals: the [unshuffle coalgebra](#the-real-unshuffle-coalgebra), its [coderivations](#coderivations-of-the-real-suspension), the [equivalence with the Jacobi identities](#décalage-and-jacobi), and the [anchor on cochains](#the-anchor-on-real-cochains). |
 
 In the affine example the scalar cohomology ring is
 
@@ -67,6 +67,7 @@ lake --wfail build
 lake env lean -j1 Audit.lean
 ```
 
+The package requires the [HolFol package](../hol-fol/README.md) of this repository.
 The project pins Lean 4.37.1 and Mathlib at
 `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. [Audit.lean](Audit.lean)
 checks the transitive axiom dependencies of all package declarations
@@ -102,14 +103,15 @@ lake env leanchecker --verbose GlobalResolutions.AffineHolonomy
 
 ## Results and verification
 
-The current library has **1,046 modules**, including the root module. It
+The current library has **1,047 modules**, including the root module. It
 was built from an empty build directory with the pinned dependencies and
 without compiler warnings. The axiom guard in [Audit.lean](Audit.lean)
-examined 12,987 declarations of all modules and found only `propext`,
+examined 12,996 declarations of all modules and found only `propext`,
 `Classical.choice` and `Quot.sound`. The library contains no `sorry`.
 The nine [application files](examples/) and the Lean snippet above also
-compile. The kernel replay with `leanchecker` was run for one module, as
-in the command above.
+compile. The kernel replay with `leanchecker` was run for two modules,
+`GlobalResolutions.AffineHolonomy` and
+`GlobalResolutions.GeometricResolutions`.
 
 The Lean code and this guide were written by AI systems. Lean checks the
 proofs, but not the text of this guide or its agreement with the papers.
@@ -292,6 +294,24 @@ edges and a Kan contraction of the coherent nerve.
 [The nerve argument](GlobalResolutions/CoherentNerve.lean) fills boundaries directly by gluing
 flags of paths on proper faces and across composition cuts.
 
+[coherent_geometric_resolutions](GlobalResolutions/GeometricResolutions.lean) proves Theorem 5.2
+for the geometric resolutions themselves. Let A be a commutative algebra over a field of
+characteristic zero, for example the smooth functions on a manifold, and let 𝔣 be a module of
+derivations of A. The objects are the L∞-algebroids over A on connective graded projective modules
+with finitely generated homogeneous parts whose anchor is a quasi-isomorphism to 𝔣. Their length
+can be infinite. The simplices of the mapping spaces are the L∞-morphisms over the polynomial
+forms on the standard simplices. If 𝔣 has such a resolution, then the mapping spaces are
+contractible Kan complexes, every morphism has a homotopy inverse, the coherent nerve is a
+contractible Kan complex, and the simplices of the mapping spaces commute with the augmentations.
+
+[nonempty_geometricResolution](GlobalResolutions/GeometricResolutions.lean) constructs a geometric
+resolution from an exact complex of finitely generated projective modules that ends in 𝔣, when 𝔣
+is closed under the commutator. [nonempty_iso_mapPoly](GlobalResolutions/GeometricResolutions.lean)
+gives the description of the mapping spaces in the paper: the n-simplices are the L∞-morphisms over
+A from X to the connective cover of the constant-anchor cotensor of Y by the forms on the n-simplex.
+The L∞-algebroids, their simplicial category and the extension of morphisms from the boundary of a
+simplex are in the [HolFol package](../hol-fol/README.md).
+
 [cotensor_resolutions_over_ring](GlobalResolutions/RingComparison.lean) derives the relative
 trivial-fibration property and uniqueness over the resolved object. The strict category has a
 faithful pullback-preserving functor to complexes over a commutative algebra. The anchor target
@@ -360,11 +380,13 @@ The proof uses finite-limit preservation by the functor to the slice. The earlie
 [polynomial_resolutions](GlobalResolutions/PolynomialComparison.lean) takes both squares
 and their compatibility as inputs.
 
-The geometric application still requires a simplicial diagram with degree-zero constants,
-the products of forms and algebroid operations on polynomial cells, and the augmented resolutions with
-cofibrant representing objects. It assumes a nonempty simplicial category and identifications
-of its mapping spaces with the represented ones. The augmentation identity is for represented
-postcomposition. Its identification with geometric composition requires the algebroid model.
+To apply the strict presentation to algebroids one needs a simplicial diagram with degree-zero
+constants, the products of forms and algebroid operations on polynomial cells, and the augmented
+resolutions with cofibrant representing objects. The theorem resolutions_of_cells assumes a nonempty
+simplicial category and identifications of its mapping spaces with the represented ones, and its
+augmentation identity is for represented postcomposition. The theorem on
+[geometric resolutions](GlobalResolutions/GeometricResolutions.lean) does not use the strict
+presentation, and its augmentation identity is for the composition in the simplicial category.
 
 ## Evaluation and coefficients
 
@@ -2448,6 +2470,10 @@ Applying these results to the full manuscript still requires
 - the higher prism identities of Lemma 9.8 and the family Maurer–Cartan equation, which
   [HigherCoherence](GlobalResolutions/HigherCoherence.lean) takes as hypotheses.
 
+The theorem on geometric resolutions is about modules over A and derivations of A. For the smooth
+functions on a manifold it is not proved here that the finitely generated projective modules are the
+modules of sections of vector bundles, and that the derivations are the vector fields.
+
 The quadratic-orbit bundles and the comparison over varying bases in the December 2026
 paper are not treated in this library. The [resolution project](../resolution/README.md)
 proves that the quadratic-orbit complex is exact at every stalk, for a trivial bundle over
@@ -2462,9 +2488,10 @@ on [degenerate simplices](#normalization-of-the-integral) and the
 [finite word identity](#the-graded-equation-with-insertions) on faces of
 dimension at least two. The record contains seven grouped deviations for the December
 paper and two for each September draft, with zero reported errata for
-the covered passages of each source. The comparison of resolutions uses
-a strict presentation. The edge proof sums ordered integrals directly
-and derives composition on subintervals from the ODE.
+the covered passages of each source. In version 0.4.0 the comparison of
+resolutions uses a strict presentation; the theorem on geometric
+resolutions, which was added later, does not. The edge proof sums ordered
+integrals directly and derives composition on subintervals from the ODE.
 
 Cite the paper and the commit of the formalization used. The morphism unit,
 simplex pullback, integral normalization, marked time calculations,
@@ -2480,8 +2507,8 @@ of dg modules, the scalar algebras of slices and families, the geometric
 anchor equation, the split CE presentation, the tensor realization
 of smooth fields, the simplicial sheaf of split dg maps, the
 normalized CE pairing, the real unshuffle coalgebra, its coderivations,
-the décalage lemma and the anchor action on real cochains extend
-version 0.4.0.
+the décalage lemma, the anchor action on real cochains and the coherent
+uniqueness of geometric resolutions extend version 0.4.0.
 
 The code and this guide are released under the [Apache License 2.0](../LICENSE). The
 pinned third-party dependencies have their own licenses.

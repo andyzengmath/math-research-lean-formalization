@@ -109,8 +109,13 @@ equations of the iterated integrals on simplices of every dimension. For a
 split Chevalley–Eilenberg algebra with a given differential it constructs the
 simplicial sheaf of its dg maps to smooth forms. Over the reals it proves that
 a coderivation of degree $-1$ squares to zero exactly when its unary bracket is
-a differential and its brackets satisfy the Jacobi identities. The smooth
-algebroid constructions, localization and descent are not formalized.
+a differential and its brackets satisfy the Jacobi identities. For a module of
+derivations of a commutative algebra over a field of characteristic zero it
+proves the coherent uniqueness of its geometric resolutions by L∞-algebroids:
+the mapping spaces between them and the homotopy-coherent nerve of their
+simplicial category are contractible Kan complexes. This part uses the
+[HolFol package](hol-fol/). The integration of algebroids to smooth simplicial
+sheaves, localization and descent are not formalized.
 The [proof guide](lie-algebroids/README.md#results-and-verification) gives
 the verified scope and [remaining constructions](lie-algebroids/README.md#remaining-formalization).
 

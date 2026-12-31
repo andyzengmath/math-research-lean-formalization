@@ -127,6 +127,7 @@ public import GlobalResolutions.Convention
 public import GlobalResolutions.EdgeKernel
 public import GlobalResolutions.FormEstimates
 public import GlobalResolutions.FormWordProducts
+public import GlobalResolutions.GeometricResolutions
 public import GlobalResolutions.HigherCoherence
 public import GlobalResolutions.KernelSeries
 public import GlobalResolutions.LinearComparison

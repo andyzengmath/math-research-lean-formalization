@@ -447,6 +447,18 @@ run_cmd do
 #check GlobalResolutions.coherent_resolutions
 #print axioms GlobalResolutions.coherent_resolutions
 
+#check GlobalResolutions.coherent_resolutions_of_property
+#print axioms GlobalResolutions.coherent_resolutions_of_property
+
+#check GlobalResolutions.nonempty_geometricResolution
+#print axioms GlobalResolutions.nonempty_geometricResolution
+
+#check GlobalResolutions.nonempty_iso_mapPoly
+#print axioms GlobalResolutions.nonempty_iso_mapPoly
+
+#check GlobalResolutions.coherent_geometric_resolutions
+#print axioms GlobalResolutions.coherent_geometric_resolutions
+
 #check GlobalResolutions.Relative.field_splitting
 #print axioms GlobalResolutions.Relative.field_splitting
 
