@@ -48,15 +48,25 @@ lake exe cache get
 lake --wfail build
 ```
 
-## K₋₁ of Banach rings
+## Banach rings, endpoint matrices and H-unital algebras
 
-The [Banach ring project](banach-ring-ktheory/) proves two theorems of
+The [Banach ring project](banach-ring-ktheory/) has three libraries. The
+[first](banach-ring-ktheory/BanachK/README.md) proves two theorems of
 Ko Aoki. The inclusion of the constant functions induces an isomorphism
 $K_{-1}(E)\to K_{-1}(C([0,1];E))$ of algebraic $K$-groups for every Banach
 ring $E$. For a filtered colimit of Banach rings, the canonical map from the
 colimit of the groups $K_{-1}$ to $K_{-1}$ of the colimit is injective. The Lean proof is
 elementary and different from Aoki's. It compares Laurent polynomials with
 absolutely summable Laurent series.
+
+The [second library](banach-ring-ktheory/EndpointMatrices/README.md) lifts matrices
+of formal power series at the endpoints of intervals to matrices of smooth
+functions. Every invertible matrix lifts to an invertible matrix, and an idempotent
+matrix lifts to an idempotent matrix exactly when its ranks at the two endpoints of
+each interval agree. The
+[third library](banach-ring-ktheory/HUnital/README.md) proves criteria for H-unital
+algebras and excision for the bar complex. Ideals of flat functions and the algebra
+of rapidly decreasing matrices are H-unital. No human has reviewed the project.
 [Aoki's preprint](https://arxiv.org/abs/2409.09651v1) ·
 [Results and verification](banach-ring-ktheory/README.md#results-and-verification)
 
