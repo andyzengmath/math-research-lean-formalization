@@ -24,6 +24,8 @@ variable {A B M : Type*}
   {V : Right α M} (f : ScalarMap α β)
   {d : Differential α} (D : Connection V d) (e : Differential β)
 
+/-- The bilinear map `(x, b) ↦ D x ⊗ b + (-1) ^ |x| x ⊗ d b`, for a connection `D` on `V` and the
+differential `d` of `B`. -/
 def onPairs : M →ₗ[ℝ] B →ₗ[ℝ] Extension V f :=
   (gen V f).comp D.toLinearMap + ((gen V f).comp V.grade.parity).compl₂ e.toLinearMap
 
@@ -49,6 +51,7 @@ theorem onPairs_balanced (x : M) (a : A) (b : B) :
       simp only [map_add, LinearMap.add_apply, map_zsmul, LinearMap.smul_apply,
         balance, smul_add, smul_smul, koszul_add, add_assoc]
 
+/-- The operator on `V ⊗_A B` with `x ⊗ b ↦ D x ⊗ b + (-1) ^ |x| x ⊗ d b`. -/
 def tensorD : Extension V f →ₗ[ℝ] Extension V f :=
   lift V f (onPairs f D e) (onPairs_balanced f D e h)
 

@@ -21,6 +21,7 @@ section
 variable {A B : Type*} [Ring A] [Algebra ℝ A] [Ring B] [Algebra ℝ B]
     {α : RingGrade A} {β : RingGrade B}
 
+/-- All elements of the graded algebra have degree zero. -/
 def RingGrade.DegreeZero (α : RingGrade A) : Prop := ∀ a, a ∈ α.grade.part 0
 
 theorem ScalarMap.central (f : ScalarMap α β) (hα : α.DegreeZero) (hβ : β.GradedComm)

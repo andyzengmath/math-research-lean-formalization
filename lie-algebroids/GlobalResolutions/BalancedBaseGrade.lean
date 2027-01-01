@@ -14,6 +14,7 @@ namespace GlobalResolutions.Kernel.Balanced
 
 variable (A : Type*) [Ring A] [Algebra ℝ A]
 
+/-- The part of degree `i` of an algebra which is concentrated in degree zero. -/
 def basePart (i : ℤ) : Submodule ℝ A :=
   if i = 0 then ⊤ else ⊥
 
@@ -30,6 +31,7 @@ theorem baseInternal : DirectSum.IsInternal (basePart A) := by
   · exact Submodule.eq_top_iff'.mpr fun x =>
       Submodule.mem_iSup_of_mem 0 (by simp [basePart])
 
+/-- The real algebra `A` as a graded algebra which is concentrated in degree zero. -/
 def RingGrade.base : RingGrade A where
   grade := ⟨basePart A, (baseInternal A).chooseDecomposition⟩
   one_mem := by simp [basePart]
@@ -52,6 +54,8 @@ theorem RingGrade.base_zero : (RingGrade.base A).DegreeZero := by
 
 variable {A} {B : Type*} [Ring B] [Algebra ℝ B] {β : RingGrade B}
 
+/-- A homomorphism from `A` to the part of degree zero of a graded algebra, as a homomorphism of
+graded algebras. -/
 def ScalarMap.fromBase (f : A →ₐ[ℝ] B) (hf : ∀ a, f a ∈ β.grade.part 0) :
     ScalarMap (RingGrade.base A) β where
   hom := f

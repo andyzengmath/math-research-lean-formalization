@@ -63,6 +63,7 @@ theorem tensorD_leibniz {i : ℤ} {z : Extension V f} (hz : z ∈ (totalGrade V 
     simp only [map_add, LinearMap.add_apply, hu, hv, smul_add]
     exact add_add_add_comm _ _ _ _
 
+/-- The flat connection on `V ⊗_A B` which is induced by a flat connection `D` on `V`. -/
 def extendConnection : Connection (extend V f) e where
   toLinearMap := tensorD f D e h
   degree := tensorD_degree f D e h

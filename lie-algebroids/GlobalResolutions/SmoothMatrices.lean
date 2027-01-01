@@ -20,9 +20,14 @@ noncomputable section
 
 namespace GlobalResolutions.Raw
 
+/-- An open subset `domain` of `ℝ^dim`. Such sets are the domains of the parameters of smooth
+families. The dimension can be zero, and the set can be empty. -/
 structure OpenChart where
+  /-- The dimension of the space of parameters. -/
   dim : ℕ
+  /-- The set of parameters. -/
   domain : Set (Fin dim → ℝ)
+  /-- The set of parameters is open. -/
   isOpen : IsOpen domain
 
 variable {I : Type*} [Fintype I] [DecidableEq I]

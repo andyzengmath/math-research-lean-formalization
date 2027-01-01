@@ -11976,5 +11976,38 @@ run_cmd do
 #check GlobalResolutions.HigherCoherence.Prisms.coherence
 #print axioms GlobalResolutions.HigherCoherence.Prisms.coherence
 
-#check GlobalResolutions.HigherCoherence.Prisms.edge_inverse
-#print axioms GlobalResolutions.HigherCoherence.Prisms.edge_inverse
+#check HolFol.LInfAlgebroidCat.IsWeakEquiv.exists_homotopyInverse
+#print axioms HolFol.LInfAlgebroidCat.IsWeakEquiv.exists_homotopyInverse
+
+#check HolFol.LInfAlgebroidCat.WeaklyEquivalent.exists_homotopyEquiv
+#print axioms HolFol.LInfAlgebroidCat.WeaklyEquivalent.exists_homotopyEquiv
+
+#check GlobalResolutions.isQuasiEquivalence_cePull
+#print axioms GlobalResolutions.isQuasiEquivalence_cePull
+
+#check GlobalResolutions.isQuasiEquivalence_cePull_isRegular
+#print axioms GlobalResolutions.isQuasiEquivalence_cePull_isRegular
+
+#check GlobalResolutions.isQuasiEquivalence_of_isResolution
+#print axioms GlobalResolutions.isQuasiEquivalence_of_isResolution
+
+#check GlobalResolutions.SheafRep.isQuasiEquivalence_pullback
+#print axioms GlobalResolutions.SheafRep.isQuasiEquivalence_pullback
+
+#check GlobalResolutions.SheafRep.isQuasiEquivalence_pullback_regular
+#print axioms GlobalResolutions.SheafRep.isQuasiEquivalence_pullback_regular
+
+#check GlobalResolutions.SheafRep.homotopyEquivalences_pullback
+#print axioms GlobalResolutions.SheafRep.homotopyEquivalences_pullback
+
+#check GlobalResolutions.Raw.higherPrisms
+#print axioms GlobalResolutions.Raw.higherPrisms
+
+#check GlobalResolutions.HigherNaturality.coherence
+#print axioms GlobalResolutions.HigherNaturality.coherence
+
+#check GlobalResolutions.HigherNaturality.edge_inverse
+#print axioms GlobalResolutions.HigherNaturality.edge_inverse
+
+#check GlobalResolutions.HigherNaturality.edge_inverse_closed
+#print axioms GlobalResolutions.HigherNaturality.edge_inverse_closed

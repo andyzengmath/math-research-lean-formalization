@@ -24,12 +24,17 @@ variable {A B M : Type*}
   {α : RingGrade A} {β : RingGrade B}
   (V : Right α M) (f : ScalarMap α β)
 
+/-- The relations of the balanced tensor product: the real span of the elements
+`x · a ⊗ b - x ⊗ f a * b` of the tensor product over the real numbers. -/
 def relations : Submodule ℝ (M ⊗[ℝ] B) :=
   Submodule.span ℝ {z | ∃ (x : M) (a : A) (b : B),
     z = V.act x a ⊗ₜ[ℝ] b - x ⊗ₜ[ℝ] (f.hom a * b)}
 
+/-- The real vector space `V ⊗_A B`: the quotient of the tensor product over the real numbers by the
+relations `x · a ⊗ b = x ⊗ f a * b`. -/
 abbrev Extension := (M ⊗[ℝ] B) ⧸ relations V f
 
+/-- The element `x ⊗ b` of `V ⊗_A B`. -/
 def gen : M →ₗ[ℝ] B →ₗ[ℝ] Extension V f :=
   (TensorProduct.mk ℝ M B).compr₂ (relations V f).mkQ
 

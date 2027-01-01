@@ -7,10 +7,11 @@ public import Mathlib.AlgebraicTopology.SimplicialCategory.Basic
 # The simplicial category of `L∞`-algebroids
 
 The `n`-simplices of the mapping space `HolFol.mapSSet` from `s` to `s'` are the `L∞`-morphisms
-`Ω (Δ ^ n) ⊗ s → Ω (Δ ^ n) ⊗ s'` over the algebra of polynomial forms on the simplex. The change of
-parameters commutes with compositions and with the identities. So the `L∞`-algebroids over a
-graded-commutative dg algebra `𝓐`, the objects of `HolFol.LInfAlgebroidCat 𝓐`, form a simplicial
-category. The vertices of its mapping spaces are the `L∞`-morphisms from `s` to `s'`.
+`Ω (Δ ^ n) ⊗ s → Ω (Δ ^ n) ⊗ s'` over `Ω (Δ ^ n) ⊗ 𝓐`, where `Ω (Δ ^ n)` is the algebra of
+polynomial forms on the simplex. The change of parameters commutes with compositions and with the
+identities. So the `L∞`-algebroids over a graded-commutative dg algebra `𝓐`, the objects of
+`HolFol.LInfAlgebroidCat 𝓐`, form a simplicial category. The vertices of its mapping spaces are the
+`L∞`-morphisms from `s` to `s'`.
 -/
 
 @[expose] public section

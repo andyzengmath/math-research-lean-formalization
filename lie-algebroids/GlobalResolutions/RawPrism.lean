@@ -69,19 +69,22 @@ def pullback (f : X ⟶ Y) : Cochain Y R →+* Cochain X R where
 theorem pullback_mem {m : ℤ} {x : Cochain Y R} (f : X ⟶ Y) (hx : x ∈ grade Y R m) :
     pullback R f x ∈ grade X R m := fun n σ => hx n (f.app _ σ)
 
-/-- Pullback commutes with the inner-face differential. -/
+variable {R} in
+/-- The pull-back along a simplicial map commutes with the inner-face differential. -/
+theorem pullback_differential (f : X ⟶ Y) (x : Cochain Y R) :
+    pullback R f (differential x) = differential (pullback R f x) := by
+  ext n σ
+  cases n with
+  | zero => rfl
+  | succ n =>
+    change innerCochain (x.val n) (f.app _ σ) = innerCochain (pullbackCochain f (x.val n)) σ
+    simp only [innerCochain, pullbackCochain, SSet.δ_naturality_apply]
+
+/-- The pull-back along a simplicial map, as a map of the algebras of cochains. -/
 def endpoint (f : X ⟶ Y) : TwistedPrism.Endpoint (algebra Y R) (algebra X R) where
   map := pullback R f
   map_mem hx := pullback_mem R f hx
-  map_δ := by
-    intro m x _
-    ext n σ
-    cases n with
-    | zero => rfl
-    | succ n =>
-      change innerCochain (x.val n) (f.app _ σ) =
-        innerCochain (pullbackCochain f (x.val n)) σ
-      simp only [innerCochain, pullbackCochain, SSet.δ_naturality_apply]
+  map_δ _ := pullback_differential f _
 
 variable {R}
 

@@ -9,7 +9,7 @@ September manuscripts use the same affine example.
 | --- | --- |
 | *Homotopy Theory of L∞-Algebroids and Higher Smooth Groupoids* (September 9, 2026) | The [coordinate anchor](GlobalResolutions/BodyAnchor.lean) on arbitrary open charts, [section coefficients and fiberwise linearity](GlobalResolutions/FiniteAnchor.lean) for arbitrary generator sets, and the affine results below. |
 | *Full Maurer–Cartan Integration and Regular Coefficients for an Affine Singular Foliation* (September 10, 2026) | The [exact section resolution](GlobalResolutions/AffineResolution.lean), [square-zero CE differential](GlobalResolutions/AffineCE.lean), [graded cohomology](GlobalResolutions/AffineGrading.lean), [crossed module and smooth horn maps](GlobalResolutions/AffineSource.lean), [Kan fillers](GlobalResolutions/AffineKan.lean), [rank-uniform flat correction](GlobalResolutions/AffineManifold.lean), and [edge holonomy](GlobalResolutions/AffineHolonomy.lean) with smooth manifold parameters. |
-| *Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration* (December 2026) | The [coherent uniqueness of geometric resolutions](GlobalResolutions/GeometricResolutions.lean) (Theorem 5.2) and a [comparison of resolutions](#resolution-comparison) with a strict presentation. In a common graded frame: the [object and Taylor equations](#the-graded-equation-with-insertions) of the iterated integrals in every simplex dimension, their [normalization on degenerate simplices](#normalization-of-the-integral), the [change of frame](#changing-all-frames-on-one-simplex), and [variable edge transport](#the-edge-as-inverse-transport). For a given split source: the [CE algebra](#the-split-ce-algebra-and-its-differential), its [simplices of smooth forms](#full-simplices-of-a-split-ce-algebra) as a simplicial sheaf, and the [normalized pairing](#normalized-ce-pairing-and-convolution). Over the reals: the [unshuffle coalgebra](#the-real-unshuffle-coalgebra), its [coderivations](#coderivations-of-the-real-suspension), the [equivalence with the Jacobi identities](#décalage-and-jacobi), and the [anchor on cochains](#the-anchor-on-real-cochains). |
+| *Global L∞-Algebroid Resolutions: Homotopy Invariance and Smooth Coefficient Integration* (December 2026) | The theorems of the [main theorem index](#main-theorem-index). Weak equivalences have [homotopy inverses](../hol-fol/HolFol/HomotopyInverse.lean) (Theorem 3.9), [geometric resolutions](GlobalResolutions/GeometricResolutions.lean) are coherently unique (Theorem 5.2), [cohesive modules](GlobalResolutions/CohesiveInvariance.lean) (Theorem 6.4) and [representations up to homotopy](GlobalResolutions/SheafRepresentations.lean) (Theorem 8.3) are homotopy invariant, and the [higher naturality](GlobalResolutions/HigherNaturality.lean) of coefficients is proved for functors with values in a fixed graded ring (Theorem 9.9). A [comparison of resolutions](#resolution-comparison) with a strict presentation. In a common graded frame: the [object and Taylor equations](#the-graded-equation-with-insertions) of the iterated integrals in every simplex dimension, their [normalization on degenerate simplices](#normalization-of-the-integral), the [change of frame](#changing-all-frames-on-one-simplex), and [variable edge transport](#the-edge-as-inverse-transport). For a given split source: the [CE algebra](#the-split-ce-algebra-and-its-differential), its [simplices of smooth forms](#full-simplices-of-a-split-ce-algebra) as a simplicial sheaf, and the [normalized pairing](#normalized-ce-pairing-and-convolution). Over the reals: the [unshuffle coalgebra](#the-real-unshuffle-coalgebra), its [coderivations](#coderivations-of-the-real-suspension), the [equivalence with the Jacobi identities](#décalage-and-jacobi), and the [anchor on cochains](#the-anchor-on-real-cochains). |
 
 In the affine example the scalar cohomology ring is
 
@@ -54,7 +54,8 @@ theory requires the
 [geometric inputs](#geometric-inputs) listed at the end of this guide.
 Among them are the smooth algebroid and cobar constructions, localization
 and descent, the comparison of the split CE algebra with the CE sheaf of a
-geometric algebroid, and the gluing of endpoint maps across frames.
+geometric algebroid, full smooth integration as a simplicial functor, and
+the gluing of endpoint maps across frames.
 
 ## Build and check
 
@@ -103,10 +104,10 @@ lake env leanchecker --verbose GlobalResolutions.AffineHolonomy
 
 ## Results and verification
 
-The current library has **1,047 modules**, including the root module. It
+The current library has **1,086 modules**, including the root module. It
 was built from an empty build directory with the pinned dependencies and
 without compiler warnings. The axiom guard in [Audit.lean](Audit.lean)
-examined 12,996 declarations of all modules and found only `propext`,
+examined 15,525 declarations of all modules and found only `propext`,
 `Classical.choice` and `Quot.sound`. The library contains no `sorry`.
 The nine [application files](examples/) and the Lean snippet above also
 compile. The kernel replay with `leanchecker` was run for two modules,
@@ -121,6 +122,23 @@ The [Lean workflow review](docs/LEAN-WORKFLOW-REVIEW.md) describes how an
 earlier version with 340 modules was checked.
 
 The guide below follows the numbering of the December 2026 paper.
+
+## Main theorem index
+
+The table lists the results of *Global L∞-Algebroid Resolutions* whose statements are proved for the
+objects of the paper, in an algebraic form or with the restrictions in the last column. The other
+sections of this document describe the results on single steps of the proofs.
+
+| Result | Lean | Differences from the paper |
+| --- | --- | --- |
+| Theorem 3.9, homotopy inverses | [HomotopyInverse](../hol-fol/HolFol/HomotopyInverse.lean) | Modules over A. A zigzag of weak equivalences replaces an equivalence in the localization. |
+| Lemma 4.1, the sheaf of full simplices | [FieldSimplex.simplicialSheaf](GlobalResolutions/FieldSimplicialSheaf.lean) | The split CE data are given. |
+| Theorem 5.2, coherent uniqueness | [coherent_geometric_resolutions](GlobalResolutions/GeometricResolutions.lean) | Modules over A. |
+| Theorem 6.4, cohesive modules | [isQuasiEquivalence_cePull, isQuasiEquivalence_cePull_isRegular, isQuasiEquivalence_of_isResolution](GlobalResolutions/CohesiveInvariance.lean) | Modules over A. |
+| Definition 7.2 and Proposition 7.3, representations up to homotopy | [SheafRep](GlobalResolutions/SheafRepresentations.lean), [Rep](GlobalResolutions/Representations.lean) | The ranks of the bundles are constant. |
+| Theorem 8.3, homotopy invariance of representations | [SheafRep.isQuasiEquivalence_pullback, SheafRep.isQuasiEquivalence_pullback_regular](GlobalResolutions/SheafRepresentations.lean) | The ranks of the bundles are constant. |
+| Lemma 9.8, higher prism identities | [Raw.higherPrisms](GlobalResolutions/HigherPrism.lean) | The values lie in a fixed graded ring. |
+| Theorem 9.9, higher coefficient naturality | [HigherNaturality.coherence, HigherNaturality.edge_inverse, HigherNaturality.edge_inverse_closed](GlobalResolutions/HigherNaturality.lean) | For an arbitrary family functor with values in a fixed graded ring. |
 
 ## Smooth anchors and the affine example
 
@@ -312,6 +330,16 @@ A from X to the connective cover of the constant-anchor cotensor of Y by the for
 The L∞-algebroids, their simplicial category and the extension of morphisms from the boundary of a
 simplex are in the [HolFol package](../hol-fol/README.md).
 
+The same package contains two results on arbitrary L∞-algebroids over A on graded projective modules
+in negative degrees of the shifted grading, which are the connective ones.
+[IsWeakEquiv.exists_homotopyInverse](../hol-fol/HolFol/HomotopyInverse.lean) is the first
+part of Theorem 3.9. An L∞-morphism whose first Taylor coefficient is a quasi-isomorphism has a
+homotopy inverse. The homotopies are L∞-morphisms over the polynomial forms on the interval.
+[WeaklyEquivalent.exists_homotopyEquiv](../hol-fol/HolFol/HomotopyInverse.lean) is the
+second part. Let X and Y be joined by a zigzag of such morphisms between connective L∞-algebroids,
+whose modules need not be projective. Then there are homotopy equivalences from X to Y and back. The
+paper assumes that X and Y are equivalent in a localization, which is not formalized.
+
 [cotensor_resolutions_over_ring](GlobalResolutions/RingComparison.lean) derives the relative
 trivial-fibration property and uniqueness over the resolved object. The strict category has a
 faithful pullback-preserving functor to complexes over a commutative algebra. The anchor target
@@ -408,8 +436,74 @@ graded matrices and entrywise smoothness on real charts. Closed idempotents sele
 summands.
 [comparison_on_Homs and comparison_on_objects](GlobalResolutions/ResolutionCoefficients.lean)
 use the local extension conclusion of Theorem 5.2 and an enriched action respecting plots and
-fixing constant vertices. They give chain homotopy equivalences and closed isomorphisms for
-strictly unital twisting cochains in this model.
+fixing constant vertices. They give chain homotopy equivalences and closed isomorphisms for strictly unital
+twisting cochains in this model.
+
+## Cohesive modules
+
+Let A be a commutative algebra over the real numbers, for example the smooth functions on a
+manifold, and let B be a commutative dg algebra with a homomorphism from A to its part of degree
+zero. A [cohesive module](GlobalResolutions/CohesiveModule.lean) over B is a graded finitely
+generated projective A-module V with a flat superconnection on the tensor product of V and B over A.
+The morphisms are the right B-linear maps. Their complexes form a dg category, and a homomorphism of
+dg algebras which is the identity on functions acts by extension of scalars. The main example is the
+[Chevalley–Eilenberg algebra](../hol-fol/HolFol/CochainCdga.lean) of an L∞-algebroid X over
+A. Its cohesive modules are the cohesive modules over X.
+
+[isQuasiEquivalence_cePull](GlobalResolutions/CohesiveInvariance.lean) proves Theorem 6.4 for
+modules over A. Let X and Y be L∞-algebroids in negative degrees on graded projective modules, and
+let F be an L∞-morphism from X to Y whose first Taylor coefficient is a quasi-isomorphism. Then the
+extension of scalars along the pull-back of cochains is a quasi-equivalence from the cohesive
+modules over Y to those over X. The same holds for the full subcategories of the
+[regular](GlobalResolutions/CohesiveInvariance.lean) ones, where the cohomology of the internal
+differential on the fibres has locally constant rank. Between two resolutions of a module of
+derivations there is an L∞-morphism, and every such morphism has this property
+([isQuasiEquivalence_of_isResolution](GlobalResolutions/CohesiveInvariance.lean)). The modules of X
+and Y need not be finitely generated, and their degrees need not be bounded.
+
+The proof uses polynomial homotopies and no parallel transport. The homotopy inverse of F from
+Theorem 3.9 gives [pointed homotopies](../hol-fol/HolFol/CochainCylinder.lean) between
+homomorphisms of the Chevalley–Eilenberg algebras. Homomorphisms with a pointed homotopy have
+[extensions of scalars](GlobalResolutions/CohesiveHomotopy.lean) which are isomorphic on each object
+by a closed isomorphism of degree zero, and a homomorphism with an inverse up to pointed homotopies
+induces a [quasi-equivalence](GlobalResolutions/CohesiveEquivalence.lean). The jointly smooth
+homotopies of Section 6, which need not be pointed, are not treated.
+
+## Representations up to homotopy
+
+Let M be a manifold. A [smooth simplicial set](GlobalResolutions/BundleCochains.lean) over M is a
+simplicial set with a map from its vertices to M and with smooth families of simplices.
+[Rep](GlobalResolutions/Representations.lean) is the dg category of its representations up to
+homotopy (Definition 7.2 and Proposition 7.3). An object is a graded vector bundle on M with a
+strictly unital smooth cochain $r$ of total degree one which satisfies $\delta r+r\star r=0$. The
+value of a cochain on a simplex is a linear map from the fibre at the last vertex to the fibre at
+the first vertex, and the values of $r$ on the edges are
+[quasi-isomorphisms](GlobalResolutions/FiberComplex.lean).
+
+[SheafRep](GlobalResolutions/SheafRepresentations.lean) is the same dg category for a presheaf of
+simplicial sets on the category of the open subsets of the spaces $\mathbb R^d$. Here a cochain
+assigns smooth maps of vector bundles over U to the simplices over U. The values on the simplices
+over the point give an isomorphism from this dg category to the dg category Rep of a smooth
+simplicial set.
+
+[SheafRep.isQuasiEquivalence_pullback](GlobalResolutions/SheafRepresentations.lean) proves Theorem
+8.3. Let f from X to Y and g from Y to X be morphisms of simplicial presheaves over M, with
+homotopies from both compositions to the identities, relative to the constant simplices on the
+vertices. Then the pull-back along f is a quasi-equivalence. If the vertices are the smooth maps to
+M, the same holds for the [regular representations](GlobalResolutions/SheafRepresentations.lean).
+Neither a filling condition nor the sheaf condition is needed.
+
+Two examples connect the definitions with other parts of the package. The simplices of full smooth
+integration of a split CE algebra form a [simplicial
+presheaf](GlobalResolutions/FieldSimplicialPresheaf.lean) whose vertices are the smooth maps to the
+manifold. The [trivial bundle](GlobalResolutions/TrivialRepresentation.lean) with a given fibre is a
+representation of every smooth simplicial set, and its endomorphisms are the smooth normalized
+cochains with the alternating sum over the faces as differential.
+
+The bundles have constant rank in each degree. If M has several components, the paper also admits
+ranks which depend on the component. Section 7.3, where the complexes of morphisms are sheafified
+over M, and Corollaries 8.4 and 8.5 are not included. The corollaries need full smooth integration
+as a simplicial functor.
 
 ## Integration estimates and coherence
 
@@ -423,10 +517,29 @@ the integrals, and prove compact-uniform convergence of every derivative. Smooth
 boundary uses [local extensions](GlobalResolutions/NormalSeries.lean) with the corresponding
 bounds.
 
-[HigherCoherence](GlobalResolutions/HigherCoherence.lean) derives the equation of Theorem 9.9
-for every positive parameter dimension on lists of suspended homogeneous letters. Inputs
-include the higher prism identities of Lemma 9.8 and the family Maurer–Cartan equation. The
-bar inverse uses a length-zero inverse and a coderivation law for closedness.
+[HigherPrism](GlobalResolutions/HigherPrism.lean) proves Lemma 9.8 for cochains on the product of
+two simplicial sets with values in a fixed graded ring. The operator of a parameter simplex is the
+signed sum over the shuffle paths. The cochains need not be normalized, and the parameters can form
+any simplicial set. [Degenerate simplices](GlobalResolutions/HigherPrismDegenerate.lean) of the base
+and of the parameters are treated separately.
+
+[HigherNaturality](GlobalResolutions/HigherNaturality.lean) proves the identities of Theorem 9.9 for
+an arbitrary functor with values in the cochains on such a product. The functor is given by its
+values on lists of suspended homogeneous letters. These values have degree one and satisfy the
+Maurer–Cartan equation of the bar convolution. This equation implies the coherence equation in every
+positive parameter dimension and every bar arity. The transformation of an edge has a two-sided
+inverse if the vertical transport is invertible in degree zero. The inverse is closed if the bar
+differential of the source is a coderivation, and the [bar differential of a dg
+category](GlobalResolutions/BarLetters.lean) has this property. For a strictly unital and normalized
+functor the transformations are normalized and vanish on identity slots. A degenerate edge then
+gives the identity, and a degenerate simplex of higher dimension gives zero. The [algebra of the bar
+convolution](GlobalResolutions/HigherCoherence.lean) uses the identities of Lemma 9.8 only through
+the structure `Prisms`.
+
+All values lie in one common ring, for example block matrices for a finite set of objects. The
+integration functors on total parameter simplices of Theorem 9.7 are not constructed in Lean, so the
+functor and its properties are hypotheses. Smooth cochains and the pullback along a pointed simplex
+$H$ are not covered.
 
 ## Ordered kernel estimates
 
@@ -2460,24 +2573,29 @@ Applying these results to the full manuscript still requires
 
 - the smooth algebroid and cobar constructions, the polynomial and NQ dictionaries,
   localization and descent;
-- the descent of the real operator $Q$ to slotwise $A$-linear cochains, the converse
-  construction of the geometric data, and the comparison of the split CE algebra and its
-  normalized convolution with the CE sheaf of a geometric algebroid;
-- the bundle and sheaf models of coefficients and the superconnection transport argument;
+- the descent of the real operator $Q$ to slotwise $A$-linear cochains, and the comparison
+  of $Q$, of the split CE algebra and of its normalized convolution with the
+  [Chevalley–Eilenberg algebra](../hol-fol/HolFol/CochainCdga.lean) of an L∞-algebroid;
+- full smooth integration as a simplicial functor, and its homotopy invariance;
+- the representations of Section 7.3 with sheafified complexes of morphisms, and the
+  superconnection transport argument;
 - the construction of the full MC pullback on jointly smooth relative forms and the
   identification of its operators and maps with the projected model;
 - changes of free presentation and smooth gluing of the endpoint maps across frames;
-- the higher prism identities of Lemma 9.8 and the family Maurer–Cartan equation, which
-  [HigherCoherence](GlobalResolutions/HigherCoherence.lean) takes as hypotheses.
+- the integration functors of Theorem 9.7 on total parameter simplices, which are the
+  input of [HigherNaturality](GlobalResolutions/HigherNaturality.lean).
 
-The theorem on geometric resolutions is about modules over A and derivations of A. For the smooth
-functions on a manifold it is not proved here that the finitely generated projective modules are the
-modules of sections of vector bundles, and that the derivations are the vector fields.
+The theorems on homotopy inverses, geometric resolutions and cohesive modules are about modules
+over A and derivations of A. For the smooth functions on a manifold it is not proved here that the
+finitely generated projective modules are the modules of sections of vector bundles, and that the
+derivations are the vector fields.
 
 The quadratic-orbit bundles and the comparison over varying bases in the December 2026
 paper are not treated in this library. The [resolution project](../resolution/README.md)
-proves that the quadratic-orbit complex is exact at every stalk, for a trivial bundle over
-a chart and a form of corank at most one.
+proves that the exterior powers of a vector bundle resolve the quadratic-orbit foliation of a
+family of symmetric forms of corank at most one on the fibres. If the base is a finite-dimensional
+σ-compact Hausdorff manifold, this resolution is a dg Lie algebroid and a universal L∞-algebroid
+of the foliation.
 
 ## Errata and deviations
 
@@ -2490,8 +2608,10 @@ dimension at least two. The record contains seven grouped deviations for the Dec
 paper and two for each September draft, with zero reported errata for
 the covered passages of each source. In version 0.4.0 the comparison of
 resolutions uses a strict presentation; the theorem on geometric
-resolutions, which was added later, does not. The edge proof sums ordered
-integrals directly and derives composition on subintervals from the ODE.
+resolutions, which was added later, does not. The theorems on homotopy
+inverses, cohesive modules, representations on vector bundles and higher
+prisms were added later too. The edge proof sums ordered integrals
+directly and derives composition on subintervals from the ODE.
 
 Cite the paper and the commit of the formalization used. The morphism unit,
 simplex pullback, integral normalization, marked time calculations,
@@ -2507,8 +2627,9 @@ of dg modules, the scalar algebras of slices and families, the geometric
 anchor equation, the split CE presentation, the tensor realization
 of smooth fields, the simplicial sheaf of split dg maps, the
 normalized CE pairing, the real unshuffle coalgebra, its coderivations,
-the décalage lemma, the anchor action on real cochains and the coherent
-uniqueness of geometric resolutions extend version 0.4.0.
+the décalage lemma, the anchor action on real cochains, the coherent uniqueness of geometric
+resolutions, the invariance of cohesive modules, the representations up to homotopy on vector
+bundles, the higher prism identities and the higher naturality extend version 0.4.0.
 
 The code and this guide are released under the [Apache License 2.0](../LICENSE). The
 pinned third-party dependencies have their own licenses.

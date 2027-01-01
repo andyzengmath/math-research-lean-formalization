@@ -187,25 +187,6 @@ theorem LInfAlgebroid.eq_zero_of_tensor_Q_eq_zero [Module.Free k B]
 variable {s : LInfAlgebroid 𝓦.toGrModule} {hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x}
   {s' : LInfAlgebroid 𝓦'.toGrModule} {hs' : ∀ x, s'.q (ι 𝓦'.gr x) = 𝓦'.d x}
 
-/-- **The scalar extension of a morphism.** Every `L∞`-morphism `P` extends to the scalar
-extensions. -/
-theorem LInfHom.exists_tensor [Algebra ℚ k]
-    (P : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid) :
-    ∃ F : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid,
-      ∀ c, F.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (P.F c) := by
-  obtain ⟨-, hq, hQ, -⟩ := s'.tensor_spec 𝓑 hs'
-  have hE (c) : expo (ℳ := (𝓦'.tensor 𝓑).gr) (tmk 𝓑 𝓦'.toGrModule 1 ∘ₗ P.F) c =
-      incS 𝓑 𝓦'.toGrModule (expo P.F c) :=
-    (map_expo P.isHomog_F P.F_one _ (fun _ _ ↦ tmk_one_mem) c).symm
-  refine LInfHom.exists_of_incS (f := tmk 𝓑 𝓦'.toGrModule 1 ∘ₗ P.F) ?_
-    (fun i c hc ↦ tmk_one_mem (P.isHomog_F i c hc)) (fun i a ha x c ↦ ?_) (fun c ↦ ?_) fun a c ↦ ?_
-  · rw [LinearMap.comp_apply, P.F_one, map_zero]
-  · rw [LinearMap.comp_apply, LinearMap.comp_apply, P.isLin_F ha, zero_mul, Int.negOnePow_zero,
-      one_smul, ParamExt.one_tm_smul_one_tmk]
-  · rw [hE, hq, P.map_q]
-    rfl
-  · rw [hE, hQ, P.map_Q]
-
 /-- **Every morphism is a morphism over a target with injective anchor.** Let `𝓑` be free over `k`,
 and let `p : 𝓦 → 𝓜` and `p' : 𝓦' → 𝓜` be strict morphisms to an `L∞`-algebroid in which an element
 with zero anchor is zero. Then every `L∞`-morphism `F` between the scalar extensions satisfies
@@ -253,7 +234,7 @@ with zero anchor is zero. If there is an `L∞`-morphism `P` from `s` to `ℓ`, 
 of `P`. -/
 theorem nonempty_unique_mapSSet (P : LInfHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid)
     (a : SimplexCategoryᵒᵖ) : Nonempty (Unique ((mapSSet hs hℓ).obj a)) :=
-  ⟨⟨⟨(P.exists_tensor (hs := hs) (hs' := hℓ)).choose⟩, fun F ↦ LInfHom.eq_of_injective_anchor
+  ⟨⟨⟨(P.exists_of_base (hs := hs) (hs' := hℓ)).choose⟩, fun F ↦ LInfHom.eq_of_injective_anchor
     (fun _ hy ↦ ℓ.eq_zero_of_tensor_Q_eq_zero hℓ hinj fun a ↦ hy (tm _ 𝓐 1 a)) F _⟩⟩
 
 include hℓ hinj hp hp' in

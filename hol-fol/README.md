@@ -102,20 +102,20 @@ The module `𝔣` itself is an L∞ algebroid in degree `-1`, with the commutato
 | The mapping space from such an `X` to `𝔣` is a point. So the simplices of the mapping spaces between geometric resolutions commute with the augmentations | [LInfAlgebroidCat.nonempty_unique_simplex, LInfAlgebroidCat.IsResolution.comp_augmentation](HolFol/Resolutions.lean) |
 | Every L∞ algebroid over `A` has exactly one L∞ morphism to the algebroid of all derivations of `A`. Its Taylor coefficients are the anchor and the higher anchors | [LInfAlgebroidCat.toDerivations, LInfAlgebroidCat.isTerminalOfDerivations](HolFol/Resolutions.lean) |
 | Let `X` lie in negative degrees, and let `Y` have no higher anchors. The mapping space from `X` to `Y` consists of the L∞ morphisms over `A` from `X` to the connective covers of `Y ⊠ Ω(Δⁿ)`, the pullback of `Ω(Δⁿ) ⊗ Y → Ω(Δⁿ) ⊗ Der A ← Der A` | [LInfAlgebroidCat.exists_iso_mapPoly](HolFol/PolynomialMappings.lean) |
+| Let `X` and `Y` lie in negative degrees, on graded projective modules. An L∞ morphism from `X` to `Y` is a weak equivalence, that is, its first Taylor coefficient is a quasi-isomorphism, if and only if it has a homotopy inverse | [LInfAlgebroidCat.isWeakEquiv_iff_exists_homotopyInverse](HolFol/HomotopyInverse.lean) |
+| If such `X` and `Y` are joined by a zigzag of weak equivalences, then there are weak equivalences in both directions that are inverse to each other up to homotopy. In particular this holds for two geometric resolutions of `𝔣` | [LInfAlgebroidCat.WeaklyEquivalent.exists_homotopyEquiv, LInfAlgebroidCat.IsResolution.exists_homotopyEquiv](HolFol/HomotopyInverse.lean) |
+| The cochains on an L∞ algebroid form a commutative dg algebra, and an L∞ morphism induces a homomorphism of these algebras by pullback | [ceCdga, cePull](HolFol/CochainCdga.lean) |
 
 ## Verification
 
 | Check | Result |
 | --- | --- |
-| `lake --wfail build` | The 42 modules and the root module, 20,599 lines of Lean, build without errors and warnings. |
-| `lake env lean Audit.lean` | All 3,808 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
+| `lake --wfail build` | The 50 modules and the root module, 24,618 lines of Lean, build without errors and warnings. |
+| `lake env lean Audit.lean` | All 4,469 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
 | `lake env lean examples/DolbeaultExample.lean`, `lake env lean examples/LocalExample.lean` | The hypotheses of the main theorems hold in two examples with forms of positive degree. |
-| `lake env leanchecker HolFol.X` for each of the 42 modules `X` | Lean's kernel accepts each module again. |
-| `#lint in HolFol`, in a Lean file that imports `HolFol`, `Batteries.Linter` and `Mathlib.Tactic.Linter.Lint` | The 14 linters of Batteries and mathlib report nothing. |
 
-`leanchecker HolFol` would load all modules at once, because it reads a name as a prefix. The Lean files are
-those of revision `eb80c610` of the private source repository, which also contains the manuscript and the
-record of the checks and reviews.
+The Lean files are those of revision `38f36a00` of the private source repository, which also contains the
+manuscript and the record of the checks and reviews.
 
 ## How the statements are expressed
 
@@ -221,6 +221,19 @@ connective covers of `Y ⊠ Ω(Δⁿ)` is the mapping space in the paper on glob
 the forms are the right factor: the element `s (y ⊗ ω)` there is `(-1)^(|ω| |s y|) ω ⊗ s y` here. The theorem
 compares the mapping spaces one at a time.
 
+**Homotopies and weak equivalences.** A homotopy between two L∞ morphisms from `X` to `Y` is an edge
+of the mapping space, that is, an L∞ morphism over the polynomial forms on the interval with the two
+given values at the end points. In `isWeakEquiv_iff_exists_homotopyInverse` the two compositions are
+joined to the identities by finite chains of homotopies. In `WeaklyEquivalent` all L∞ algebroids of
+the zigzag lie in negative degrees, and their modules need not be projective. An example is the
+zigzag of the augmentations of two geometric resolutions, where the module `𝔣` is in general not
+projective.
+
+**Chevalley–Eilenberg algebras.** `ceCdga` collects the cochains of all degrees on an L∞ algebroid
+`X` in a commutative dg algebra. It is the direct sum over the degrees, and the cochains of one
+degree form a product over the numbers of inputs. The elements of `A` are the constant cochains. If
+`X` lies in negative degrees, they are all cochains of degree zero.
+
 Some hypotheses are weaker than those of the paper: the modules `V` need not be finitely generated,
 `k` is any commutative algebra over the rational numbers in the transfer theorem and in the theorem on
 the existence of comparisons, any commutative ring in the theorems on existence, on base change and on the
@@ -294,6 +307,17 @@ one universe.
   [PolynomialMappings](HolFol/PolynomialMappings.lean) the restriction of the maps
   `GSym (Ω(Δⁿ) ⊗ X) → Ω(Δⁿ) ⊗ Y` to the inputs of the form `1 ⊗ x` identifies the L∞ morphisms over the
   forms with the L∞ morphisms over `A` from `X` to these algebroids.
+* [Points](HolFol/Points.lean) defines the values of elements and morphisms at the vertices of a
+  simplex, [FormHomotopy](HolFol/FormHomotopy.lean) the contraction of the polynomial forms to a
+  vertex, and [Pullback](HolFol/Pullback.lean) the pullback of an L∞ algebroid along a strict
+  morphism. From them [MappingPath](HolFol/MappingPath.lean) constructs the mapping path object of
+  an L∞ morphism. Its elements are the pairs of an element of `X` and a path in `Y` that starts at
+  the image of this element. [HomotopyInverse](HolFol/HomotopyInverse.lean) lifts morphisms along
+  the end point of these paths.
+* [CochainCdga](HolFol/CochainCdga.lean) constructs the Chevalley–Eilenberg algebra and the pullback
+  of cochains. [Cylinder](HolFol/Cylinder.lean) defines cylinders of dg algebras and pointed
+  homotopies, and [CochainCylinder](HolFol/CochainCylinder.lean) shows that the families of cochains
+  over the interval are a cylinder.
 
 The paper proves Theorem 6.8 with the simplicial sets of Maurer–Cartan elements of filtered L∞ algebras
 and a theorem of Dolgushev and Rogers. The Lean proof does not use that theorem: it extends each map from

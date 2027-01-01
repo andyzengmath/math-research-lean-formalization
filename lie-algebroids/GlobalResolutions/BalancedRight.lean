@@ -20,6 +20,8 @@ variable {A B M : Type*}
   {α : RingGrade A} {β : RingGrade B}
   (V : Right α M) (f : ScalarMap α β)
 
+/-- The graded right `B`-module `V ⊗_A B`. The degree of `x ⊗ b` is the sum of the degrees of `x`
+and `b`. -/
 def extend : Right β (Extension V f) where
   grade := totalGrade V f
   act := rightAction V f

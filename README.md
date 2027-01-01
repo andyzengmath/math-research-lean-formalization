@@ -39,7 +39,9 @@ is about a commutative algebra over a field of characteristic zero. It proves
 that every module of derivations that is closed under the commutator has a
 resolution by an L∞ algebroid, and that the space of L∞ morphisms to this
 resolution from any L∞ algebroid on projective modules in negative degrees with
-anchor in the module is contractible. No human has reviewed the project.
+anchor in the module is contractible. An L∞ morphism between two L∞ algebroids
+on projective modules in negative degrees has a homotopy inverse exactly when
+its linear part is a quasi-isomorphism. No human has reviewed the project.
 [Theorem index](hol-fol/README.md#main-theorem-index) ·
 [Verification](hol-fol/README.md#verification) ·
 [Results that are not included](hol-fol/README.md#results-that-are-not-included)
@@ -125,9 +127,15 @@ a differential and its brackets satisfy the Jacobi identities. For a module of
 derivations of a commutative algebra over a field of characteristic zero it
 proves the coherent uniqueness of its geometric resolutions by L∞-algebroids:
 the mapping spaces between them and the homotopy-coherent nerve of their
-simplicial category are contractible Kan complexes. This part uses the
-[HolFol package](hol-fol/). The integration of algebroids to smooth simplicial
-sheaves, localization and descent are not formalized.
+simplicial category are contractible Kan complexes. Over a commutative real
+algebra a weak equivalence between L∞-algebroids on projective modules in
+negative degrees induces a quasi-equivalence of the dg categories of cohesive
+modules. These parts use the [HolFol package](hol-fol/). The representations up
+to homotopy of a simplicial presheaf over a manifold, on graded vector bundles,
+form a dg category. The pullback along a homotopy equivalence whose homotopies
+fix the vertices is a quasi-equivalence of these categories. The integration of
+algebroids to smooth simplicial sheaves, localization and descent are not
+formalized.
 The [proof guide](lie-algebroids/README.md#results-and-verification) gives
 the verified scope and [remaining constructions](lie-algebroids/README.md#remaining-formalization).
 

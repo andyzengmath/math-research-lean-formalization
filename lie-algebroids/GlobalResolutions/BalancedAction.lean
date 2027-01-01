@@ -19,6 +19,7 @@ variable {A B M : Type*}
   {α : RingGrade A} {β : RingGrade B}
   (V : Right α M) (f : ScalarMap α β)
 
+/-- The trilinear map `(x, b, c) ↦ x ⊗ b * c`, which defines the right action of `B`. -/
 def rightOnGenerators : M →ₗ[ℝ] B →ₗ[ℝ] B →ₗ[ℝ] Extension V f :=
   LinearMap.mk₂ ℝ (fun x b => (gen V f x).comp (LinearMap.mul ℝ B b))
     (by intros; ext; simp)
@@ -26,6 +27,7 @@ def rightOnGenerators : M →ₗ[ℝ] B →ₗ[ℝ] B →ₗ[ℝ] Extension V f 
     (by intros; ext; simp)
     (by intros; ext; simp)
 
+/-- The right action of `B` on `V ⊗_A B`, with `(x ⊗ b) · c = x ⊗ b * c`. -/
 def rightAction : Extension V f →ₗ[ℝ] B →ₗ[ℝ] Extension V f :=
   lift V f (rightOnGenerators V f) (by
     intro x a b

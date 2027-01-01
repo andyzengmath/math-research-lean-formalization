@@ -287,7 +287,8 @@ private theorem coder_tensor_incS (c : GSym 𝓦.gr) :
     coder (s.tensor 𝓑 hs).q (incS 𝓑 𝓦.toGrModule c) = incS 𝓑 𝓦.toGrModule (coder s.q c) :=
   (map_coder _ _ (fun c ↦ ((s.tensor_spec 𝓑 hs).2.1 c).symm) c).symm
 
-/-- Every `L∞`-morphism from `s` to `s'` extends to the scalar extensions. -/
+/-- **The scalar extension of a morphism.** Every `L∞`-morphism from `s` to `s'` extends to the
+scalar extensions. -/
 theorem LInfHom.exists_of_base (F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid) :
     ∃ G : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (s'.tensor 𝓑 hs').toPreLInfAlgebroid,
       ∀ c, G.F (incS 𝓑 𝓦.toGrModule c) = tmk 𝓑 𝓦'.toGrModule 1 (F.F c) := by

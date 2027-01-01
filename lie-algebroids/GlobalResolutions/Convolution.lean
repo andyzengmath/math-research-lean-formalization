@@ -61,6 +61,24 @@ theorem splits_congr {F G : ∀ p r : ℕ, p + r = n → B}
 theorem splits_eq_zero (F : ∀ p r : ℕ, p + r = n → B) (h : ∀ p r e, F p r e = 0) :
     splits n F = 0 := (splits_congr (G := fun _ _ _ => 0) h).trans (splits_zero n)
 
+/-- A sum over the cuts of a simplex in which only the cut at the position `p` contributes. -/
+theorem splits_eq_single {p r : ℕ} (h : p + r = n) (F : ∀ p r : ℕ, p + r = n → B)
+    (hF : ∀ p' r' e, p' ≠ p → F p' r' e = 0) : splits n F = F p r h := by
+  induction n generalizing p with
+  | zero =>
+    obtain ⟨rfl, rfl⟩ : p = 0 ∧ r = 0 := by omega
+    rfl
+  | succ n ih =>
+    rw [splits_succ_left]
+    cases p with
+    | zero =>
+      obtain rfl : r = n + 1 := by omega
+      rw [splits_eq_zero _ fun p' r' e => hF _ _ _ (Nat.succ_ne_zero p'), add_zero]
+    | succ p =>
+      rw [hF 0 _ _ (Nat.succ_ne_zero p).symm, zero_add]
+      exact ih (by omega) (fun p r e => F (p + 1) r (by omega))
+        fun p' r' e hp => hF _ _ _ fun h => hp (Nat.succ_injective h)
+
 theorem splits_add (F G : ∀ p r : ℕ, p + r = n → B) :
     splits n (fun p r e => F p r e + G p r e) = splits n F + splits n G := by
   induction n with

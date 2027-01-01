@@ -19,12 +19,16 @@ homogeneous components. Only their unit and multiplication laws are needed.
 The raw differential and prism identities of Lemmas 7.1 and 8.1 are inputs on
 homogeneous elements. For the finite inverse, pointedness and the internal degree
 bound enter through membership of `U - 1` in filtration level one and a vanishing
-level. PlotOperations and PlotInvariance construct these data for framed plots.
+level. The files RawPrism and Pointed construct these data for cochains on simplicial
+sets, and PlotOperations and PlotInvariance treat regular cochains on framed plots.
 -/
 
 namespace GlobalResolutions.TwistedPrism
 
-/-- The homogeneous cochain algebra and its inner-face differential. -/
+/-- An abstract graded cochain algebra. It is a ring with additive subgroups of homogeneous elements
+and an additive map `δ` of degree one, which has square zero and satisfies the graded product rule
+on homogeneous elements. It is not assumed that the ring is the direct sum of these subgroups. In
+the applications `δ` is the differential of cochains with the inner faces. -/
 structure Cochains (A : Type*) [Ring A] where
   grade : ℤ → AddSubgroup A
   one_mem : (1 : A) ∈ grade 0
@@ -105,7 +109,9 @@ theorem pow_mem_zero (hx : x ∈ C.grade 0) (i : ℕ) : x ^ i ∈ C.grade 0 := b
 
 end Cochains
 
-/-- Endpoint pullback on cochains, preserving unit, products, grading and differential. -/
+/-- A morphism of cochain algebras. It is a ring homomorphism which preserves the degrees and
+commutes with the differentials. The main example is the pullback of cochains along a simplicial
+map, for instance along an endpoint of a homotopy. -/
 structure Endpoint (C : Cochains A) (E : Cochains B) where
   map : A →+* B
   map_mem : ∀ {m : ℤ} {x : A}, x ∈ C.grade m → map x ∈ E.grade m
@@ -115,6 +121,7 @@ namespace Endpoint
 
 variable (f : Endpoint C E)
 
+/-- The image of a Maurer–Cartan element under a morphism of cochain algebras. -/
 def pull (V : Twisting C) : Twisting E where
   r := f.map V.r
   degree := f.map_mem V.degree
@@ -256,7 +263,9 @@ namespace Prism
 
 variable (H : Prism f g)
 
-/-- Pointedness supplies the level-one hypothesis on the gauge minus the unit. -/
+/-- If the gauge differs from the unit by an element of filtration level one, then the finite
+geometric series is a two-sided inverse of the gauge, and this inverse is closed. For a pointed
+homotopy the assumption holds by `Raw.gauge_positive`. -/
 theorem gauge_inverse (W : Twisting C) (F : Filtration B) (h : H.U W - 1 ∈ F.level 1) :
     Inverse E (H.U W) (F.geometricInverse (H.U W)) ∧
       E.D (g.pull W) (f.pull W) 0 (F.geometricInverse (H.U W)) = 0 := by

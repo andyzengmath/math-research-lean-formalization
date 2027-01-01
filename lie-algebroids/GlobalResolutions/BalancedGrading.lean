@@ -19,8 +19,12 @@ namespace GlobalResolutions.Kernel.Balanced
 
 variable {M N : Type*} [AddCommGroup M] [Module ℝ M] [AddCommGroup N] [Module ℝ N]
 
+/-- A grading of a real vector space by the integers: a family of subspaces `part i` whose direct
+sum is the whole space. -/
 structure Grading (M : Type*) [AddCommGroup M] [Module ℝ M] where
+  /-- The elements of degree `i`. -/
   part : ℤ → Submodule ℝ M
+  /-- The decomposition of an element into its homogeneous components. -/
   decomp : DirectSum.Decomposition part
 
 namespace Grading
@@ -50,6 +54,7 @@ theorem liftPieces_of_mem (F : ℤ → M →ₗ[ℝ] N) {i : ℤ} {x : M}
   rw [DirectSum.decomposeLinearEquiv_apply_coe, DirectSum.toModule_lof]
   rfl
 
+/-- The linear map which multiplies an element of degree `i` by `(-1) ^ i`. -/
 def parity : M →ₗ[ℝ] M :=
   G.liftPieces fun i => koszul i • LinearMap.id
 

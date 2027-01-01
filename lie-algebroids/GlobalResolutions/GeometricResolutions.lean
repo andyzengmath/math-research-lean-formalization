@@ -22,7 +22,7 @@ constant-anchor cotensor of `Y` by these forms (`GlobalResolutions.nonempty_iso_
 paper. The composition is the composition of `L∞`-morphisms over the forms on a simplex, that is,
 the substitution of the Taylor coefficients together with the multiplication of the forms. The
 package `holFol` contains this simplicial category and the boundary fillers in its mapping spaces.
-The nerve is CategoryTheory.SimplicialNerve.
+The homotopy coherent nerve is `CategoryTheory.SimplicialNerve`.
 
 The objects are written on the suspension `𝔤[1]` of the complexes `𝔤` of the paper, in cohomological
 grading: the homological degree `i` of `𝔤` is the degree `-(i + 1)` here. The differential takes

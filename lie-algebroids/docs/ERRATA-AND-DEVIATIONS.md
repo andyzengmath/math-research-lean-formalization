@@ -56,12 +56,19 @@ None reported.
 4. **Theorem 6.1.** [Time transport](../GlobalResolutions/LinearTransport.lean)
    uses a fixed Banach algebra. The [cylinder](../GlobalResolutions/Cylinder.lean)
    uses continuous linear differentials. Applying these arguments to
-   superconnections requires the anchor derivatives on sections.
+   superconnections requires the anchor derivatives on sections. Later
+   versions prove Theorem 6.4 for modules over a commutative real algebra
+   with [polynomial homotopies](../GlobalResolutions/CohesiveInvariance.lean)
+   and without parallel transport.
 5. **Sections 7 and 8.** [Normalized cochains](../GlobalResolutions/Normalized.lean)
    use a fixed graded ring with parity and a lower degree bound.
    [Framed plots](../GlobalResolutions/Plots.lean) test endpoint regularity.
    The comparison uses an enriched action respecting the plots and fixing
    constant vertices. The general Hom sheaves have varying endpoint bundles.
+   Later versions treat [graded vector bundles](../GlobalResolutions/BundleCochains.lean)
+   and [simplicial presheaves](../GlobalResolutions/SheafRepresentations.lean).
+   There the rank of a bundle in each degree is constant. The paper also
+   admits ranks that depend on the component of the manifold.
 6. **Section 7.2 and Lemma 9.5.** The [framed equations](../GlobalResolutions/BarFramedEquations.lean)
    use a common graded frame and joint smooth extensions. Lean extends the
    uncorrected series by zero on noninjective simplices of the standard
@@ -73,10 +80,18 @@ None reported.
    against forward transport and bounds the remainder. For flat inputs
    [Kernel.Bar.FramedAt.edge_isomorphism](../GlobalResolutions/BarEdgeComplex.lean)
    gives a chain isomorphism from the last vertex to the first.
-7. **Lemma 9.8 and Theorem 9.9.** [The coherence proof](../GlobalResolutions/HigherCoherence.lean)
-   works on lists of suspended homogeneous letters. It takes the higher
-   prism identities and the family Maurer–Cartan equation as hypotheses.
-   These require the geometric shuffle and integration arguments.
+7. **Lemma 9.8 and Theorem 9.9.** In version 0.4.0
+   [the coherence proof](../GlobalResolutions/HigherCoherence.lean) works on
+   lists of suspended homogeneous letters and takes the higher prism
+   identities as hypotheses. Later versions [prove](../GlobalResolutions/HigherPrism.lean)
+   these identities for cochains on a product of two simplicial sets with
+   values in a fixed graded ring. The paper uses smooth cochains with values
+   in bundles. [HigherNaturality](../GlobalResolutions/HigherNaturality.lean)
+   proves the identities of Theorem 9.9 for an arbitrary functor with values
+   in one common ring. Its Maurer–Cartan equation, strict unitality and
+   normalization, the invertibility of the vertical transport and the
+   coderivation identity of the source are hypotheses. The functors of
+   Theorem 9.7 and the statement on a pointed $H$ still require proofs.
 
 ## Homotopy Theory of L∞-Algebroids and Higher Smooth Groupoids
 

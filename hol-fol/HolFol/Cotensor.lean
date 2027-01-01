@@ -125,13 +125,6 @@ variable {s : LInfAlgebroid 𝓦.toGrModule} (hs : ∀ x, s.q (ι 𝓦.gr x) = �
   {ℓ : LInfAlgebroid 𝓜.toGrModule} (hℓ : ∀ x, ℓ.q (ι 𝓜.gr x) = 𝓜.d x)
   (hp : IsStrictHom s.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid p)
 
-omit [Nontrivial B] in
-include hs hℓ hp in
-/-- A strict morphism commutes with the differentials. -/
-theorem IsStrictHom.apply_d (x : W) : p (𝓦.d x) = 𝓜.d (p x) := by
-  rw [← hs, hp.map_q, map_ι, hℓ]
-  rfl
-
 /-- The projection has degree zero. -/
 theorem cotensorProj_mem (hp : ∀ i, ∀ x ∈ 𝓦.gr i, p x ∈ 𝓜.gr i)
     (hd : ∀ x, p (𝓦.d x) = 𝓜.d (p x)) (i : ℤ) (z : cotensorSub 𝓑 𝓦 𝓜 p)
@@ -166,7 +159,7 @@ namespace LInfAlgebroid
 variable (𝓑) in
 include hp in
 theorem exists_cotensor : ∃ t : LInfAlgebroid
-    (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).toGrModule,
+    (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).toGrModule,
       (∀ c, (t.q c : TMod 𝓑 𝓦.toGrModule) = (s.tensor 𝓑 hs).q
         (GSym.map (cotensorSub 𝓑 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) c)) ∧
       (∀ a c, tm 𝓑 𝓐 1 (t.Q a c) = (s.tensor 𝓑 hs).Q (tm 𝓑 𝓐 1 a)
@@ -174,27 +167,27 @@ theorem exists_cotensor : ∃ t : LInfAlgebroid
       IsStrictHom t.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid (cotensorProj 𝓑 𝓦 𝓜 p) := by
   have hpB := hp.tensor 𝓑 hs hℓ
   obtain ⟨-, hℓq, hℓQ, -⟩ := ℓ.tensor_spec 𝓑 hℓ
-  have key := map_lmap_cotensor (𝓑 := 𝓑) hp.map_mem (hp.apply_d hs hℓ)
+  have key := map_lmap_cotensor (𝓑 := 𝓑) hp.map_mem (hp.map_d hs hℓ)
   have hq (c) : lmap 𝓑 (𝓜 := 𝓜.toGrModule) p ((s.tensor 𝓑 hs).q
       (GSym.map (cotensorSub 𝓑 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) c)) = tmk 𝓑 𝓜.toGrModule 1
-        (ℓ.q (GSym.map _ (cotensorProj_mem hp.map_mem (hp.apply_d hs hℓ)) c)) := by
+        (ℓ.q (GSym.map _ (cotensorProj_mem hp.map_mem (hp.map_d hs hℓ)) c)) := by
     rw [← hℓq, ← key c (fun _ _ h ↦ h) hpB.map_mem]
     exact hpB.map_q _
-  have hQ (a c) : tm 𝓑 𝓐 1 (ℓ.Q a (GSym.map _ (cotensorProj_mem hp.map_mem (hp.apply_d hs hℓ)) c)) =
+  have hQ (a c) : tm 𝓑 𝓐 1 (ℓ.Q a (GSym.map _ (cotensorProj_mem hp.map_mem (hp.map_d hs hℓ)) c)) =
       (s.tensor 𝓑 hs).Q (tm 𝓑 𝓐 1 a)
         (GSym.map (cotensorSub 𝓑 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) c) := by
     rw [← hℓQ, ← key c (fun _ _ h ↦ h) hpB.map_mem]
     exact (hpB.map_Q _ _).symm
   obtain ⟨t, htq, htQ⟩ := LInfAlgebroid.exists_restrict (inclA 𝓑 𝓐) tm_one_injective
-    (𝓦 := (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).toGrModule)
+    (𝓦 := (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).toGrModule)
     (j := (cotensorSub 𝓑 𝓦 𝓜 p).subtype) Subtype.val_injective (fun _ _ h ↦ h) (fun _ _ ↦ rfl)
     (s.tensor 𝓑 hs)
     (q := ((s.tensor 𝓑 hs).q ∘ₗ (GSym.map _ (fun _ _ h ↦ h)).toLinearMap).codRestrict _
       fun c ↦ mem_cotensorSub.2 ⟨_, hq c⟩)
     (Q := ℓ.Q.compl₂ (GSym.map _
-      (cotensorProj_mem hp.map_mem (hp.apply_d hs hℓ))).toLinearMap) (fun _ ↦ rfl) hQ
+      (cotensorProj_mem hp.map_mem (hp.map_d hs hℓ))).toLinearMap) (fun _ ↦ rfl) hQ
   refine ⟨t, fun c ↦ by rw [htq]; rfl, fun a c ↦ by rw [htQ]; exact hQ a c,
-    cotensorProj_mem hp.map_mem (hp.apply_d hs hℓ),
+    cotensorProj_mem hp.map_mem (hp.map_d hs hℓ),
     fun c ↦ tmk_one_injective (𝓑 := 𝓑) 𝓜.toGrModule ?_, fun a c ↦ by rw [htQ]; rfl⟩
   rw [← lmap_cotensor, htq]
   exact hq c
@@ -205,16 +198,16 @@ elements of `𝓑 ⊗ 𝓦` whose image in `𝓑 ⊗ 𝓜` is constant along the
 over `𝓐`, the pullback of `𝓑 ⊗ s → 𝓑 ⊗ ℓ ← ℓ`. Its brackets are the restrictions of those of
 `𝓑 ⊗ s`. -/
 noncomputable def cotensor : LInfAlgebroid
-    (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).toGrModule :=
+    (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).toGrModule :=
   (exists_cotensor 𝓑 hs hℓ hp).choose
 
-theorem coe_cotensor_q (c : GSym (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).gr) :
+theorem coe_cotensor_q (c : GSym (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).gr) :
     ((cotensor 𝓑 hs hℓ hp).q c : TMod 𝓑 𝓦.toGrModule) = (s.tensor 𝓑 hs).q
       (GSym.map (cotensorSub 𝓑 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) c) :=
   (exists_cotensor 𝓑 hs hℓ hp).choose_spec.1 c
 
 theorem tm_cotensor_Q (a : A)
-    (c : GSym (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).gr) :
+    (c : GSym (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).gr) :
     tm 𝓑 𝓐 1 ((cotensor 𝓑 hs hℓ hp).Q a c) = (s.tensor 𝓑 hs).Q (tm 𝓑 𝓐 1 a)
       (GSym.map (cotensorSub 𝓑 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) c) :=
   (exists_cotensor 𝓑 hs hℓ hp).choose_spec.2.1 a c
@@ -231,7 +224,7 @@ theorem cotensor_Q_ι (a : A) (z : cotensorSub 𝓑 𝓦 𝓜 p) : (cotensor �
   ((isStrictHom_cotensorProj hs hℓ hp).map_Q a _).trans (congrArg (ℓ.Q a) (map_ι _ _ z))
 
 theorem cotensor_q_ι (z : cotensorSub 𝓑 𝓦 𝓜 p) : (cotensor 𝓑 hs hℓ hp).q (ι _ z) =
-    (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).d z :=
+    (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).d z :=
   Subtype.ext <| (coe_cotensor_q hs hℓ hp _).trans <|
     (congrArg (s.tensor 𝓑 hs).q (map_ι _ _ z)).trans ((s.tensor_spec 𝓑 hs).1 z.1)
 
@@ -264,11 +257,11 @@ theorem LInfAlgebroid.isStrictHom_cotensorMap (φ : CdgaHom 𝓑 𝓑') :
     IsStrictHom (cotensor 𝓑 hs hℓ hp).toPreLInfAlgebroid (cotensor 𝓑' hs hℓ hp).toPreLInfAlgebroid
       (cotensorMap 𝓦 𝓜 p φ) := by
   have hm (i : ℤ) (z : cotensorSub 𝓑 𝓦 𝓜 p)
-      (hz : z ∈ (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).gr i) :
+      (hz : z ∈ (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).gr i) :
       (cotensorMap 𝓦 𝓜 p φ).restrictScalars k z ∈
-        (DGModule.cotensor 𝓑' hp.map_mem (hp.apply_d hs hℓ)).gr i := bmap_mem φ i z.1 hz
+        (DGModule.cotensor 𝓑' hp.map_mem (hp.map_d hs hℓ)).gr i := bmap_mem φ i z.1 hz
   -- the words of `𝓑 ⊗ 𝓦` in letters with constant image
-  have key (c : GSym (DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)).gr) :
+  have key (c : GSym (DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)).gr) :
       bmapS 𝓦.toGrModule φ (GSym.map (cotensorSub 𝓑 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) c) =
         GSym.map (cotensorSub 𝓑' 𝓦 𝓜 p).subtype (fun _ _ h ↦ h) (GSym.map _ hm c) := by
     refine (GSym.map_map _ _ c).trans (Eq.trans ?_ (GSym.map_map _ _ c).symm)
@@ -297,7 +290,7 @@ theorem LInfHom.exists_cotensor_of_mem
     ∃ G : LInfHom r.toPreLInfAlgebroid (LInfAlgebroid.cotensor 𝓑 hs hℓ hp).toPreLInfAlgebroid,
       ∀ c, (G.F c : TMod 𝓑 𝓦.toGrModule) = F.F (incS 𝓑 𝓥.toGrModule c) := by
   obtain ⟨-, hrq, hrQ, -⟩ := r.tensor_spec 𝓑 hr
-  let C := DGModule.cotensor 𝓑 hp.map_mem (hp.apply_d hs hℓ)
+  let C := DGModule.cotensor 𝓑 hp.map_mem (hp.map_d hs hℓ)
   let G : GSym 𝓥.gr →ₗ[k] cotensorSub 𝓑 𝓦 𝓜 p :=
     (F.F ∘ₗ (incS 𝓑 𝓥.toGrModule).toLinearMap).codRestrict _ hF
   have hG (c) : (G c : TMod 𝓑 𝓦.toGrModule) = F.F (incS 𝓑 𝓥.toGrModule c) := rfl
@@ -344,7 +337,7 @@ theorem LInfHom.exists_cotensorEquiv (hinj : ∀ x, (∀ a, ℓ.Q a (ι 𝓜.gr 
         LInfHom r.toPreLInfAlgebroid (LInfAlgebroid.cotensor 𝓑 hs hℓ hp).toPreLInfAlgebroid,
       ∀ F c, ((e F).F c : TMod 𝓑 𝓦.toGrModule) = F.F (incS 𝓑 𝓥.toGrModule c) := by
   -- the composition with `p` is the scalar extension of `P`
-  obtain ⟨P', hP'⟩ := P.exists_tensor (𝓑 := 𝓑) (hs := hr) (hs' := hℓ)
+  obtain ⟨P', hP'⟩ := P.exists_of_base (𝓑 := 𝓑) (hs := hr) (hs' := hℓ)
   have key (F : LInfHom (r.tensor 𝓑 hr).toPreLInfAlgebroid (s.tensor 𝓑 hs).toPreLInfAlgebroid) :
       (hp.tensor 𝓑 hs hℓ).toLInfHom.comp F = P' := LInfHom.eq_of_injective_anchor
     (fun _ hy ↦ ℓ.eq_zero_of_tensor_Q_eq_zero hℓ hinj fun a ↦ hy (tm 𝓑 𝓐 1 a)) _ _

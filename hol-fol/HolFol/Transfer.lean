@@ -31,6 +31,15 @@ structure IsStrictHom {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M} (s : Pre
   map_q : ∀ c, p (s.q c) = t.q (GSym.map (p.restrictScalars k) map_mem c)
   map_Q : ∀ a c, s.Q a c = t.Q a (GSym.map (p.restrictScalars k) map_mem c)
 
+/-- A strict morphism commutes with the differentials. -/
+theorem IsStrictHom.map_d {𝓦 : DGModule 𝓐 W} {𝓜 : DGModule 𝓐 M} {s : LInfAlgebroid 𝓦.toGrModule}
+    (hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x) {t : LInfAlgebroid 𝓜.toGrModule}
+    (ht : ∀ x, t.q (ι 𝓜.gr x) = 𝓜.d x) {p : W →ₗ[A] M}
+    (hp : IsStrictHom s.toPreLInfAlgebroid t.toPreLInfAlgebroid p) (x : W) :
+    p (𝓦.d x) = 𝓜.d (p x) := by
+  rw [← hs, hp.map_q, map_ι, ht]
+  rfl
+
 /-- The filtered dg module `𝓝` is the kernel of `p : 𝓦 → 𝓜`, its filtration is finite, and the
 graded pieces of the filtration are acyclic. -/
 structure IsAcyclicKernel (𝓦 : DGModule 𝓐 W) (p : W →ₗ[A] M) (𝓝 : FilModule 𝓐 W) : Prop where
