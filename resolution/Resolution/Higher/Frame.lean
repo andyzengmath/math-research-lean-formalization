@@ -9,6 +9,9 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 /-!
 # Frames of derivations on the tube
 
+A smooth vector field on an open set defines a derivation of the algebra of the smooth functions on
+this set (`alongFieldOn`).
+
 The constant frame of the tube consists of the fields of a basis of the parameter space and of the
 normal coordinate fields. It acts by derivations on the smooth functions on the open sets of the
 tube, and on the polynomials in the normal variables whose coefficients are smooth functions of the
@@ -30,7 +33,7 @@ namespace Resolution
 
 section Directional
 
-variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {U : Opens X}
+variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {U : Opens X} {Y : X → X}
 
 /-- If `g` extends `f`, then at the points of the open set `U` it has the same derivative as the
 extension of `f` by zero. -/
@@ -40,73 +43,106 @@ theorem fderiv_extend {f : U → ℝ} {g : X → ℝ} (h : ∀ x : U, g x = f x)
   filter_upwards [U.isOpen.mem_nhds x.2] with z hz
   exact (extend_of_mem f hz).trans (h ⟨z, hz⟩).symm
 
-/-- The derivative of a smooth function on an open set in the direction `v`. -/
-def directionalFun (v : X) (f : smoothOn U) : smoothOn U :=
-  ⟨fun x ↦ fderiv ℝ (extend f.1) x v, fun x ↦ fderiv ℝ (extend f.1) x v,
-    ((contDiffOn_extend f).fderiv_of_isOpen U.isOpen (by simp)).clm_apply contDiffOn_const,
-    fun _ ↦ rfl⟩
+/-- The derivative of a smooth function on an open set along a vector field that is smooth on this
+set. -/
+def alongFieldFun (hY : ContDiffOn ℝ ∞ Y U) (f : smoothOn U) : smoothOn U :=
+  ⟨fun x ↦ fderiv ℝ (extend f.1) x (Y x), fun x ↦ fderiv ℝ (extend f.1) x (Y x),
+    ((contDiffOn_extend f).fderiv_of_isOpen U.isOpen (by simp)).clm_apply hY, fun _ ↦ rfl⟩
 
 /-- The extension by zero of a smooth function is differentiable at the points of the open set. -/
-private theorem frame_differentiableAt (f : smoothOn U) (x : U) :
-    DifferentiableAt ℝ (extend f.1) x :=
+theorem differentiableAt_extend (f : smoothOn U) (x : U) : DifferentiableAt ℝ (extend f.1) x :=
   ((contDiffOn_extend f).contDiffAt (U.isOpen.mem_nhds x.2)).differentiableAt (by simp)
 
-theorem directionalFun_add (v : X) (f g : smoothOn U) :
-    directionalFun v (f + g) = directionalFun v f + directionalFun v g := by
+private theorem alongFieldFun_add (hY : ContDiffOn ℝ ∞ Y U) (f g : smoothOn U) :
+    alongFieldFun hY (f + g) = alongFieldFun hY f + alongFieldFun hY g := by
   refine Subtype.ext (funext fun x ↦ ?_)
-  change fderiv ℝ (extend (f + g).1) x v = _
+  change fderiv ℝ (extend (f + g).1) x (Y x) = _
   rw [fderiv_extend (g := fun z ↦ extend f.1 z + extend g.1 z)
     (fun z ↦ by simp),
-    fderiv_fun_add (frame_differentiableAt f x) (frame_differentiableAt g x)]
+    fderiv_fun_add (differentiableAt_extend f x) (differentiableAt_extend g x)]
   rfl
 
-theorem directionalFun_smul (v : X) (r : ℝ) (f : smoothOn U) :
-    directionalFun v (r • f) = r • directionalFun v f := by
+private theorem alongFieldFun_smul (hY : ContDiffOn ℝ ∞ Y U) (r : ℝ) (f : smoothOn U) :
+    alongFieldFun hY (r • f) = r • alongFieldFun hY f := by
   refine Subtype.ext (funext fun x ↦ ?_)
-  change fderiv ℝ (extend (r • f).1) x v = _
+  change fderiv ℝ (extend (r • f).1) x (Y x) = _
   rw [fderiv_extend (g := fun z ↦ r • extend f.1 z)
     (fun z ↦ by simp),
-    fderiv_fun_const_smul (frame_differentiableAt f x)]
+    fderiv_fun_const_smul (differentiableAt_extend f x)]
   rfl
 
-theorem directionalFun_mul (v : X) (f g : smoothOn U) :
-    directionalFun v (f * g) = f • directionalFun v g + g • directionalFun v f := by
+private theorem alongFieldFun_mul (hY : ContDiffOn ℝ ∞ Y U) (f g : smoothOn U) :
+    alongFieldFun hY (f * g) = f • alongFieldFun hY g + g • alongFieldFun hY f := by
   refine Subtype.ext (funext fun x ↦ ?_)
-  change fderiv ℝ (extend (f * g).1) x v = _
+  change fderiv ℝ (extend (f * g).1) x (Y x) = _
   rw [fderiv_extend (g := fun z ↦ extend f.1 z * extend g.1 z)
     (fun z ↦ by simp),
-    fderiv_fun_mul (frame_differentiableAt f x) (frame_differentiableAt g x),
+    fderiv_fun_mul (differentiableAt_extend f x) (differentiableAt_extend g x),
     extend_coe, extend_coe]
   rfl
+
+/-- The derivation of the algebra of smooth functions on `U` along a vector field that is smooth
+on `U`. -/
+def alongFieldOn (hY : ContDiffOn ℝ ∞ Y U) : Derivation ℝ (smoothOn U) (smoothOn U) :=
+  Derivation.mk' ⟨⟨alongFieldFun hY, by exact alongFieldFun_add hY⟩,
+    by exact alongFieldFun_smul hY⟩ (by exact alongFieldFun_mul hY)
+
+/-- The derivation is the usual derivative of any function that extends the given one. -/
+theorem alongFieldOn_apply (hY : ContDiffOn ℝ ∞ Y U) {f : smoothOn U} {g : X → ℝ}
+    (h : ∀ x : U, g x = f.1 x) (x : U) : (alongFieldOn hY f).1 x = fderiv ℝ g x (Y x) :=
+  congrArg (· (Y x)) (fderiv_extend h x)
+
+/-- The derivation along a combination of vector fields whose coefficients are smooth functions
+on `U`. -/
+theorem alongFieldOn_eq_sum {ι : Type} [Fintype ι] {Z : ι → X → X}
+    (hZ : ∀ i, ContDiffOn ℝ ∞ (Z i) U) (hY : ContDiffOn ℝ ∞ Y U) {f : ι → smoothOn U}
+    (h : ∀ x : U, Y x = ∑ i, (f i).1 x • Z i x) :
+    alongFieldOn hY = ∑ i, f i • alongFieldOn (hZ i) := by
+  refine Derivation.ext fun g ↦ Subtype.ext (funext fun x ↦ ?_)
+  have value : (∑ i, f i • alongFieldOn (hZ i) g).1 x =
+      ∑ i, (f i).1 x * fderiv ℝ (extend g.1) x (Z i x) :=
+    map_sum (evalAt x : smoothOn U →+* ℝ) _ _
+  rw [_root_.sum_apply]
+  refine Eq.trans ?_ value.symm
+  rw [alongFieldOn_apply hY (g := extend g.1) (extend_coe g.1), h, map_sum]
+  exact Finset.sum_congr rfl fun i _ ↦ map_smul _ _ _
+
+/-- The derivation along the product of a vector field with a function. -/
+theorem alongFieldOn_smul {Z : X → X} (hY : ContDiffOn ℝ ∞ Y U) (hZ : ContDiffOn ℝ ∞ Z U)
+    {f : smoothOn U} (h : ∀ x : U, Z x = f.1 x • Y x) :
+    alongFieldOn hZ = f • alongFieldOn hY := by
+  refine (alongFieldOn_eq_sum (ι := Unit) (Z := fun _ ↦ Y) (fun _ ↦ hY) hZ (f := fun _ ↦ f)
+    fun x ↦ ?_).trans (by simp)
+  simpa using h x
+
+/-- The derivations along two vector fields commute if the bracket of the fields vanishes on the
+open set. -/
+theorem alongFieldOn_comm {Z : X → X} (hY : ContDiffOn ℝ ∞ Y U) (hZ : ContDiffOn ℝ ∞ Z U)
+    (h : ∀ x : U, lieBracket ℝ Y Z x = 0) : ⁅alongFieldOn hY, alongFieldOn hZ⁆ = 0 := by
+  refine Derivation.ext fun f ↦ (Derivation.commutator_apply f).trans
+    (sub_eq_zero.mpr (Subtype.ext (funext fun x ↦ ?_)))
+  have near := U.isOpen.mem_nhds x.2
+  have eq := fderiv_apply_lieBracket ((contDiffOn_extend f).contDiffAt near) (by simp)
+    ((hY.contDiffAt near).differentiableAt (by simp))
+    ((hZ.contDiffAt near).differentiableAt (by simp))
+  rw [h, map_zero] at eq
+  rw [alongFieldOn_apply hY (g := fun z ↦ fderiv ℝ (extend f.1) z (Z z)) fun _ ↦ rfl,
+    alongFieldOn_apply hZ (g := fun z ↦ fderiv ℝ (extend f.1) z (Y z)) fun _ ↦ rfl]
+  exact sub_eq_zero.mp eq.symm
 
 variable (U) in
 /-- The derivative in the constant direction `v`, as a derivation of the algebra of smooth functions
 on `U`. -/
 def directional (v : X) : Derivation ℝ (smoothOn U) (smoothOn U) :=
-  Derivation.mk' ⟨⟨directionalFun v, directionalFun_add v⟩, directionalFun_smul v⟩
-    (directionalFun_mul v)
+  alongFieldOn (Y := fun _ ↦ v) contDiffOn_const
 
 /-- The derivation is the usual derivative of any function that extends the given one. -/
 theorem directional_apply (v : X) {f : smoothOn U} {g : X → ℝ} (h : ∀ x : U, g x = f.1 x) (x : U) :
     (directional U v f).1 x = fderiv ℝ g x v :=
-  congrArg (· v) (fderiv_extend h x)
+  alongFieldOn_apply contDiffOn_const h x
 
-/-- The derivatives of a smooth function in two directions are the values of its second
-derivative. -/
-private theorem frame_directional_directional (v w : X) (f : smoothOn U) (x : U) :
-    (directional U v (directional U w f)).1 x = fderiv ℝ (fderiv ℝ (extend f.1)) x v w := by
-  have smooth := (contDiffOn_extend f).contDiffAt (U.isOpen.mem_nhds x.2)
-  rw [directional_apply v (g := fun z ↦ fderiv ℝ (extend f.1) z w) (fun _ ↦ rfl),
-    fderiv_clm_apply ((smooth.fderiv_right (m := ∞) (by simp)).differentiableAt (by simp))
-      (differentiableAt_const w)]
-  simp
-
-theorem lie_directional (v w : X) : ⁅directional U v, directional U w⁆ = 0 := by
-  refine Derivation.ext fun f ↦ (Derivation.commutator_apply f).trans
-    (sub_eq_zero.mpr (Subtype.ext (funext fun x ↦ ?_)))
-  rw [frame_directional_directional, frame_directional_directional]
-  exact ((contDiffOn_extend f).contDiffAt (U.isOpen.mem_nhds x.2)).isSymmSndFDerivAt
-    (by simp) v w
+theorem lie_directional (v w : X) : ⁅directional U v, directional U w⁆ = 0 :=
+  alongFieldOn_comm _ _ fun x ↦ by simp [lieBracket]
 
 end Directional
 
@@ -163,23 +199,23 @@ section Tube
 variable {U : Opens (E × Coord c)} (hU : ∀ x ∈ U, x.1 ∈ V)
 
 /-- A constant polynomial `b` defines the function `(s, y) ↦ b s` on the tube. -/
-private theorem frame_toSmooth_C (b : smoothOn V) (x : U) :
+theorem toSmooth_C_apply (b : smoothOn V) (x : U) :
     (toSmooth hU (C b)).1 x = b.1 ⟨x.1.1, hU x x.2⟩ := by
   rw [toSmooth_apply, value_of_mem _ (hU x x.2), fibre, map_C, eval_C]
   rfl
 
 /-- The derivative of a function of the parameters in the direction `v` is its derivative in the
 direction of the first component of `v`. -/
-private theorem frame_directional_C (v : E × Coord c) (b : smoothOn V) (x : U) :
+theorem directional_toSmooth_C_apply (v : E × Coord c) (b : smoothOn V) (x : U) :
     (directional U v (toSmooth hU (C b))).1 x = (directional V v.1 b).1 ⟨x.1.1, hU x x.2⟩ := by
   rw [directional_apply v (g := fun z ↦ extend b.1 z.1) fun z ↦
-    (extend_of_mem b.1 (hU z z.2)).trans (frame_toSmooth_C hU b z).symm]
-  have := (frame_differentiableAt b ⟨x.1.1, hU x x.2⟩).hasFDerivAt.comp x.1 hasFDerivAt_fst
+    (extend_of_mem b.1 (hU z z.2)).trans (toSmooth_C_apply hU b z).symm]
+  have := (differentiableAt_extend b ⟨x.1.1, hU x x.2⟩).hasFDerivAt.comp x.1 hasFDerivAt_fst
   exact congrArg (· v) this.fderiv
 
 /-- The derivative of a normal coordinate in the direction `v` is the corresponding component of
 `v`. -/
-private theorem frame_directional_X (v : E × Coord c) (j : Fin c) (x : U) :
+theorem directional_toSmooth_X_apply (v : E × Coord c) (j : Fin c) (x : U) :
     (directional U v (toSmooth hU (X j))).1 x = v.2 j := by
   rw [directional_apply v (g := fun z ↦ z.2 j) fun z ↦ by
     rw [toSmooth_apply, value_of_mem _ (hU z z.2), fibre, map_X, eval_X]]
@@ -224,12 +260,12 @@ theorem smoothFrame_toSmooth {U : Opens (E × Coord c)} (hU : ∀ x ∈ U, x.1 �
   have coordinate (j : Fin c) :
       smoothFrame β U a (toSmooth hU (X j)) = toSmooth hU (polyFrame V c β a (X j)) := by
     refine Subtype.ext (funext fun x ↦ ?_)
-    rw [smoothFrame, frame_directional_X, frame_polyFrame_X, frame_toSmooth_C]
+    rw [smoothFrame, directional_toSmooth_X_apply, frame_polyFrame_X, toSmooth_C_apply]
     rfl
   induction P using MvPolynomial.induction_on with
   | C b =>
     refine Subtype.ext (funext fun x ↦ ?_)
-    rw [smoothFrame, frame_directional_C, frame_polyFrame_C, frame_toSmooth_C]
+    rw [smoothFrame, directional_toSmooth_C_apply, frame_polyFrame_C, toSmooth_C_apply]
   | add P Q hP hQ => rw [add, map_add, map_add, add, hP, hQ]
   | mul_X P j hP =>
     rw [map_mul, Derivation.leibniz, Derivation.leibniz, add, hP, coordinate, smul_eq_mul,

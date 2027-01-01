@@ -137,7 +137,7 @@ theorem onCoefficients_mul (X : Derivation 𝕜 R R) (x y : ExteriorAlgebra R (F
     abel
 
 /-- On the exterior elements of degree zero `onCoefficients X` is the derivation `X`. -/
-private theorem onCoefficients_scalar (X : Derivation 𝕜 R R) (r : R) :
+theorem onCoefficients_scalar (X : Derivation 𝕜 R R) (r : R) :
     onCoefficients X (algebraMap R (ExteriorAlgebra R (Fin n → R)) r) =
       algebraMap R (ExteriorAlgebra R (Fin n → R)) (X r) := by
   have one : onCoefficients X (1 : ExteriorAlgebra R (Fin n → R)) = 0 := by
@@ -182,7 +182,7 @@ theorem ιInv_ι_mul {M : Type} [AddCommGroup M] [Module R M] (v : M)
     TrivSqZeroExt.snd_inr, zero_smul, zero_add, op_smul_eq_smul, fst_toTrivSqZeroExt]
 
 /-- The exterior elements of degree zero have no component of degree one. -/
-private theorem ιInv_scalar {M : Type} [AddCommGroup M] [Module R M] (r : R) :
+theorem ιInv_scalar {M : Type} [AddCommGroup M] [Module R M] (r : R) :
     ExteriorAlgebra.ιInv (algebraMap R (ExteriorAlgebra R M) r) = 0 := by
   let : Module Rᵐᵒᵖ M := Module.compHom _ ((RingHom.id R).fromOpposite mul_comm)
   have : IsCentralScalar R M := ⟨fun _ _ ↦ rfl⟩

@@ -143,7 +143,7 @@ theorem contract_exact_zero {R : Type} [CommRing R] (f : Module.Dual R (Fin 0 �
 
 /-- Exactness of the images of the exterior complex under a ring homomorphism is exactness of the
 contraction with the image of the covector. -/
-private theorem exact_quadraticComplex_iff {R : Type} [CommRing R] (φ : Poly V n →+* R) (i : ℕ) :
+theorem exact_quadraticComplex_iff {R : Type} [CommRing R] (φ : Poly V n →+* R) (i : ℕ) :
     Function.Exact (((quadraticComplex B).d (i + 1)).map φ).mulVec
         (((quadraticComplex B).d i).map φ).mulVec ↔
       Function.Exact (contract (covector fun a ↦ φ (gradient B a)) (i + 2))
@@ -238,8 +238,8 @@ theorem isUnit_toGerm {P : Poly V n} {s : V} {y : Coord n}
     (h : value P ((s : E), y) ≠ 0) : IsUnit (toGerm s y P) :=
   isUnit_germAt (hf := smoothNear_value P s y) h
 
-/-- The contraction with `B(ξ, ·)` is exact over smooth germs in every exterior degree at least
-two, at every point of the tube. -/
+/-- In corank at most one, the contraction with `B(ξ, ·)` is exact over smooth germs in every
+exterior degree at least two, at every point of the tube. -/
 theorem germ_contract_exact [FiniteDimensional ℝ E] (hB : CorankLEOne B) (s : V) (y : Coord n)
     (k : ℕ) : Function.Exact (contract (germCovector B s y) (k + 2))
       (contract (germCovector B s y) (k + 1)) := by
@@ -259,8 +259,8 @@ theorem germ_contract_exact [FiniteDimensional ℝ E] (hB : CorankLEOne B) (s : 
     simp only [germCovector, hb]
     exact isRegularFamily_germ (fun i ↦ smoothNear_value _ s y) h (linearIndependent_fderiv indep y)
 
-/-- The exterior complex is exact over polynomials in every real fibre, at every term after
-`F₀`. -/
+/-- In corank at most one, the exterior complex is exact over polynomials in every real fibre, at
+every term after `F₀`. -/
 theorem quadraticComplex_fibreExact (hB : CorankLEOne B) (s : V) :
     (quadraticComplex B).FibreExact s := by
   intro i
@@ -274,8 +274,8 @@ theorem quadraticComplex_fibreExact (hB : CorankLEOne B) (s : V) :
   convert isRegularFamily_linear indep using 2 with j
   simp [gradient, fibre]
 
-/-- The exterior complex is exact over smooth germs at every point of the tube, at every term after
-`F₀`. -/
+/-- In corank at most one, the exterior complex is exact over smooth germs at every point of the
+tube, at every term after `F₀`. -/
 theorem quadraticComplex_smoothExact [FiniteDimensional ℝ E] (hB : CorankLEOne B) (s : V)
     (y : Coord n) : (quadraticComplex B).SmoothExact s y :=
   fun i ↦ (exact_quadraticComplex_iff (toGerm s y) i).mpr (germ_contract_exact hB s y i)

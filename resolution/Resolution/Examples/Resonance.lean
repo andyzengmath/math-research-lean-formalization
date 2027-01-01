@@ -20,7 +20,9 @@ and not only the coefficient matrix. The homogeneous generators are not unique e
 function `κ` of the parameter, `Y₃` can be replaced by `Y₃ + κ y Y₁` (Example 3.6 of the paper).
 
 The coordinates `x`, `y`, `u`, `v` are the variables with the numbers `0`, `1`, `2`, `3`, and the
-fields `Y₁`, `Y₂`, `Y₃` have the numbers `0`, `1`, `2`.
+fields `Y₁`, `Y₂`, `Y₃` have the numbers `0`, `1`, `2`. As in the paper, `E(G)` is the derivative of
+a matrix `G` along the Euler field (`eulerDerivative`). In the code `E` is the space of the
+parameters.
 -/
 
 @[expose] public section
@@ -487,7 +489,7 @@ theorem eulerDerivative_resonanceDefect {η : E → ℝ} {x : E × Coord 4}
   fin_cases i <;> fin_cases j <;> simp [eulerDerivative, resonanceDefect, h]
 
 /-- The brackets of the Euler field with the generators can be written with the coefficient matrix
-`W + N`. This is the situation of the theorem on prescribed weights, with `C = N`. -/
+`W + N`. This is the situation of Corollary 3.5 (`prescribed_euler_weights`), with `C = N`. -/
 theorem lieBracket_euler_resonanceField_defect (η : E → ℝ) (i : Fin 3) (x : E × Coord 4) :
     lieBracket ℝ euler (resonanceField i) x = (resonanceWeight i : ℝ) • resonanceField i x +
       ∑ j, resonanceDefect η x i j • resonanceField j x := by

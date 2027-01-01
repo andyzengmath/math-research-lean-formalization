@@ -282,6 +282,27 @@ theorem StrictDGLieAlgebroid.isResolution {k R L : Type} [Field k] [CharZero k] 
     change -A.d (-b) = x
     rw [map_neg, neg_neg, hb]
 
+/-- **Universality of exact strict dg Lie algebroids.** Let the module of the strict dg Lie
+algebroid `A` be projective, and let `A` be a resolution of the image of its anchor. Then the
+`L∞`-algebroid `ℓ` that `A` defines on the shifted module is a geometric resolution of this image.
+Let `X` be an `L∞`-algebroid on graded projective modules in negative degrees whose anchor takes
+values in this image. Then there is an `L∞`-morphism from `X` to `ℓ`, and the simplicial set of
+these morphisms, whose `m`-simplices have coefficients in the polynomial forms on the `m`-simplex,
+is a contractible Kan complex. -/
+theorem StrictDGLieAlgebroid.universal {k R L : Type} [Field k] [CharZero k] [CommRing R]
+    [Algebra k R] [AddCommGroup L] [Module R L] [Module k L] [IsScalarTower k R L]
+    [Module.Projective R L] (A : StrictDGLieAlgebroid k R L)
+    (exact : (∀ a ∈ A.part 0, A.anchor a = 0 → ∃ b ∈ A.part 1, A.d b = a) ∧
+      ∀ i, ∀ a ∈ A.part (i + 1), A.d a = 0 → ∃ b ∈ A.part (i + 2), A.d b = a)
+    {ℓ : LInfAlgebroid A.dgModule.shift.toGrModule} (hℓ : A.toDGLie.IsShift ℓ) :
+    LInfAlgebroidCat.IsResolution ⟨_, A.dgModule.shift, ℓ, hℓ.q_eq_d⟩ (LinearMap.range A.anchor) ∧
+      ∀ (X : LInfAlgebroidCat (Cdga.ofComm k R)) [Module.Projective R X.carrier],
+        (∀ i, 0 ≤ i → X.dg.gr i = ⊥) → (∀ a, X.str.anchor a ∈ LinearMap.range A.anchor) →
+        Nonempty (LInfHom X.str.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid) ∧
+          IsContractibleKan (mapSSet X.str_ι hℓ.q_eq_d) :=
+  have r := A.isResolution exact.1 exact.2 hℓ
+  ⟨r, fun _ _ neg mem ↦ ⟨r.nonempty_hom neg mem, r.isContractibleKan_mapSSet neg mem⟩⟩
+
 /-! ### The exterior dg model of a quadratic-orbit family -/
 
 section Quadratic
@@ -303,17 +324,7 @@ theorem IsQuadraticModel.mem_range_anchor (h : IsQuadraticModel B s y A)
           alongField hY = D := by
   constructor
   · rintro ⟨a, rfl⟩
-    obtain ⟨b, hb, e⟩ : ∃ b ∈ A.part 0, A.anchor b = A.anchor a := by
-      induction a using A.induction_part with
-      | zero => exact ⟨0, zero_mem _, rfl⟩
-      | add a a' h h' =>
-        obtain ⟨b, hb, e⟩ := h
-        obtain ⟨b', hb', e'⟩ := h'
-        exact ⟨b + b', add_mem hb hb', by rw [map_add, map_add, e, e']⟩
-      | part i a ha =>
-        cases i with
-        | zero => exact ⟨a, ha, rfl⟩
-        | succ i => exact ⟨0, zero_mem _, by rw [map_zero, A.anchor_zero ha]⟩
+    obtain ⟨b, hb, e⟩ := A.exists_part_zero a
     rw [h.part_eq] at hb
     obtain ⟨Y, hY, eY, eq⟩ := h.anchor_eq ⟨b, hb⟩
     exact ⟨Y, hY, by rw [eY, ← range_quadraticAnchor]; exact ⟨_, rfl⟩, eq.symm.trans e⟩
@@ -326,15 +337,15 @@ theorem IsQuadraticModel.mem_range_anchor (h : IsQuadraticModel B s y A)
 /-- **Universality of the exterior dg model** (Proposition 9.3). Let the forms have rank at least
 `n - 1` at every parameter, let `A` be the exterior dg model at a point of the tube, and let `ℓ` be
 the `L∞`-algebroid that `A` defines after the shift by one (`HolFol.DGLieAlgebroid.exists_isShift`).
-Let `F` be the image of the anchor of `A`; it consists of the derivations along the fields of the
+Let `𝓕` be the image of the anchor of `A`; it consists of the derivations along the fields of the
 quadratic-orbit foliation (`IsQuadraticModel.mem_range_anchor`). Then:
 
-* `ℓ` is a geometric resolution of `F`: an `L∞`-algebroid on graded projective modules in negative
+* `ℓ` is a geometric resolution of `𝓕`: an `L∞`-algebroid on graded projective modules in negative
   degrees for which the complex with the anchor as augmentation is exact.
 * Let `X` be an `L∞`-algebroid over the smooth germs on graded projective modules in negative
   degrees, of any rank and of any length, whose anchor takes values in the foliation. Then there is
-  an `L∞`-morphism from `X` to `ℓ`. The simplicial set of these morphisms, whose `n`-simplices have
-  coefficients in the polynomial forms on the `n`-simplex, is a contractible Kan complex. In
+  an `L∞`-morphism from `X` to `ℓ`. The simplicial set of these morphisms, whose `m`-simplices have
+  coefficients in the polynomial forms on the `m`-simplex, is a contractible Kan complex. In
   particular any two `L∞`-morphisms from `X` to `ℓ` are homotopic. -/
 theorem IsQuadraticModel.universal [FiniteDimensional ℝ E] (hB : CorankLEOne B)
     (h : IsQuadraticModel B s y A) {ℓ : LInfAlgebroid A.dgModule.shift.toGrModule}
@@ -347,12 +358,10 @@ theorem IsQuadraticModel.universal [FiniteDimensional ℝ E] (hB : CorankLEOne B
             X.str.anchor x = alongField hY) →
         Nonempty (LInfHom X.str.toPreLInfAlgebroid ℓ.toPreLInfAlgebroid) ∧
           IsContractibleKan (mapSSet X.str_ι hℓ.q_eq_d) := by
-  have r := A.isResolution (h.exact hB).1 (h.exact hB).2 hℓ
-  refine ⟨r, fun X _ neg hX ↦ ?_⟩
-  have mem (x) : X.str.anchor x ∈ LinearMap.range A.anchor := by
-    obtain ⟨Y, hY, mem, eq⟩ := hX x
-    exact h.mem_range_anchor.2 ⟨Y, hY, mem, eq.symm⟩
-  exact ⟨r.nonempty_hom neg mem, r.isContractibleKan_mapSSet neg mem⟩
+  obtain ⟨r, universal⟩ := A.universal (h.exact hB) hℓ
+  refine ⟨r, fun X _ neg hX ↦ universal X neg fun x ↦ ?_⟩
+  obtain ⟨Y, hY, mem, eq⟩ := hX x
+  exact h.mem_range_anchor.2 ⟨Y, hY, mem, eq.symm⟩
 
 end Quadratic
 

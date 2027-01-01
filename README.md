@@ -3,18 +3,20 @@
 ## Normal models and resolutions of singular foliations
 
 The [resolution project](resolution/) proves the results of the paper *Normal
-models and geometric resolutions of smooth singular foliations* over a chart of
-the parameter manifold. If the images of a homogeneous normal model have the
-same dimension in each weight at all parameters, and the normal codimension is
-at most three, then near each parameter the model has a finite resolution by
-polynomial matrices that stays exact over smooth germs. A locally finitely
-generated module of vector fields that is tangent to the zero section and
-invariant under the Euler field has finitely many homogeneous generators near
-each point of the zero section. The quadratic-orbit foliation of a family of
-symmetric forms of corank at most one has a resolution by polynomial matrices.
-Over the smooth germs at each point this resolution is a strict dg Lie algebroid
-and a universal L∞ algebroid of the foliation. No human has reviewed the
-project.
+models and geometric resolutions of smooth singular foliations*, most of them
+over a chart of the parameter manifold. If the images of a homogeneous normal
+model have the same dimension in each weight at all parameters, and the normal
+codimension is at most three, then near each parameter the model has a finite
+resolution by polynomial matrices that stays exact over smooth germs. A locally
+finitely generated module of vector fields that is tangent to the zero section
+and invariant under the Euler field has finitely many homogeneous generators
+near each point of the zero section. The quadratic-orbit foliation of a family
+of symmetric forms of corank at most one on the fibres of a vector bundle has a
+resolution by the exterior powers of the bundle. If the base is a
+finite-dimensional σ-compact Hausdorff manifold, the resolution is a strict dg
+Lie algebroid over the smooth functions on the total space and a universal
+L∞ algebroid of the foliation. The same holds over the smooth germs at each
+point of a chart. No human has reviewed the project.
 [Theorem index](resolution/README.md#main-theorem-index) ·
 [Verification](resolution/README.md#verification) ·
 [Results that are not included](resolution/README.md#results-that-are-not-included)

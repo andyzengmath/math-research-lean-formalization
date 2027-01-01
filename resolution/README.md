@@ -3,8 +3,10 @@
 This package proves the results of Qingyun Zeng's paper *Normal models and geometric resolutions of
 smooth singular foliations* over a chart of the parameter manifold: Euler homogenization, the
 realization of homogeneous normal models, their Lie ∞-algebroids, the resolution of quadratic-orbit
-families with its dg Lie algebroid, and the examples. It uses Lean 4.37.1 and mathlib v4.37.1. Run
-the following commands in this directory.
+families with its dg Lie algebroid, and the examples. For vector bundles over finite-dimensional
+σ-compact Hausdorff manifolds the package also constructs the dg Lie algebroid of a quadratic-orbit
+family and proves its uniqueness, its exactness and its universal property. It uses Lean 4.37.1 and
+mathlib v4.37.1. Run the following commands in this directory.
 
 ```sh
 lake exe cache get
@@ -20,11 +22,13 @@ and the spaces of their morphisms.
 ## Main theorem index
 
 The declarations are in the `Resolution` namespace. The numbers are those of the paper. The first
-table lists its theorems, propositions and corollaries, and the lemmas that are stated in Lean; the
-second one lists the examples. Theorems I, II and III of the introduction have no rows of their own.
-Theorem I is contained in Theorems 4.3, 6.4, 6.8 and 7.2 and Corollary 6.5, Theorem II is
-Theorem 3.1, and Theorem III is contained, over a chart, in Theorem 9.1 and Proposition 9.3. The
-question in Remark 8.2 is open.
+table lists its theorems, propositions and corollaries, and the definitions, lemmas and remarks that
+are stated in Lean; the second one lists the examples. Theorems I, II and III of the introduction
+have no rows of their own.
+Theorem I is contained in Theorems 4.3, 6.4, 6.8 and 7.2 and Corollary 6.5, and Theorem II is
+Theorem 3.1. The global resolution of Theorem III and its dg Lie algebroid are in Proposition 9.3
+for vector bundles; the groups Tor and the projective dimension are in Theorem 9.1. The question in
+Remark 8.2 is open.
 
 | Manuscript | Lean |
 | --- | --- |
@@ -54,7 +58,9 @@ question in Remark 8.2 is open.
 | Corollary 8.3, linear weights | [GradedComplex.exists_strictDGLieAlgebroid](Resolution/Higher/Main.lean) |
 | Theorem 9.1, quadratic-orbit families | [quadratic_orbit_resolution, quadratic_tor, quadratic_projectiveDimension](Resolution/Quadratic/Main.lean), [quadratic_isGeometricResolution](Resolution/Quadratic/Geometric.lean) |
 | Remark 9.2, the module of all tangent fields | [quadraticHomologyEquiv, mem_quadraticModule_iff, quadraticModule_eq_quadraticTangentModule_tfae](Resolution/Quadratic/Kernel.lean) |
-| Proposition 9.3, exterior dg model | [existsUnique_isQuadraticModel, IsQuadraticModel.exact](Resolution/Quadratic/Calculus.lean), [QuadraticData.algebroid](Resolution/Quadratic/Identities.lean), [QuadraticData.changeFrame_bracket](Resolution/Quadratic/Frames.lean), [IsQuadraticModel.universal](Resolution/Quadratic/Universal.lean) |
+| Proposition 9.3, exterior dg model | [existsUnique_isQuadraticModel, IsQuadraticModel.exact](Resolution/Quadratic/Calculus.lean), [QuadraticData.algebroid](Resolution/Quadratic/Identities.lean), [QuadraticData.changeFrame_bracket](Resolution/Quadratic/Frames.lean), [IsQuadraticModel.mem_range_anchor, IsQuadraticModel.universal](Resolution/Quadratic/Universal.lean) |
+| Proposition 9.3 over an open subset of the tube | [existsUnique_isQuadraticModelOn, IsQuadraticModelOn.exact, IsQuadraticModelOn.mem_range_anchor, IsQuadraticModelOn.universal](Resolution/Quadratic/Sections.lean), [IsQuadraticModelOn.isMap_germ](Resolution/Quadratic/Germs.lean) |
+| Proposition 9.3 over a vector bundle | [existsUnique_isBundleModel](Resolution/Bundle/Unique.lean), [IsBundleModel.exact, IsBundleModel.exact_near, IsBundleModel.mem_range_anchor](Resolution/Bundle/Exact.lean), [IsBundleModel.universal](Resolution/Bundle/Universal.lean) |
 | The example after Proposition 9.3, brackets of higher syzygies | [IsQuadraticModel.bracket_diagonal, IsQuadraticModel.bracket_diagonal_mem_vanishingIdeal_iff, IsQuadraticModel.exists_bracket_notMem](Resolution/Quadratic/Bracket.lean) |
 | Proposition 9.5, a twisted syzygy | [twisted_quadratic_resolution](Resolution/Quadratic/Twisted.lean) |
 | Proposition 9.6, a family of corank two | [degenerateForm_not_finitePresentation](Resolution/Quadratic/Corank.lean), [degenerateForm_not_isGeometricResolution](Resolution/Quadratic/Obstruction.lean), [degenerateForm_isWhitneyStratification](Resolution/Quadratic/Whitney.lean) |
@@ -63,13 +69,13 @@ question in Remark 8.2 is open.
 
 | Example | Lean |
 | --- | --- |
-| Example 3.6, a resonance in the matrix of the Euler weights | [resonance_resolution, resonanceDefect_identities, resonance_no_gauge, resonance_not_constantSphereRank](Resolution/Examples/Resonance.lean), [exists_resonance_algebroid](Resolution/Examples/ResonanceAlgebroid.lean) |
+| Example 3.6, a resonance in the matrix of the Euler weights | [resonance_resolution, resonanceDefect_identities, eulerDerivative_resonanceDefect, resonance_no_gauge, resonanceShear_gauge, resonance_not_constantSphereRank](Resolution/Examples/Resonance.lean), [existsUnique_resonance_algebroid, resonanceData_weight, resonanceData_exact, resonanceData_homotopy_derivation](Resolution/Examples/ResonanceAlgebroid.lean), [existsUnique_resonance_algebroidOn, resonanceDataOn_weight, resonanceDataOn_exact, resonanceData_universal, resonanceDataOn_universal](Resolution/Examples/ResonanceSections.lean) |
 | Example 5.4, a coefficient ring not given by normal coordinates | [curve_koszul, nonempty_curveImage_equiv, isZero_tor_curveIdeal, nonempty_ker_curveRealization_equiv](Resolution/Examples/ExponentialCurve.lean) |
 | Example 6.9, an anchor whose rank drops | [anchorDrop_resolution, anchorDrop_tor, anchorDrop_values_of_relations](Resolution/Examples/AnchorDrop.lean) |
 | Example 6.10, an image that is not closed | [flatForm_free, flatForm_image_not_closed_near](Resolution/Examples/Nonclosed.lean) |
 | Example 7.3, the bound in codimension three is sharp | [coordinate_resolution, coordinate_tor, coordinate_projectiveDimension](Resolution/Examples/SharpBound.lean) |
 | Example 7.4, independent monic radial families | [monicPair_resolution, monicPair_hilbertSeries, cubicPair_relation](Resolution/Examples/MonicPairs.lean) |
-| Example 9.4, a Lie–Poisson contraction | [liePoisson_resolution, liePoisson_tor, hasIsotropy_liePoisson, not_hasIsotropy_liePoisson](Resolution/Examples/LiePoisson.lean), [exists_liePoisson_cantor](Resolution/Examples/CantorLocus.lean), [poissonBracket_jacobi, quadraticModule_eq_span_hamiltonianField](Resolution/Examples/Poisson.lean) |
+| Example 9.4, a Lie–Poisson contraction | [liePoisson_resolution, liePoisson_tor, hasIsotropy_liePoisson_of_pos, hasIsotropy_liePoisson_of_neg, hasIsotropy_liePoisson_of_zero, not_hasIsotropy_liePoisson](Resolution/Examples/LiePoisson.lean), [exists_liePoisson_cantor](Resolution/Examples/CantorLocus.lean), [poissonBracket_jacobi, quadraticModule_eq_span_hamiltonianField](Resolution/Examples/Poisson.lean) |
 | Remarks after Proposition 9.6, isotropy of the degenerate family | [hasIsotropy_degenerateForm, degenerateForm_cotangent, hasIsotropy_degenerateForm_zero](Resolution/Examples/HeisenbergIsotropy.lean) |
 
 To inspect the statement and the axioms of a result, use a Lean file inside this package.
@@ -87,15 +93,15 @@ Every result depends only on the standard axioms `propext`, `Classical.choice` a
 
 | Check | Result |
 | --- | --- |
-| Build | The 125 modules of this package (30,142 lines) build with Lean 4.37.1 and mathlib v4.37.1, without warnings. |
-| Axiom audit | The 3,523 compiled declarations, private ones included, use only the three standard axioms. |
+| Build | The 146 modules of this package (34,964 lines) build with Lean 4.37.1 and mathlib v4.37.1, without warnings. |
+| Axiom audit | The 4,129 compiled declarations, private ones included, use only the three standard axioms. |
 | Source scan | There is no `sorry` or `admit`, and no new axiom. |
 
 Claude Opus 5.6 wrote the Lean code and this README in Claude Code. GPT-6.3 Astra translated the
 main definitions and statements back into mathematics, and separate Claude agents compared the
 statements in the index with the paper. An independent review by a human expert has not taken place.
 
-The Lean files are those of revision `eb80c610` of the private source repository, which also
+The Lean files are those of revision `cc0b9bb3` of the private source repository, which also
 contains the paper.
 
 ## How the statements are expressed
@@ -111,8 +117,8 @@ contains the paper.
 * **Matrices.** `Poly V c` is the polynomial ring in `c` normal variables over the smooth
   functions on `V`. `Homogeneous w₀ w₁ A` says that the entry `A a b` is homogeneous of degree
   `w₁ b - w₀ a`, and so zero if this number is negative. The weights are arbitrary integers.
-* **(H-real).** `HReal w₁ A` says that in each total weight the image of the real matrix `A(s)`
-  has the same dimension for all `s` in `V`.
+* **(H-real), Definition 4.1.** `HReal w₁ A` says that in each total weight the image of the real
+  matrix `A(s)` has the same dimension for all `s` in `V`.
 * **Resolutions.** A `GradedComplex` is a finite sequence `F₀ ← F₁ ← ⋯` of graded free modules with
   homogeneous matrices, and `length` is the number of terms after `F₀`. The definition does not
   require that the products of consecutive matrices vanish; this follows from exactness.
@@ -196,11 +202,16 @@ the tube it has exactly one extension with the given differential and anchor. In
 `GradedComplex.universal_structure` the complex is exact at all points of an open set `U`. Then
 every `L∞`-algebroid on graded projective modules in negative degrees, of any rank and of any
 length, with an anchor that takes values in the image of the given one, has an `L∞`-morphism to the
-structure over `U`. These morphisms are the vertices of a simplicial set, whose `n`-simplices have
-coefficients in the polynomial forms on the `n`-simplex, and this is a contractible Kan complex. So
-any two of the morphisms are homotopic. `IsQuadraticModel.universal` is this property for the dg Lie
-algebroid of Proposition 9.3 over the smooth germs at a point, if the forms have rank at least
-`n - 1` at every parameter.
+structure over `U`. These morphisms are the vertices of a simplicial set, whose `m`-simplices have
+coefficients in the polynomial forms on the `m`-simplex, and this is a contractible Kan complex. So
+any two of the morphisms are homotopic.
+
+The dg Lie algebroid of Proposition 9.3 has this property over the smooth germs at a point, over an
+open subset of the tube and, if the base is σ-compact, over the total space of a vector bundle
+(`IsQuadraticModel.universal`, `IsQuadraticModelOn.universal`, `IsBundleModel.universal`). In all
+three cases the forms have rank at least `n - 1` at every parameter. The dg Lie algebroid of Example
+3.6 has the property over the smooth germs at a point and over an open subset of the tube
+(`resonanceData_universal`, `resonanceDataOn_universal`).
 
 ### Quadratic-orbit families
 
@@ -225,13 +236,35 @@ Proposition 9.3 over the smooth germs at a point: the term of degree `-i` is `�
 differential is the contraction with `B(ξ, ·)`, the anchor is the one of the quadratic-orbit fields,
 and the brackets of products of sections that are constant along the fibres have the values given in
 the paper.
-`existsUnique_isQuadraticModel` says that every symmetric `B` has exactly one such dg Lie algebroid,
-and `IsQuadraticModel.exact` that it resolves the foliation if the rank of `B` is at least `n - 1`.
+`existsUnique_isQuadraticModel` says that every symmetric `B` has exactly one such dg Lie algebroid.
+By `IsQuadraticModel.exact` and `IsQuadraticModel.mem_range_anchor` it resolves the foliation if the
+rank of `B` is at least `n - 1`.
 By the theorems in [Frames.lean](Resolution/Quadratic/Frames.lean) the anchor, the differential and
 the bracket do not depend on the frame of the bundle. The nonzero brackets of elements of degree
 `-1` for `n ≥ 5` are expressed by ideals: `IsQuadraticModel.exists_bracket_notMem` says that, if
 `B(s) ≠ 0`, there are two such elements whose bracket does not vanish at the point `(s, 0)`. This
 means that it does not lie in the maximal ideal times the module.
+
+Existence, uniqueness, exactness and the description of the image of the anchor hold in the same
+form over the smooth functions on an open subset `U` of the tube, for example on the whole tube
+(`IsQuadraticModelOn`), and over a vector bundle. Taking germs at a point of `U` is a map of dg Lie
+algebroids (`IsQuadraticModelOn.isMap_germ`). The nonzero brackets are treated only over the smooth
+germs at a point.
+
+For the case of a bundle let `W` be a smooth real vector bundle of finite rank over a
+finite-dimensional Hausdorff manifold `S`. A `FibreForm E F W` is a smooth section of `Sym² W^*`.
+The ring consists of the smooth functions on the total space of `W`, and the module
+`exteriorSections E F W` of the smooth sections of the pulled-back exterior powers of `W` of degree
+at least two. `IsBundleModel B A` contains the conditions of Proposition 9.3 without a choice of a
+frame: the values of the differential, of the anchor and of the brackets of products of sections of
+`W` at every point of the total space. `existsUnique_isBundleModel` says that there is exactly one
+such dg Lie algebroid. If `S` is σ-compact and the forms have rank at least `n - 1`, then it is a
+resolution of the foliation on the global sections (`IsBundleModel.exact`) and near every point of
+the total space (`IsBundleModel.exact_near`). For σ-compact `S` and forms of any rank the image of
+the anchor consists of the vertical vector fields on the total space that belong to the foliation
+near every point (`IsBundleModel.mem_range_anchor`), and the terms are finitely generated projective
+modules (`projective_exteriorPart` and `finite_exteriorPart` in
+[Projective.lean](Resolution/Bundle/Projective.lean)).
 
 `IsGeometricResolution` is Definition 2.1 for a module of vector fields and smooth vector bundles of
 finite rank over an open set `U`: the sequence of smooth sections is exact on the stalks at every
@@ -252,6 +285,18 @@ that no such neighborhood admits a finite resolution by trivial bundles.
 `HasIsotropy F p L` says that the Lie algebra `L` is the isotropy of the module `F` of vector fields
 at `p`: the members of the stalk that vanish at `p`, modulo the product of the stalk with the ideal
 of the functions that vanish at `p`, with the bracket of vector fields.
+
+### Example 3.6
+
+`IsResonanceModel` contains the conditions of Example 3.6 on a strict dg Lie algebroid: the terms
+`R³` and `R` in the degrees `0` and `-1`, the anchor `eᵢ ↦ Yᵢ`, the differential
+`ε ↦ -y e₁ + x e₂` and the brackets `[e₁, e₂] = x e₁ + y e₂` and `[eᵢ, e₃] = [eᵢ, ε] = 0`. There is
+exactly one such dg Lie algebroid over the smooth germs at a point, and exactly one over the smooth
+functions on an open set. The weights `1, 1, 2, 2` of `e₁, e₂, e₃, ε` are expressed by the operator
+`weightOperator`. It maps the product of a function `f` with a member of the frame of weight `w` to
+the product with `E(f) + w f`, where `E(f)` is the derivative along the Euler field. An element has
+the weight `w` if the operator multiplies it by `w`. By `resonanceData_weight` the operator commutes
+with the differential and is a derivation of the bracket, so both have weight zero.
 
 ## Structure of the proofs
 
@@ -281,6 +326,8 @@ of the functions that vanish at `p`, with the bracket of vector fields.
   7.2. [Freeness.lean](Resolution/Freeness.lean) proves Corollaries 6.5 and 6.6 and the exactness in
   Theorem 6.8 and Proposition 6.7: at a point where the image is locally free a splitting gives a
   homotopy, so the complex of real matrices at this point is exact.
+  [Projective.lean](Resolution/Projective.lean) bounds the projective dimension of the stalks, and
+  [Main.lean](Resolution/Main.lean) states Theorems 4.3 and 7.2.
 * [Euler](Resolution/Euler) proves Theorem 3.1. The paper brings the matrix equation of the
   generators to a normal form. The Lean proof uses the Taylor coefficients of the rescaled
   generators along the rays: the coefficients are homogeneous fields, a contraction argument for a
@@ -325,24 +372,33 @@ of the functions that vanish at `p`, with the bracket of vector fields.
   compared by the sign of one continuous determinant. For Proposition 9.6 a finite presentation
   would make an ideal of smooth germs finitely generated, and Nakayama's lemma gives a
   contradiction.
-* [Examples](Resolution/Examples) contains the examples. For Example 9.4 and the remarks after
-  Proposition 9.6 it treats the Poisson bracket of a family of quadratic forms on `ℝ³`, the isotropy
-  of a module of vector fields at a point, and the three-dimensional Lie algebras that occur.
+* [Bundle](Resolution/Bundle) treats Proposition 9.3 over vector bundles. The dg Lie algebroid on a
+  fibre is the one over an open subset of a tube with a point as parameter space, and the values of
+  the operations on the fibres are smooth in the trivializations. So they define operations on the
+  sections over the total space, and all identities can be checked on the fibres. For the
+  uniqueness, sections of `W` that are supported in a trivialization generate the module locally.
+  Exactness follows from exactness in the trivializations by a partition of unity. The module of
+  sections is projective because `W` is a direct summand of a trivial bundle.
+* [Examples](Resolution/Examples) contains the examples. For Example 3.6 the dg Lie algebroid is
+  constructed over a commutative ring with two elements `x`, `y` and two commuting derivations that
+  act on them as in the example. For Example 9.4 and the remarks after Proposition 9.6 the folder
+  contains the Poisson bracket of a family of quadratic forms on `ℝ³`, the isotropy of a module of
+  vector fields at a point, and the three-dimensional Lie algebras that occur.
 
 ## Results that are not included
 
-* **Global statements.** Except for Proposition 9.5, which is about a bundle over the circle, all
-  results are stated over one chart: for matrices, for modules of germs of vector fields or, in
-  `IsGeometricResolution`, for bundles over an open set. The dg Lie algebroids of Proposition 9.3
-  and Example 3.6 are constructed over the ring of smooth germs at each point, not on the sections
-  over an open set or on the total space of a bundle. The gluing of local resolutions, exactness on
-  the global sections of bundles and sheaves of `L∞`-algebroids are not treated. For matrices,
-  `GradedComplex.exact_toSmooth` deduces exactness over the smooth functions on an open set from
-  exactness on germs ([Gluing.lean](Resolution/Higher/Gluing.lean)).
+* **Global statements.** Proposition 9.3 is proved for vector bundles over manifolds, and
+  Proposition 9.5 is about a bundle over the circle. All other results are stated over one chart:
+  for matrices, for modules of germs of vector fields, for modules over the smooth functions on an
+  open set or, in `IsGeometricResolution`, for bundles over an open set. In particular the groups
+  Tor of Theorem 9.1 are determined at the points of the zero section of a tube, not as bundles over
+  the parameter manifold. The gluing of local resolutions and sheaves of `L∞`-algebroids are not
+  treated. For matrices, `GradedComplex.exact_toSmooth` deduces exactness over the smooth functions
+  on an open set from exactness on germs ([Gluing.lean](Resolution/Higher/Gluing.lean)).
 * **Tensor products and groups Tor.** The tensor products with the smooth functions in Theorems 5.3
   and 7.2 and the groups Tor over the polynomials in Theorem 5.3 and Proposition 6.7 are formed over
   `Poly V' c` for all open sets `V' ⊆ V` that contain the parameter, not over the stalks of the
-  sheaf of polynomials. The groups in Section 9 are not identified as bundles on the zero section.
+  sheaf of polynomials.
 * **Auxiliary lemmas.** Lemma 2.2 is not stated for sheaves of modules over a general sheaf of
   rings. In the second part of Lemma 2.3 the terms are graded direct summands of graded free modules
   of finite rank. It is not proved that a finite graded locally free module on `V` has this form;
@@ -350,15 +406,18 @@ of the functions that vanish at `p`, with the bracket of vector fields.
   and A.3 are steps in proofs of the paper; the Lean proofs use the arguments described above
   instead.
 * **Higher structures.** The projections to nonzero weights, the total Euler field and the formula
-  for the obstructions do not occur. Universality is proved over the functions on one open set for
-  Proposition 8.1 and over the smooth germs at one point for Proposition 9.3, not for sheaves.
+  for the obstructions are not used for the results of Section 8. For Example 3.6 the action of the
+  total Euler field is the operator `weightOperator`. Universality is proved over the smooth germs
+  at one point, over the functions on one open set or, for Proposition 9.3, over the functions on
+  the total space, not for sheaves.
 * **Quadratic-orbit families.** The formula in Remark 9.2 for the first homology in terms of the
   Schur complement is not proved. In Proposition 9.5 the class of the bundles in the real K-theory
   of the circle is not considered, and in Proposition 9.6 the strata are given by formulas, without
   a proof that they are semialgebraic.
-* **Examples.** For Example 9.4 the description of the leaves, the bivector, the cotangent Lie
-  algebroid and the comparison with analytic foliations are omitted. The locus with a Cantor set is
-  treated for one real parameter. For Example 3.6 it is not stated that the bracket has weight zero.
+* **Examples.** For Example 9.4 the description of the leaves and the comparison with analytic
+  foliations are omitted. The bivector and the cotangent Lie algebroid are not defined; the files
+  treat the Poisson bracket of functions and its linear part at the points of the zero section
+  (`fderiv_poissonBracket_diagonal`). The locus with a Cantor set is treated for one real parameter.
 * **Convergent series.** Lemma B.1 is stated for the ring of convergent real power series. It is not
   proved that this ring consists of the germs of the real analytic functions.
 * **Remarks.** Some remarks of the paper are not included: the Taylor parts after Corollary 3.5, the

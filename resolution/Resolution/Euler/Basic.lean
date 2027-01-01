@@ -90,8 +90,10 @@ theorem hasFDerivAt_euler (x : E × Coord c) :
   ((ContinuousLinearMap.inr ℝ E (Coord c)).comp
     (ContinuousLinearMap.snd ℝ E (Coord c))).hasFDerivAt
 
-theorem smoothNear_euler (p : E × Coord c) : SmoothNear euler p :=
-  .of_contDiff (contDiff_const.prodMk contDiff_snd)
+theorem contDiff_euler : ContDiff ℝ ∞ (euler : E × Coord c → E × Coord c) :=
+  contDiff_const.prodMk contDiff_snd
+
+theorem smoothNear_euler (p : E × Coord c) : SmoothNear euler p := .of_contDiff contDiff_euler
 
 /-- The derivative along the Euler field of a function smooth near a point is smooth near it. -/
 theorem SmoothNear.fderiv_euler {f : E × Coord c → ℝ} {p : E × Coord c} (hf : SmoothNear f p) :

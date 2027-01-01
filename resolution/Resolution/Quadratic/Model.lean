@@ -284,12 +284,6 @@ theorem bracket_smul (a : ExteriorAlgebra R (Fin n → R)) (h : R)
     onCoefficients_smul_right, smul_sub, smul_add]
   abel
 
-theorem smul_bracket (h : R) (a b : ExteriorAlgebra R (Fin n → R)) :
-    A.bracket (h • a) b = h • A.bracket a b - A.anchor b h • a := by
-  rw [bracket_apply, bracket_apply, LinearMap.map_smul₂, map_smul A.anchor, onCoefficients_smul,
-    onCoefficients_smul_right, smul_sub, smul_add]
-  abel
-
 /-- The bracket of two products of vectors whose components are constant along the fibres is the sum
 over `i` and `j` of `(-1)ᵖ⁺ⁱ⁺ʲ B(uᵢ, vⱼ)` times the product of the remaining `u` and the remaining
 `v`. The products have `p + 1` and `q + 1` factors, and the indices start at zero. -/
@@ -302,6 +296,25 @@ theorem bracket_ιMulti {p q : ℕ} {u : Fin (p + 1) → Fin n → R} {v : Fin (
             ExteriorAlgebra.ιMulti R q (j.removeNth v)) := by
   rw [bracket_apply, anchor_eq_field_ιInv, anchor_eq_field_ιInv, A.onCoefficients_field_ιMulti hu,
     A.onCoefficients_field_ιMulti hv, add_zero, sub_zero, bigBracket_ιMulti]
+
+/-- Let `φ : S → R` be a homomorphism to the functions that are constant along the fibres, for
+example from the functions on the base, and let the form of `A` be the image of a matrix `B` over
+`S`. Then the formula for the bracket of products of vectors holds over `S`. -/
+theorem bracket_ιMulti_map {S : Type} [CommRing S] (φ : S →+* R) {B : Matrix (Fin n) (Fin n) S}
+    (form : A.form = B.map φ) (const : ∀ i b, A.vertical i (φ b) = 0) {p q : ℕ}
+    (u : Fin (p + 1) → Fin n → S) (v : Fin (q + 1) → Fin n → S) :
+    A.bracket (ExteriorAlgebra.ιMulti R (p + 1) fun k ↦ φ ∘ u k)
+        (ExteriorAlgebra.ιMulti R (q + 1) fun k ↦ φ ∘ v k) =
+      ∑ i : Fin (p + 1), ∑ j : Fin (q + 1), ((-1) ^ (p + i + j : ℕ) * φ (u i ⬝ᵥ B *ᵥ v j)) •
+        (ExteriorAlgebra.ιMulti R p (fun k ↦ φ ∘ i.removeNth u k) *
+          ExteriorAlgebra.ιMulti R q fun k ↦ φ ∘ j.removeNth v k) := by
+  have dot (x y : Fin n → S) : (φ ∘ x) ⬝ᵥ A.form *ᵥ (φ ∘ y) = φ (x ⬝ᵥ B *ᵥ y) := by
+    rw [form, RingHom.map_dotProduct]
+    exact congrArg _ (funext fun i ↦ (RingHom.map_mulVec φ B y i).symm)
+  refine (A.bracket_ιMulti (u := fun k ↦ φ ∘ u k) (v := fun k ↦ φ ∘ v k) (fun _ _ _ ↦ const _ _)
+    fun _ _ _ ↦ const _ _).trans ?_
+  simp only [dot]
+  rfl
 
 end QuadraticData
 
