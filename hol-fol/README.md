@@ -113,9 +113,12 @@ The module `𝔣` itself is an L∞ algebroid in degree `-1`, with the commutato
 | `lake --wfail build` | The 50 modules and the root module, 24,618 lines of Lean, build without errors and warnings. |
 | `lake env lean Audit.lean` | All 4,469 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
 | `lake env lean examples/DolbeaultExample.lean`, `lake env lean examples/LocalExample.lean` | The hypotheses of the main theorems hold in two examples with forms of positive degree. |
+| `lake env leanchecker HolFol.X` for each of the 50 modules `X` | Lean's kernel accepts each module again. |
+| `#lint in HolFol`, in a Lean file that imports `HolFol`, `Batteries.Linter` and `Mathlib.Tactic.Linter.Lint` | The 14 linters of Batteries and mathlib report nothing. |
 
-The Lean files are those of revision `38f36a00` of the private source repository, which also contains the
-manuscript and the record of the checks and reviews.
+`leanchecker HolFol` would load all modules at once, because it reads a name as a prefix. The Lean files are
+those of revision `38f36a00` of the private source repository, which also contains the manuscript and the
+record of the checks and reviews.
 
 ## How the statements are expressed
 
