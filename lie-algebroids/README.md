@@ -110,9 +110,10 @@ without compiler warnings. The axiom guard in [Audit.lean](Audit.lean)
 examined 15,525 declarations of all modules and found only `propext`,
 `Classical.choice` and `Quot.sound`. The library contains no `sorry`.
 The nine [application files](examples/) and the Lean snippet above also
-compile. The kernel replay with `leanchecker` was run for two modules,
-`GlobalResolutions.AffineHolonomy` and
-`GlobalResolutions.GeometricResolutions`.
+compile. The kernel replay with `leanchecker` was run for 41 modules:
+`GlobalResolutions.AffineHolonomy`, `GlobalResolutions.GeometricResolutions`
+and the 39 newest modules, which are about cohesive modules,
+representations up to homotopy and higher prisms.
 
 The Lean code and this guide were written by AI systems. Lean checks the
 proofs, but not the text of this guide or its agreement with the papers.
