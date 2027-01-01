@@ -30,6 +30,7 @@ homotopies is needed, because one can use the two-out-of-six property.
 * `DGCategory`: dg categories over `k`. The complexes of morphisms are `DGCategory.homComplex`.
 * `DGCategory.ClosedIso`: closed isomorphisms of degree zero.
 * `DGCategory.HomotopyEquivalent`: isomorphic objects of the homotopy category.
+* `DGCategory.induced`: the dg category which is induced by a map to the objects of a dg category.
 * `DGFunctor`, `DGFunctor.IsQuasiEquivalence`, `DGFunctor.IsIsomorphism`: dg functors,
   quasi-equivalences and isomorphisms of dg categories.
 * `DGFunctor.Homotopy`: homotopies between dg functors.
@@ -251,15 +252,21 @@ theorem ClosedIso.homotopyEquivalent (e : ClosedIso k A B) : HomotopyEquivalent 
   ⟨e.hom, e.inv, e.d_hom, e.d_inv, ⟨0, by rw [e.inv_comp_hom, sub_self, map_zero]⟩,
     ⟨0, by rw [e.hom_comp_inv, sub_self, map_zero]⟩⟩
 
-/-- The full subcategory of the objects with the property `P`. -/
-instance fullSubcategory (P : C → Prop) : DGCategory.{v} k {A : C // P A} where
-  homComplex A B := homComplex k A.1 B.1
+/-- The dg category with the set of objects `D` and the morphisms `φ(A) → φ(B)`, for a map `φ` from
+`D` to the objects of a dg category `C`. -/
+@[instance_reducible] def induced (k : Type w) [CommRing k] {C : Type u} [DGCategory.{v} k C]
+    {D : Type u'} (φ : D → C) : DGCategory.{v} k D where
+  homComplex A B := homComplex k (φ A) (φ B)
   comp h := comp h
-  one A := one k A.1
+  one A := one k (φ A)
   assoc := assoc
   one_comp := one_comp
   comp_one := comp_one
   leibniz := leibniz
+
+/-- The full subcategory of the objects with the property `P`. -/
+instance fullSubcategory (P : C → Prop) : DGCategory.{v} k {A : C // P A} :=
+  induced k Subtype.val
 
 end DGCategory
 
@@ -313,6 +320,24 @@ variable (k C) in
   map_one A := (congrArg _ (F.map_one A)).trans (G.map_one _)
   map_comp h β α := (congrArg _ (F.map_comp h β α)).trans (G.map_comp h _ _)
 
+/-- A dg functor commutes with the differentials. -/
+theorem map_d (F : DGFunctor k C D) {A B : C} (m n : ℤ) (α : (homComplex k A B).X m) :
+    (F.map A B).f n ((homComplex k A B).d m n α) =
+      (homComplex k (F.obj A) (F.obj B)).d m n ((F.map A B).f m α) :=
+  (ConcreteCategory.congr_hom ((F.map A B).comm m n) α).symm
+
+/-- A dg functor maps closed isomorphisms to closed isomorphisms. -/
+@[simps] def _root_.GlobalResolutions.DGCategory.ClosedIso.map (F : DGFunctor k C D) {A B : C}
+    (e : ClosedIso k A B) : ClosedIso k (F.obj A) (F.obj B) where
+  hom := (F.map A B).f 0 e.hom
+  inv := (F.map B A).f 0 e.inv
+  d_hom := (F.map_d 0 1 e.hom).symm.trans ((congrArg _ e.d_hom).trans (map_zero _))
+  d_inv := (F.map_d 0 1 e.inv).symm.trans ((congrArg _ e.d_inv).trans (map_zero _))
+  inv_comp_hom := (F.map_comp (add_zero 0) e.inv e.hom).symm.trans
+    ((congrArg _ e.inv_comp_hom).trans (F.map_one A))
+  hom_comp_inv := (F.map_comp (add_zero 0) e.hom e.inv).symm.trans
+    ((congrArg _ e.hom_comp_inv).trans (F.map_one B))
+
 /-- A dg functor is a quasi-equivalence if it induces quasi-isomorphisms on the complexes of
 morphisms, and if every object of the target is isomorphic in the homotopy category to an object in
 the image. -/
@@ -353,6 +378,20 @@ def component (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel j i) :
     (homComplex k A B).X i ⟶ (homComplex k (F.obj A) (F.obj B)).X j :=
   ModuleCat.ofHom ((DGCategory.comp (zero_add j) (h.iso B).inv).comp (h.hom A B hij))
 
+/-- The maps `α ↦ u_B⁻¹ ∘ h(α)` form a chain homotopy from `F` to `G`, followed by the conjugation
+with the closed isomorphisms `u_A : F(A) → G(A)`. This is the equation for the chain homotopy
+`toHomotopy`. -/
+theorem map_sub_conjugation {l m n : ℤ} (hl : l + 1 = m) (hn : m + 1 = n)
+    (α : (homComplex k A B).X m) :
+    (F.map A B).f m α - ((h.iso A).conjugation (h.iso B)).hom.f m ((G.map A B).f m α) =
+      DGCategory.comp (zero_add m) (h.iso B).inv (h.hom A B hn ((homComplex k A B).d m n α)) +
+        (homComplex k (F.obj A) (F.obj B)).d l m
+          (DGCategory.comp (zero_add l) (h.iso B).inv (h.hom A B hl α)) := by
+  rw [ClosedIso.conjugation_hom_apply, d_comp (zero_add l) (zero_add 1) hl
+    ((add_comm 1 _).trans hl) (zero_add m), (h.iso B).d_inv, map_zero, LinearMap.zero_apply,
+    zero_add, koszul_zero, one_smul, add_comm, ← map_add, h.comm A B hl hn α, map_sub,
+    (h.iso B).inv_comp_hom_comp]
+
 /-- On the complexes of morphisms the functor `F` is chain homotopic to `G`, followed by the
 conjugation with the closed isomorphisms of a homotopy from `F` to `G`. -/
 def toHomotopy : _root_.Homotopy (F.map A B)
@@ -364,15 +403,7 @@ def toHomotopy : _root_.Homotopy (F.map A B)
     have hl : (ComplexShape.up ℤ).Rel (m - 1) m := sub_add_cancel m 1
     have hn : (ComplexShape.up ℤ).Rel m (m + 1) := rfl
     rw [_root_.Homotopy.nullHomotopicMap'_f hl hn]
-    change (F.map A B).f m α - DGCategory.comp (zero_add m) (h.iso B).inv
-        (DGCategory.comp (add_zero m) ((G.map A B).f m α) (h.iso A).hom) =
-      DGCategory.comp (zero_add m) (h.iso B).inv
-          (h.hom A B hn ((homComplex k A B).d m (m + 1) α)) +
-        (homComplex k (F.obj A) (F.obj B)).d (m - 1) m
-          (DGCategory.comp (zero_add (m - 1)) (h.iso B).inv (h.hom A B hl α))
-    rw [d_comp (zero_add (m - 1)) (zero_add 1) hl ((add_comm 1 _).trans hl) (zero_add m),
-      (h.iso B).d_inv, map_zero, LinearMap.zero_apply, zero_add, koszul_zero, one_smul, add_comm,
-      ← map_add, h.comm A B hl hn α, map_sub, (h.iso B).inv_comp_hom_comp]
+    exact h.map_sub_conjugation A B hl hn α
   exact e ▸ _root_.Homotopy.nullHomotopy' _
 
 include h in
@@ -449,12 +480,6 @@ structure IsIsomorphism (F : DGFunctor k C D) : Prop where
   bijective_obj : Function.Bijective F.obj
   /-- The maps on the complexes of morphisms are isomorphisms. -/
   isIso_map (A B : C) : IsIso (F.map A B)
-
-/-- A dg functor commutes with the differentials. -/
-theorem map_d (F : DGFunctor k C D) {A B : C} (m n : ℤ) (α : (homComplex k A B).X m) :
-    (F.map A B).f n ((homComplex k A B).d m n α) =
-      (homComplex k (F.obj A) (F.obj B)).d m n ((F.map A B).f m α) :=
-  (ConcreteCategory.congr_hom ((F.map A B).comm m n) α).symm
 
 /-- If a dg functor induces isomorphisms on the complexes of morphisms, then it reflects the
 homotopy equivalence of objects. -/

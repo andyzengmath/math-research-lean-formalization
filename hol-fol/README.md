@@ -102,22 +102,30 @@ The module `𝔣` itself is an L∞ algebroid in degree `-1`, with the commutato
 | The mapping space from such an `X` to `𝔣` is a point. So the simplices of the mapping spaces between geometric resolutions commute with the augmentations | [LInfAlgebroidCat.nonempty_unique_simplex, LInfAlgebroidCat.IsResolution.comp_augmentation](HolFol/Resolutions.lean) |
 | Every L∞ algebroid over `A` has exactly one L∞ morphism to the algebroid of all derivations of `A`. Its Taylor coefficients are the anchor and the higher anchors | [LInfAlgebroidCat.toDerivations, LInfAlgebroidCat.isTerminalOfDerivations](HolFol/Resolutions.lean) |
 | Let `X` lie in negative degrees, and let `Y` have no higher anchors. The mapping space from `X` to `Y` consists of the L∞ morphisms over `A` from `X` to the connective covers of `Y ⊠ Ω(Δⁿ)`, the pullback of `Ω(Δⁿ) ⊗ Y → Ω(Δⁿ) ⊗ Der A ← Der A` | [LInfAlgebroidCat.exists_iso_mapPoly](HolFol/PolynomialMappings.lean) |
+| Let `X` be an L∞ algebroid on a graded projective module whose degrees are bounded above, and let `Y` have no higher anchors. The mapping space from `X` to `Y` is a Kan complex, and two L∞ morphisms from `X` to `Y` are homotopic if and only if one homotopy joins them. So the L∞ algebroids in negative degrees on graded projective modules form a simplicial category that is locally Kan | [LInfAlgebroidCat.kanComplex_mapSSet, LInfAlgebroidCat.homotopic_iff_nonempty_edge, kanComplex_sHom](HolFol/KanMapping.lean) |
 | Let `X` and `Y` lie in negative degrees, on graded projective modules. An L∞ morphism from `X` to `Y` is a weak equivalence, that is, its first Taylor coefficient is a quasi-isomorphism, if and only if it has a homotopy inverse | [LInfAlgebroidCat.isWeakEquiv_iff_exists_homotopyInverse](HolFol/HomotopyInverse.lean) |
 | If such `X` and `Y` are joined by a zigzag of weak equivalences, then there are weak equivalences in both directions that are inverse to each other up to homotopy. In particular this holds for two geometric resolutions of `𝔣` | [LInfAlgebroidCat.WeaklyEquivalent.exists_homotopyEquiv, LInfAlgebroidCat.IsResolution.exists_homotopyEquiv](HolFol/HomotopyInverse.lean) |
+| For every L∞ algebroid `Y` in negative degrees there is a strict morphism to `Y`, surjective with acyclic kernel, from an L∞ algebroid in negative degrees on a graded free module | [LInfAlgebroidCat.exists_projectiveReplacement](HolFol/ProjectiveReplacement.lean) |
+| The objects of the homotopy category are the L∞ algebroids in negative degrees on graded projective modules, and its morphisms are the components of the mapping spaces. It is the localization of the category of these L∞ algebroids and L∞ morphisms at the weak equivalences. By projective replacements it is also the localization of the category of all L∞ algebroids in negative degrees | [isLocalization_toHomotopyCategory](HolFol/HomotopyCategory.lean), [isLocalization_replacementFunctor, localizationHomEquiv](HolFol/Localization.lean) |
+| The category of the L∞ algebroids in negative degrees and the strict morphisms has the same localization at the quasi-isomorphisms as the category with the L∞ morphisms. So its localization is equivalent to the homotopy category. The equivalence restricts to the L∞ algebroids whose homogeneous parts are finitely generated projective modules | [isLocalization_strictInclusion_comp, homotopyCategoryEquivalence, geometricHomotopyCategoryEquivalence](HolFol/StrictLocalization.lean) |
+| Let `X` and `Y` lie in negative degrees, on graded projective modules, and let them be isomorphic in the localization of the category with strict morphisms. Then there are weak equivalences in both directions that represent the isomorphism and its inverse, and one homotopy joins each composition to the identity. If the homogeneous parts of `X` and `Y` are finitely generated, then the homotopies are pointed polynomial cylinders, that is, homomorphisms from the Chevalley–Eilenberg algebra to its tensor product with `Ω(Δ¹)` | [exists_homotopyEquiv_of_iso_strictLocalization](HolFol/StrictLocalization.lean), [exists_cylinderEquiv_of_iso_strictLocalization](HolFol/PointedCylinders.lean) |
 | The cochains on an L∞ algebroid form a commutative dg algebra, and an L∞ morphism induces a homomorphism of these algebras by pullback | [ceCdga, cePull](HolFol/CochainCdga.lean) |
+| Let `Y` lie in negative degrees, and let its homogeneous parts be finitely generated projective modules. The L∞ morphisms from any `X` to `Y` correspond to the homomorphisms from the Chevalley–Eilenberg algebra of `Y` to the one of `X` that are the identity on `A` | [LInfAlgebroidCat.existsUnique_cePull_eq](HolFol/Dictionary.lean) |
+| Let in addition `X` lie in negative degrees, with finitely generated homogeneous parts. The mapping space from `X` to `Y` is isomorphic to the simplicial set of the pointed homomorphisms from the Chevalley–Eilenberg algebra of `Y` to the tensor product of `Ω(Δⁿ)` with the one of `X`. In particular two L∞ morphisms are joined by an edge if and only if their pullbacks are joined by a pointed polynomial cylinder | [LInfAlgebroidCat.mapSSetIsoTensor, LInfAlgebroidCat.mapPolyIsoTensor, LInfAlgebroidCat.nonempty_edge_iff_joinedByCylinder](HolFol/CochainTensor.lean) |
+| For `X` as in the last row, an `n`-simplex of the mapping space from `X` to `Y`, a homomorphism from the Chevalley–Eilenberg algebra of `X` to a commutative dg algebra `𝓕` and a homomorphism from `Ω(Δⁿ)` to `𝓕` give a homomorphism from the Chevalley–Eilenberg algebra of `Y` to `𝓕`. This evaluation is compatible with the compositions, the identities and the simplicial operators | [LInfAlgebroidCat.evalSimplex](HolFol/FamilyEvaluation.lean) |
 
 ## Verification
 
 | Check | Result |
 | --- | --- |
-| `lake --wfail build` | The 50 modules and the root module, 24,618 lines of Lean, build without errors and warnings. |
-| `lake env lean Audit.lean` | All 4,469 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
+| `lake --wfail build` | The 65 modules and the root module, 33,018 lines of Lean, build without errors and warnings. |
+| `lake env lean Audit.lean` | All 5,317 declarations of the library use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file also prints the types of the main theorems and spells out the main definitions. |
 | `lake env lean examples/DolbeaultExample.lean`, `lake env lean examples/LocalExample.lean` | The hypotheses of the main theorems hold in two examples with forms of positive degree. |
-| `lake env leanchecker HolFol.X` for each of the 50 modules `X` | Lean's kernel accepts each module again. |
+| `lake env leanchecker HolFol.X` for each of the 65 modules `X` | Lean's kernel accepts each module again. |
 | `#lint in HolFol`, in a Lean file that imports `HolFol`, `Batteries.Linter` and `Mathlib.Tactic.Linter.Lint` | The 14 linters of Batteries and mathlib report nothing. |
 
 `leanchecker HolFol` would load all modules at once, because it reads a name as a prefix. The Lean files are
-those of revision `38f36a00` of the private source repository, which also contains the manuscript and the
+those of revision `ef511fcc` of the private source repository, which also contains the manuscript and the
 record of the checks and reviews.
 
 ## How the statements are expressed
@@ -213,29 +221,53 @@ the anchors. In contrast to `homSSet` there is no condition over a target. For a
 the category is the one for `Cdga.ofComm k A`, which is `A` in degree zero. All degrees are shifted: the
 homological degree `i ≥ 0` of a resolution is the degree `-(i + 1)`.
 
-**Morphisms to extensions of the target.** The last row of the table compares the mapping space with L∞
-morphisms over `A` itself. Let `Y` be an L∞ algebroid over `A` without higher anchors, and let `𝓑` be a
-nonzero algebra of parameters. [LInfAlgebroidCat.cotensor](HolFol/PolynomialMappings.lean) is `Y ⊠ 𝓑`. It
-consists of the elements of `𝓑 ⊗ Y` whose anchor is of the form `1 ⊗ D`. Its anchor is `D`, it has no
-higher anchors, and its brackets are the restrictions of those of `𝓑 ⊗ Y`.
-[LInfAlgebroidCat.connectiveCover](HolFol/PolynomialMappings.lean), also over `A`, contains the elements of
-degree at most `-2` and the cycles of degree `-1`. The simplicial set of the L∞ morphisms from `X` to the
-connective covers of `Y ⊠ Ω(Δⁿ)` is the mapping space in the paper on global L∞ algebroid resolutions, where
-the forms are the right factor: the element `s (y ⊗ ω)` there is `(-1)^(|ω| |s y|) ω ⊗ s y` here. The theorem
-compares the mapping spaces one at a time.
+**Morphisms to extensions of the target.** The row of the table on
+`LInfAlgebroidCat.exists_iso_mapPoly` compares the mapping space with L∞ morphisms over `A` itself.
+Let `Y` be an L∞ algebroid over `A` without higher anchors, and let `𝓑` be a nonzero algebra of
+parameters. [LInfAlgebroidCat.cotensor](HolFol/PolynomialMappings.lean) is `Y ⊠ 𝓑`. It consists of
+the elements of `𝓑 ⊗ Y` whose anchor is of the form `1 ⊗ D`. Its anchor is `D`, it has no higher
+anchors, and its brackets are the restrictions of those of `𝓑 ⊗ Y`.
+[LInfAlgebroidCat.connectiveCover](HolFol/PolynomialMappings.lean), also over `A`, contains the
+elements of degree at most `-2` and the cycles of degree `-1`. The simplicial set of the L∞
+morphisms from `X` to the connective covers of `Y ⊠ Ω(Δⁿ)` is the mapping space in the paper on
+global L∞ algebroid resolutions, where the forms are the right factor: the element `s (y ⊗ ω)` there
+is `(-1)^(|ω| |s y|) ω ⊗ s y` here. The theorem compares the mapping spaces one at a time.
 
 **Homotopies and weak equivalences.** A homotopy between two L∞ morphisms from `X` to `Y` is an edge
 of the mapping space, that is, an L∞ morphism over the polynomial forms on the interval with the two
 given values at the end points. In `isWeakEquiv_iff_exists_homotopyInverse` the two compositions are
-joined to the identities by finite chains of homotopies. In `WeaklyEquivalent` all L∞ algebroids of
-the zigzag lie in negative degrees, and their modules need not be projective. An example is the
-zigzag of the augmentations of two geometric resolutions, where the module `𝔣` is in general not
-projective.
+joined to the identities by finite chains of homotopies. Because the mapping spaces are Kan
+complexes, one homotopy is enough for each composition
+([LInfAlgebroidCat.IsWeakEquiv.exists_homotopyInverse_edge](HolFol/KanMapping.lean)). In
+`WeaklyEquivalent` all L∞ algebroids of the zigzag lie in negative degrees, and their modules need
+not be projective. An example is the zigzag of the augmentations of two geometric resolutions, where
+the module `𝔣` is in general not projective.
+
+**The localization.** `ConnectiveAlgebroid k A` is the category of the L∞ algebroids over `A` in
+negative degrees and the L∞ morphisms, and `StrictAlgebroid k A` is the category with the same
+objects and the strict morphisms. The localizations are the ordinary ones, in the sense of
+`Functor.IsLocalization` in mathlib. The paper on global L∞ algebroid resolutions forms the
+localization of the second category as an ∞-category. The ordinary localization is its homotopy
+category. Its morphisms are the components of the mapping spaces of the ∞-category, and two objects
+are equivalent in the ∞-category if and only if they are isomorphic in the ordinary localization.
+The higher homotopy groups of these mapping spaces are not compared with the polynomial mapping
+spaces here.
 
 **Chevalley–Eilenberg algebras.** `ceCdga` collects the cochains of all degrees on an L∞ algebroid
 `X` in a commutative dg algebra. It is the direct sum over the degrees, and the cochains of one
 degree form a product over the numbers of inputs. The elements of `A` are the constant cochains. If
 `X` lies in negative degrees, they are all cochains of degree zero.
+
+**Families of cochains.** A family of cochains on `X` with parameters in a commutative dg algebra
+`𝓑` is a cochain on `𝓑 ⊗ X` over `𝓑 ⊗ A`. In the paper on global L∞ algebroid resolutions the
+families are the elements of the tensor product of `𝓑` with the Chevalley–Eilenberg algebra of `X`.
+The two algebras are the same if `k` is a field, `𝓑` has no elements of negative degree, and `X`
+lies in negative degrees and has finitely generated homogeneous parts; this is
+[ceTensor_bijective](HolFol/CochainTensor.lean), which allows every commutative ring `k` if `𝓑` is a
+projective module over `k`. Without the condition on `X` the theorem is false. A homomorphism `H`
+from the cochains on `Y` to the families of cochains on `X` is pointed if the value of `H φ` on the
+empty word is the constant family of `φ(1)` for every cochain `φ` on `Y`. Without parameters this
+follows from the condition that `H` is the identity on `A`, if `Y` lies in negative degrees.
 
 Some hypotheses are weaker than those of the paper: the modules `V` need not be finitely generated,
 `k` is any commutative algebra over the rational numbers in the transfer theorem and in the theorem on
@@ -321,6 +353,27 @@ one universe.
   of cochains. [Cylinder](HolFol/Cylinder.lean) defines cylinders of dg algebras and pointed
   homotopies, and [CochainCylinder](HolFol/CochainCylinder.lean) shows that the families of cochains
   over the interval are a cylinder.
+* [LinearFunctionals](HolFol/LinearFunctionals.lean) proves that the functions and the linear
+  functionals generate the Chevalley–Eilenberg algebra of a module with finitely generated
+  projective homogeneous parts in negative degrees. So a homomorphism is determined by its values on
+  them, and in [Dictionary](HolFol/Dictionary.lean) these values give the Taylor coefficients of an
+  L∞ morphism. [CochainFamilies](HolFol/CochainFamilies.lean) and
+  [PolynomialDictionary](HolFol/PolynomialDictionary.lean) do the same with parameters,
+  [CochainTensor](HolFol/CochainTensor.lean) compares the families of cochains with the tensor
+  product, and [PointedCylinders](HolFol/PointedCylinders.lean) states the theorem on homotopy
+  inverses for the cylinders of the paper. [FamilyEvaluation](HolFol/FamilyEvaluation.lean) contains
+  the evaluation of a family of L∞ morphisms.
+* [HornForms](HolFol/HornForms.lean) proves that polynomial forms on the faces of a horn that agree
+  on the common faces extend to the simplex, and that the forms on the simplex that vanish on the
+  horn are an acyclic complex. So an L∞ morphism over the forms on the horn lifts to one over the
+  forms on the simplex, which gives the Kan property in [KanMapping](HolFol/KanMapping.lean).
+* [ProjectiveReplacement](HolFol/ProjectiveReplacement.lean) constructs a free replacement of an L∞
+  algebroid in negative degrees, and [HomotopyLifting](HolFol/HomotopyLifting.lean) lifts homotopies
+  along weak equivalences. From them [HomotopyCategory](HolFol/HomotopyCategory.lean) and
+  [Localization](HolFol/Localization.lean) derive the description of the localization.
+  [StrictMorphisms](HolFol/StrictMorphisms.lean) writes an L∞ morphism as a strict morphism after a
+  trivial fibration, and [StrictLocalization](HolFol/StrictLocalization.lean) uses this to compare
+  the localizations of the two categories.
 
 The paper proves Theorem 6.8 with the simplicial sets of Maurer–Cartan elements of filtered L∞ algebras
 and a theorem of Dolgushev and Rogers. The Lean proof does not use that theorem: it extends each map from

@@ -258,6 +258,46 @@ theorem LInfAlgebroid.exists_of_projections {S : Type*} [AddCommGroup S] [Module
 
 end Quotient
 
+section Expansion
+
+variable {k M X ν : Type*} [CommRing k] [AddCommGroup M] [Module k M] [AddCommGroup X] [Module k X]
+
+/-- Elements `e n` of a module `M` and linear forms `c n` on `M` are a *dual basis* of `M` if for
+every `m` only finitely many of the coordinates `c n m` are different from zero, and
+`m = ∑ n, c n m • e n`. The elements `e n` need not be linearly independent. By the dual basis
+lemma, a module has a dual basis if and only if it is projective. The structure `HolFol.DualBasis`
+is a version for graded modules, which contains also the degrees of the elements. -/
+def IsDualBasis (e : ν → M) (c : ν → Module.Dual k M) : Prop :=
+  ∀ m, ∃ x : ν →₀ k, (∀ n, x n = c n m) ∧ Finsupp.linearCombination k e x = m
+
+/-- A basis and its coordinates are a dual basis. -/
+theorem isDualBasis_coord (β : Module.Basis ν k M) : IsDualBasis β β.coord :=
+  fun m ↦ ⟨β.repr m, fun _ ↦ rfl, β.linearCombination_repr m⟩
+
+/-- **The expansion of the elements of a tensor product.** Let `e n` and `c n` be a dual basis of
+`M`. Let `z` be an element of `M ⊗ X`, and let `z n` be its image under the map
+`m ⊗ x ↦ c n m • x`. Then only finitely many `z n` are different from zero, and
+`z = ∑ n, e n ⊗ z n`. -/
+theorem IsDualBasis.exists_sum_tmul {e : ν → M} {c : ν → Module.Dual k M} (h : IsDualBasis e c)
+    (z : M ⊗[k] X) : ∃ x : ν →₀ X,
+      (∀ n, x n = TensorProduct.lift (LinearMap.lsmul k X ∘ₗ c n) z) ∧
+        (x.sum fun n y ↦ e n ⊗ₜ[k] y) = z := by
+  induction z using TensorProduct.inductionOn with
+  | tmul m x =>
+    obtain ⟨y, hy, hm⟩ := h m
+    refine ⟨y.mapRange (· • x) (zero_smul k x), fun n ↦ congrArg (· • x) (hy n), ?_⟩
+    rw [Finsupp.sum_mapRange_index fun n ↦ TensorProduct.tmul_zero X (e n)]
+    conv_rhs => rw [← hm, Finsupp.linearCombination_apply, Finsupp.sum, TensorProduct.sum_tmul]
+    exact Finset.sum_congr rfl fun n _ ↦ (TensorProduct.smul_tmul (y n) (e n) x).symm
+  | add z z' hz hz' =>
+    obtain ⟨x, hx, rfl⟩ := hz
+    obtain ⟨x', hx', rfl⟩ := hz'
+    exact ⟨x + x', fun n ↦ by rw [_root_.add_apply, hx, hx', map_add],
+      Finsupp.sum_add_index' (fun n ↦ TensorProduct.tmul_zero X (e n))
+        fun n ↦ TensorProduct.tmul_add (e n)⟩
+
+end Expansion
+
 section Evaluation
 
 variable {k A B : Type*} [CommRing k] [Ring A] [Algebra k A] [Ring B] [Algebra k B]
@@ -492,19 +532,9 @@ theorem Cdga.exists_basis {B : Type u} [Ring B] [Algebra k B] (𝓑 : Cdga k B) 
 omit [IsScalarTower k A W] in
 /-- The expansion of an element of `𝓑 ⊗ 𝓦` with respect to a basis of `𝓑`. -/
 theorem exists_sum_tmk {ν : Type*} (β : Module.Basis ν k B) {𝓦 : GrModule 𝓐 W} (x : TMod 𝓑 𝓦) :
-    ∃ s : Finset ν, x = ∑ n ∈ s, tmk 𝓑 𝓦 (β n) (evL (β.coord n) x) := by
-  classical
-  let E : TMod 𝓑 𝓦 ≃ₗ[k] ν →₀ W :=
-    (TensorProduct.equivFinsuppOfBasisLeft β : B ⊗[k] W ≃ₗ[k] ν →₀ W)
-  have hE : ∀ x n, E x n = evL (β.coord n) x := fun x n ↦
-    (TensorProduct.equivFinsuppOfBasisLeft_apply β (N := W) x n).trans (LinearMap.congr_fun
-      (f := (TensorProduct.lid k W).toLinearMap ∘ₗ LinearMap.rTensor W (β.coord n))
-      (g := evL (𝓑 := 𝓑) (𝓦 := 𝓦) (β.coord n)) (TensorProduct.ext' fun b w ↦ rfl) x)
-  refine ⟨(E x).support, ?_⟩
-  have h : x = (E x).sum fun n w ↦ tmk 𝓑 𝓦 (β n) w :=
-    (E.symm_apply_apply x).symm.trans (TensorProduct.equivFinsuppOfBasisLeft_symm_apply β (E x))
-  conv_lhs => rw [h]
-  exact Finset.sum_congr rfl fun n _ ↦ by rw [hE]
+    ∃ s : Finset ν, x = ∑ n ∈ s, tmk 𝓑 𝓦 (β n) (evL (β.coord n) x) :=
+  let ⟨y, hy, h⟩ := (isDualBasis_coord β).exists_sum_tmul (X := W) x
+  ⟨y.support, h.symm.trans (Finset.sum_congr rfl fun n _ ↦ congrArg (tmk 𝓑 𝓦 (β n)) (hy n))⟩
 
 omit [IsScalarTower k A W] in
 /-- An element of `𝓑 ⊗ 𝓦` is zero if all linear forms on the homogeneous parts of `𝓑` map it to

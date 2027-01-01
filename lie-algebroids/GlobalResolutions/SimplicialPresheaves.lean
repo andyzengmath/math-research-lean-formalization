@@ -387,7 +387,8 @@ def toSmooth : SimplicialPresheaf.{u} I M ⥤ SmoothSimplicialSet.{u} I M where
 /-- A homotopy from `f` to `g`, for two morphisms `f`, `g : S → T` of simplicial presheaves over
 `M`, relative to the constant simplices on the vertices. It is a map `S × Δ[1] → T` of presheaves of
 simplicial sets, so the simplices of `Δ[1]` do not depend on the parameters in `U`. In the paper the
-product is taken in simplicial sheaves, and the simplices of `Δ[1]` are locally constant on `U`. If
+product is taken in simplicial sheaves. There an `n`-simplex of the product over `U` is a pair of an
+`n`-simplex of `S` over `U` and a locally constant map from `U` to the `n`-simplices of `Δ[1]`. If
 `T` is a sheaf, this gives the same homotopies, because a map to a sheaf extends uniquely to the
 sheafification. If the vertices of `S` are the smooth maps to `M`, then the condition `relative`
 says that the homotopy is constant in the direction of `Δ[1]` on the subsheaf of the constant

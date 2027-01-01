@@ -41,7 +41,10 @@ resolution by an L∞ algebroid, and that the space of L∞ morphisms to this
 resolution from any L∞ algebroid on projective modules in negative degrees with
 anchor in the module is contractible. An L∞ morphism between two L∞ algebroids
 on projective modules in negative degrees has a homotopy inverse exactly when
-its linear part is a quasi-isomorphism. No human has reviewed the project.
+its linear part is a quasi-isomorphism. The homotopy category of these
+L∞ algebroids is the localization at the quasi-isomorphisms of the category of
+all L∞ algebroids in negative degrees and strict morphisms. No human has
+reviewed the project.
 [Theorem index](hol-fol/README.md#main-theorem-index) ·
 [Verification](hol-fol/README.md#verification) ·
 [Results that are not included](hol-fol/README.md#results-that-are-not-included)
@@ -119,9 +122,9 @@ three papers on homotopy theory, affine integration, and global resolutions.
 The Lean library proves the local anchor formula, the affine cohomology
 computation and smooth flat correction. In a common graded frame it proves the
 comparison with edge transport and, for flat inputs, the object and Taylor
-equations of the iterated integrals on simplices of every dimension. For a
-split Chevalley–Eilenberg algebra with a given differential it constructs the
-simplicial sheaf of its dg maps to smooth forms. Over the reals it proves that
+equations of the iterated integrals on simplices of every dimension. It
+constructs the full smooth integration of the L∞-algebroids over a manifold as
+a functor to simplicial sheaves. Over the reals it proves that
 a coderivation of degree $-1$ squares to zero exactly when its unary bracket is
 a differential and its brackets satisfy the Jacobi identities. For a module of
 derivations of a commutative algebra over a field of characteristic zero it
@@ -132,10 +135,11 @@ algebra a weak equivalence between L∞-algebroids on projective modules in
 negative degrees induces a quasi-equivalence of the dg categories of cohesive
 modules. These parts use the [HolFol package](hol-fol/). The representations up
 to homotopy of a simplicial presheaf over a manifold, on graded vector bundles,
-form a dg category. The pullback along a homotopy equivalence whose homotopies
-fix the vertices is a quasi-equivalence of these categories. The integration of
-algebroids to smooth simplicial sheaves, localization and descent are not
-formalized.
+form a dg category, and a second one with sheafified complexes of morphisms.
+The pullback along a homotopy equivalence over the manifold whose homotopies
+fix the vertices is a quasi-equivalence of these categories. The action of
+homotopies of L∞-algebroids on full smooth integration, the localization as an
+∞-category and descent are not formalized.
 The [proof guide](lie-algebroids/README.md#results-and-verification) gives
 the verified scope and [remaining constructions](lie-algebroids/README.md#remaining-formalization).
 

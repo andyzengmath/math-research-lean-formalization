@@ -718,10 +718,40 @@ end Projective
 
 /-! ### The pullback of cochains along an `L∞`-morphism -/
 
-namespace LInfHom
-
 variable [Algebra ℚ k]
 variable {M : Type*} [AddCommGroup M] [Module k M] [Module A M] {𝓜 : GrModule 𝓐 M}
+
+section Taylor
+
+variable {F : GSym 𝓦.gr →ₗ[k] M} (hF : IsHomog (GSym.gr 𝓦.gr) 𝓜.gr 0 F) (hF1 : F 1 = 0)
+include hF hF1
+
+/-- Let `F` be a map of degree zero from the words of `𝓦` to `𝓜` which vanishes on the empty word.
+The composition with the map of coalgebras which is given by the Taylor coefficients `F` commutes
+with the products of cochains. -/
+theorem cup_comp_expo (m : ℤ) (φ ψ : GSym 𝓜.gr →ₗ[k] A) :
+    cup m (φ ∘ₗ expo (ℳ := 𝓜.gr) F) (ψ ∘ₗ expo (ℳ := 𝓜.gr) F) =
+      cup m φ ψ ∘ₗ expo (ℳ := 𝓜.gr) F := by
+  ext c
+  rw [LinearMap.comp_apply, cup_eq_sumComul, cup_eq_sumComul,
+    sumComul_of_comul_eq (comul_expo hF hF1 c)]
+  refine sumComul_congr (fun r u _ v ↦ ?_) c
+  change φ (expo (ℳ := 𝓜.gr) F (sg (GSym.gr 𝓦.gr) m u)) * ψ (expo (ℳ := 𝓜.gr) F v) =
+    φ (sg (GSym.gr 𝓜.gr) m (expo (ℳ := 𝓜.gr) F u)) * ψ (expo (ℳ := 𝓜.gr) F v)
+  rw [(isHomog_expo hF hF1).sg_apply, mul_zero, Int.negOnePow_zero, one_smul]
+
+/-- Let `F` be a map of degree zero from the words of `𝓦` to `𝓜` which vanishes on the empty word.
+The composition with the map of coalgebras which is given by the Taylor coefficients `F` preserves
+the constant cochains. -/
+theorem constCochain_comp_expo (a : A) :
+    constCochain 𝓜.gr a ∘ₗ expo (ℳ := 𝓜.gr) F = constCochain 𝓦.gr a := by
+  ext c
+  rw [LinearMap.comp_apply, constCochain_apply, constCochain_apply, counit_expo hF hF1]
+
+end Taylor
+
+namespace LInfHom
+
 variable {s : PreLInfAlgebroid 𝓦} {t : PreLInfAlgebroid 𝓜} (F : LInfHom s t)
 
 /-- The map of coalgebras of an `L∞`-morphism commutes with the coderivations. -/
@@ -739,20 +769,13 @@ theorem ceD_comp_expo (n : ℤ) (φ : GSym 𝓜.gr →ₗ[k] A) :
 
 /-- The pullback of cochains along an `L∞`-morphism commutes with the products. -/
 theorem cup_comp_expo (m : ℤ) (φ ψ : GSym 𝓜.gr →ₗ[k] A) :
-    cup m (φ ∘ₗ expo F.F) (ψ ∘ₗ expo F.F) = cup m φ ψ ∘ₗ expo F.F := by
-  ext c
-  rw [LinearMap.comp_apply, cup_eq_sumComul, cup_eq_sumComul,
-    sumComul_of_comul_eq (comul_expo F.isHomog_F F.F_one c)]
-  refine sumComul_congr (fun r u _ v ↦ ?_) c
-  change φ (expo F.F (sg (GSym.gr 𝓦.gr) m u)) * ψ (expo F.F v) =
-    φ (sg (GSym.gr 𝓜.gr) m (expo F.F u)) * ψ (expo F.F v)
-  rw [(isHomog_expo F.isHomog_F F.F_one).sg_apply, mul_zero, Int.negOnePow_zero, one_smul]
+    cup m (φ ∘ₗ expo F.F) (ψ ∘ₗ expo F.F) = cup m φ ψ ∘ₗ expo F.F :=
+  HolFol.cup_comp_expo F.isHomog_F F.F_one m φ ψ
 
 /-- The pullback of a constant cochain along an `L∞`-morphism is the same constant. -/
 theorem constCochain_comp_expo (a : A) :
-    constCochain 𝓜.gr a ∘ₗ expo F.F = constCochain 𝓦.gr a := by
-  ext c
-  rw [LinearMap.comp_apply, constCochain_apply, constCochain_apply, counit_expo F.isHomog_F F.F_one]
+    constCochain 𝓜.gr a ∘ₗ expo F.F = constCochain 𝓦.gr a :=
+  HolFol.constCochain_comp_expo F.isHomog_F F.F_one a
 
 /-- The pullback of cochains along an `L∞`-morphism preserves the degree. -/
 theorem isHomog_comp_expo {n : ℤ} {φ : GSym 𝓜.gr →ₗ[k] A}

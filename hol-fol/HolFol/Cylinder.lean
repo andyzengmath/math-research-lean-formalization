@@ -54,6 +54,15 @@ structure Cdga.Functions.IsConnected (f : 𝓑.Functions A) : Prop where
 def CdgaHom.IsOver (φ : CdgaHom 𝓑 𝓑') (f : 𝓑.Functions A) (f' : 𝓑'.Functions A) : Prop :=
   ∀ a, φ.toAlgHom (f.toAlgHom a) = f'.toAlgHom a
 
+/-- The identity is the identity on functions. -/
+theorem CdgaHom.isOver_id (f : 𝓑.Functions A) : (CdgaHom.id 𝓑).IsOver f f := fun _ ↦ rfl
+
+/-- The composition of two homomorphisms which are the identity on functions is the identity on
+functions. -/
+theorem CdgaHom.IsOver.comp {f : 𝓑.Functions A} {f' : 𝓑'.Functions A} {f₁ : 𝓑₁.Functions A}
+    {ψ : CdgaHom 𝓑' 𝓑₁} {φ : CdgaHom 𝓑 𝓑'} (hψ : ψ.IsOver f' f₁) (hφ : φ.IsOver f f') :
+    (ψ.comp φ).IsOver f f₁ := fun a ↦ (congrArg ψ.toAlgHom (hφ a)).trans (hψ a)
+
 /-- A cylinder on the dg algebra `𝓑` with the functions `f`: a dg algebra `𝓒` with those data and
 properties of the families of elements of `𝓑` over the interval which we use. We think of the
 elements of `𝓒` as such families, but this is not a part of the definition. The main example is

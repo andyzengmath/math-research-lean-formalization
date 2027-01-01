@@ -263,6 +263,8 @@ other vertex. -/
 theorem exists_coordPath (i : Fin 2) :
     ∃ g : LinearMap.ker Y.str.anchor →ₗ[A] (Y.paths h).carrier,
       (∀ m (y : LinearMap.ker Y.str.anchor), y.1 ∈ Y.dg.gr m → g y ∈ (Y.paths h).dg.gr m) ∧
+      (∀ y : LinearMap.ker Y.str.anchor, Y.cotensorIncl h (formCdga k 1) (g y) =
+        tmk (formCdga k 1) Y.dg.toGrModule (coordForm k 1 i) y.1) ∧
       ∀ j (y : LinearMap.ker Y.str.anchor), Y.pathEval h j (g y) = if j = i then y.1 else 0 := by
   choose g hg using fun y : LinearMap.ker Y.str.anchor ↦
     exists_cotensorIncl_eq_tmk h (𝓑 := formCdga k 1) y.2 (coordForm k 1 i)
@@ -276,7 +278,7 @@ theorem exists_coordPath (i : Fin 2) :
           (Cdga.mem_ofComm_gr.2 (.inl rfl)) (coordForm_mem k 1 i), mul_zero, Int.negOnePow_zero,
           one_smul]
         rfl) },
-    fun m y hy ↦ ?_, fun j y ↦ ?_⟩
+    fun m y hy ↦ ?_, hg, fun j y ↦ ?_⟩
   · change Y.cotensorIncl h _ (g y) ∈ (Y.dg.tensor (formCdga k 1)).gr m
     rw [hg]
     exact tmk_mem_tmodGr (zero_add m) (coordForm_mem k 1 i) hy
@@ -327,15 +329,17 @@ theorem exists_lift_higher (hX : X.str.StrictAnchor) (hY : Y.str.StrictAnchor) (
     ∃ Ψ : GSym X.dg.gr →ₗ[k] (Y.paths hY).carrier, Ψ 1 = 0 ∧
       IsHomog (GSym.gr X.dg.gr) (Y.paths hY).dg.gr 0 Ψ ∧ IsLin X.dg.toGrModule 0 Ψ ∧
       (∀ x, Ψ (ι X.dg.gr x) = 0) ∧
+      (∀ c, Y.cotensorIncl hY (formCdga k 1) (Ψ c) = tmk (formCdga k 1) Y.dg.toGrModule
+        (coordForm k 1 0) (F.F c - F.linearPart (letter X.dg.gr c))) ∧
       (∀ c, Y.pathEval hY 0 (Ψ c) = F.F c - F.linearPart (letter X.dg.gr c)) ∧
       ∀ c, Y.pathEval hY 1 (Ψ c) = 0 := by
-  obtain ⟨g, hg, hge⟩ := exists_coordPath hY 0
+  obtain ⟨g, hg, hgt, hge⟩ := exists_coordPath hY 0
   let f : GSym X.dg.gr →ₗ[k] LinearMap.ker Y.str.anchor :=
     (F.F - F.linearPart.restrictScalars k ∘ₗ letter X.dg.gr).codRestrict
       ((LinearMap.ker Y.str.anchor).restrictScalars k) (anchor_F_sub hX hY F)
   have hf (c) : (f c : Y.carrier) = F.F c - F.linearPart (letter X.dg.gr c) := rfl
   refine ⟨g.restrictScalars k ∘ₗ f, ?_, fun i c hc ↦ ?_, fun i a ha x c ↦ ?_, fun x ↦ ?_,
-    fun c ↦ ?_, fun c ↦ ?_⟩
+    fun c ↦ hgt (f c), fun c ↦ ?_, fun c ↦ ?_⟩
   · refine (congrArg g (Subtype.ext ?_)).trans (map_zero g)
     rw [hf, letter_one, map_zero, F.F_one, sub_zero, ZeroMemClass.coe_zero]
   · rw [add_zero]
@@ -369,7 +373,7 @@ theorem exists_path_of_isQuasiIso (hY : Y.IsConnective) {F : X ⟶ Y}
     (hF : IsQuasiIso X.dg Y.dg (F.linearPart.restrictScalars k)) (y : Y.carrier) :
     ∃ x, ∃ v : (Y.paths hY.strictAnchor).carrier,
       Y.pathEval hY.strictAnchor 0 v = F.linearPart x ∧ Y.pathEval hY.strictAnchor 1 v = y := by
-  obtain ⟨g, -, hg⟩ := exists_coordPath hY.strictAnchor 1
+  obtain ⟨g, -, -, hg⟩ := exists_coordPath hY.strictAnchor 1
   -- the path `F₁ x + t₁ y` for an element `y` with zero anchor
   have key (x : X.carrier) {y : Y.carrier} (hy : Y.str.anchor y = 0) :
       ∃ v : (Y.paths hY.strictAnchor).carrier, Y.pathEval hY.strictAnchor 0 v = F.linearPart x ∧
@@ -440,7 +444,7 @@ theorem exists_path_d_eq_of_isQuasiIso (hY : Y.IsConnective) {F : X ⟶ Y}
           rw [map_add, add_assoc]
           exact sub_eq_iff_eq_add'.1 hJb⟩
   -- the primitive is corrected by the boundary of `t₀ f`
-  obtain ⟨g, hg, hge⟩ := exists_coordPath hY.strictAnchor 0
+  obtain ⟨g, hg, -, hge⟩ := exists_coordPath hY.strictAnchor 0
   have hw := (Y.paths hY.strictAnchor).dg.d_mem (hg _ ⟨f, hfa⟩ hf)
   rw [sub_add_cancel] at hw
   refine ⟨b, hb, hdb, l - (Y.paths hY.strictAnchor).dg.d (g ⟨f, hfa⟩), sub_mem hl hw, ?_, ?_, ?_⟩
@@ -470,7 +474,7 @@ theorem exists_mappingPath (hX : X.str.StrictAnchor) (hY : Y.IsConnective) (F : 
         Function.Surjective p ∧ ∃ 𝓝, IsAcyclicKernel P.dg p 𝓝) := by
   have h₀ := Y.isStrictHom_cotensorEval hY.strictAnchor (formVertex k 1 0)
   have h₁ := Y.isStrictHom_cotensorEval hY.strictAnchor (formVertex k 1 1)
-  obtain ⟨Ψ, hΨ1, hΨ, hΨ', hΨι, heΨ₀, heΨ₁⟩ := exists_lift_higher hX hY.strictAnchor F
+  obtain ⟨Ψ, hΨ1, hΨ, hΨ', hΨι, -, heΨ₀, heΨ₁⟩ := exists_lift_higher hX hY.strictAnchor F
   obtain ⟨s, hs, hπ, Φ, hΦ, heΦ⟩ := LInfAlgebroid.exists_pullback X.str_ι
     (Y.paths hY.strictAnchor).str_ι Y.str_ι F h₀ hΨ1 hΨ hΨ' hΨι heΨ₀
   have e₁ (c) : (h₁.toLInfHom.comp Φ).F c = (Y.pathEval hY.strictAnchor 1 ∘ₗ

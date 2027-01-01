@@ -10,14 +10,26 @@ import GlobalResolutions.BarSimplexCollapse
 
 Let `M` be a manifold. A smooth family of `n`-simplices of `M` over an open subset `U` of some `ℝ^d`
 is a map `σ : U × Δ^n → M` which is smooth up to the boundary of the simplex: near each point of
-`U × Δ^n` it is the restriction of a smooth map on an open subset of `ℝ^d × ℝ^n`. These families
-form a simplicial presheaf over `M`. Its vertices are the smooth maps from `U` to `M`.
+`U × Δ^n` it is the restriction of a smooth map with values in `M` which is defined on an open
+subset of `ℝ^d × ℝ^n`. These families form a simplicial presheaf over `M`. Its vertices are the
+smooth maps from `U` to `M`. In the paper this simplicial presheaf is denoted by `S_sm(M)`
+(Section 4.5). It is a simplicial sheaf, see `SimplicialPresheaf.isSheaf_smoothSimplices` in
+`GlobalResolutions.SimplicialSheaves`.
+
+The simplex `Δ^n` is realized as the set `ordered n` of the points `x` of `ℝ^n` with
+`1 ≥ x_0 ≥ ⋯ ≥ x_{n-1} ≥ 0`. The vertex `i` is the point which begins with `i` ones and continues
+with zeros, see `GlobalResolutions.BarOrderedCoordinates`.
+
+In the paper `M` has no boundary. For a manifold with boundary the condition on `σ` is stronger than
+smoothness in charts, because the extension of `σ` has values in `M`. For example, the identity of
+`[0, 1]` is not a smooth `1`-simplex of `[0, 1]`.
 
 A simplex of full smooth integration contains such a family, its base map. So full smooth
 integration is a simplicial presheaf with a morphism to the simplicial presheaf of the smooth
 simplices of `M`. We describe this situation by the category `Over (smoothSimplices I M)`. A
-relative homotopy between two morphisms of this category preserves the base maps if the simplex
-`H(σ, τ)` has the same base map as `σ`, for all simplices `σ` and `τ`.
+relative homotopy `H` between two morphisms of this category preserves the base maps if the simplex
+`H(σ, τ)` has the same base map as `σ`, for each simplex `σ` of the source and each simplex `τ` of
+`Δ[1]` of the same dimension.
 
 ## Main definitions
 
@@ -165,7 +177,9 @@ theorem pull_smoothSimplices_apply {U U' : TestOpen} {n : ℕ} (φ : U' ⟶ U)
 variable {X Y : Over (smoothSimplices I M)}
 
 /-- The homotopy `H` preserves the base maps: the simplex `H(σ, τ)` has the same base map to `M` as
-`σ`, for each simplex `σ` and each simplex `τ` of `Δ[1]`. -/
+`σ`, for each simplex `σ` of `X` and each simplex `τ` of `Δ[1]` of the same dimension. This is the
+condition in the proof of Corollary 8.4 of the paper that the homotopies preserve the entire base
+simplex. -/
 def RelativeHomotopy.PreservesBase {f g : X ⟶ Y} (h : RelativeHomotopy f.left g.left) : Prop :=
   ∀ {U : TestOpen} {n : ℕ} (σ : X.left.Simplex U n) (τ : Δ[1] _⦋n⦌),
     Hom.app Y.hom ((h.homotopy U).h.app _ (σ, τ)) = Hom.app X.hom σ

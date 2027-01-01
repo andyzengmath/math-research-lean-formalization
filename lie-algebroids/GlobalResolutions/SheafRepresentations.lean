@@ -16,8 +16,9 @@ along the last vertex `U → M` of `σ` to the pull-back of `V` along the first 
 morphisms of degree `m` are the normalized cochains `α` of total degree `m` in the sense of sheaves,
 with the differential `D α = δ α + r_B ⋆ α - (-1)^m α ⋆ r_A`. They form a dg category. This is the
 dg category `Rep_sm^perf(S)` of the paper (Definition 7.2 and Proposition 7.3). The words "in the
-sense of sheaves" refer to the test manifolds `U`. The dg category `Rep_sh^perf` of Section 7.3,
-whose complexes of morphisms are sheafified over the open subsets of `M`, is not treated here.
+sense of sheaves" refer to the test manifolds `U`. The dg category `Rep_sh^perf(S)` of Section 7.3,
+whose complexes of morphisms are sheafified over the open subsets of `M`, is the dg category on
+`RepSh S` in the file `SheafifiedRepresentations`.
 
 The values on the simplices over the point define a dg functor from this dg category to the dg
 category of the representations of the smooth simplicial set of `S`. We show that it is an

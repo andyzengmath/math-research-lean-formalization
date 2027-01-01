@@ -16,7 +16,9 @@ between the scalar extensions to `𝓑` has a value at `ε`, which is an `L∞`-
   for functions and for words;
 * `HolFol.LInfAlgebroid.eval_q`, `HolFol.LInfAlgebroid.eval_Q`: the brackets and the anchors;
 * `HolFol.LInfHom.eval`: the value of an `L∞`-morphism, which is compatible with compositions
-  (`HolFol.LInfHom.eval_comp`) and with the change of parameters (`HolFol.LInfHom.eval_map`);
+  (`HolFol.LInfHom.eval_comp`) and with the change of parameters (`HolFol.LInfHom.eval_map`). The
+  value of a constant family at every point is the given `L∞`-morphism
+  (`HolFol.LInfHom.eval_tensor`);
 * `HolFol.formVertex`: the vertices of a simplex as points of the algebra of forms;
 * `HolFol.LInfAlgebroidCat.nonempty_edge_iff`: the edges of a mapping space from `F` to `G` are the
   `L∞`-morphisms over the forms on the interval with the values `F` and `G` at the end points;
@@ -95,45 +97,28 @@ theorem evalAt_d (ε : 𝓑.Point) (𝓦 : DGModule 𝓐 W) (y : TMod 𝓑 𝓦.
       · rw [Int.negOnePow_zero, one_smul]
       · rw [ε.eq_zero hi hb, zero_smul, smul_zero]) y
 
-omit [IsScalarTower k A W] in
-/-- The value at a point after a change of parameters. -/
-theorem evalAt_bmap (ε : 𝓑'.Point) (φ : CdgaHom 𝓑 𝓑') (𝓦 : GrModule 𝓐 W) (y : TMod 𝓑 𝓦) :
-    evalAt ε 𝓦 (bmap 𝓦 φ y) = evalAt (ε.comp φ) 𝓦 y :=
-  LinearMap.congr_fun (f := evalAt ε 𝓦 ∘ₗ bmap 𝓦 φ) (g := evalAt (ε.comp φ) 𝓦)
-    (tmk_ext_all fun _ _ ↦ rfl) y
-
+/-- The value at a point commutes with the extensions of linear maps. -/
 theorem evalAt_lmap (ε : 𝓑.Point) {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M} (p : W →ₗ[A] M)
     (y : TMod 𝓑 𝓦) : evalAt ε 𝓜 (lmap 𝓑 (𝓜 := 𝓜) p y) = p (evalAt ε 𝓦 y) :=
   evL_lmap _ p y
 
+/-- The unit `k → 𝓐`, as a homomorphism of dg algebras from the algebra `k` in degree zero. -/
+noncomputable def Cdga.unitHom (𝓐 : Cdga k A) : CdgaHom (Cdga.ofComm k k) 𝓐 where
+  toAlgHom := Algebra.ofId k A
+  map_mem {i r} hr := by
+    change algebraMap k A r ∈ 𝓐.gr i
+    rcases Cdga.mem_ofComm_gr.1 hr with rfl | rfl
+    · rw [Algebra.algebraMap_eq_smul_one]
+      exact Submodule.smul_mem _ _ SetLike.GradedOne.one_mem
+    · rw [map_zero]
+      exact zero_mem _
+  map_d r := by
+    change algebraMap k A 0 = 𝓐.d (algebraMap k A r)
+    rw [Algebra.algebraMap_eq_smul_one r, map_smul, 𝓐.d_one, smul_zero, map_zero]
+
 /-- The value of functions at the point `ε`: the homomorphism `b ⊗ a ↦ ε b • a`. -/
 noncomputable def evalHom (ε : 𝓑.Point) (𝓐 : Cdga k A) : CdgaHom (𝓑.tensor 𝓐) 𝓐 :=
-  let φ : TAlg 𝓑 𝓐 →ₐ[k] A := GradedTensorProduct.lift 𝓑.gr 𝓐.gr
-    ((Algebra.ofId k A).comp ε.toAlgHom) (.id k A) fun i j b a ↦ by
-      change algebraMap k A (ε.toAlgHom b) * a =
-        (j * i).negOnePow • ((a : A) * algebraMap k A (ε.toAlgHom b))
-      rw [Algebra.commutes]
-      rcases eq_or_ne i 0 with rfl | hi
-      · rw [mul_zero, Int.negOnePow_zero, one_smul]
-      · rw [ε.eq_zero hi b.2, map_zero, mul_zero, smul_zero]
-  have hφ (b : B) (a : A) : algHomLin φ (tm 𝓑 𝓐 b a) = ε.toAlgHom b • a :=
-    (Algebra.smul_def (ε.toAlgHom b) a).symm
-  { toAlgHom := φ
-    map_mem := fun {m _} hx ↦ map_mem_of_mem_tensorGr (algHomLin φ) (𝓐.gr m)
-      (fun i j hij b hb a ha ↦ by
-        rw [hφ]
-        rcases eq_or_ne i 0 with rfl | hi
-        · rw [zero_add] at hij
-          exact Submodule.smul_mem _ _ (hij ▸ ha)
-        · rw [ε.eq_zero hi hb, zero_smul]
-          exact zero_mem _) hx
-    map_d := fun x ↦ LinearMap.congr_fun (f := algHomLin φ ∘ₗ tensorD 𝓑 𝓐)
-      (g := 𝓐.d ∘ₗ algHomLin φ) (tm_ext fun i j b hb a ha ↦ by
-        rw [LinearMap.comp_apply, LinearMap.comp_apply, tensorD_tm hb, map_add, map_units_smul,
-          hφ, hφ, hφ, ε.apply_d, zero_smul, zero_add, map_smul]
-        rcases eq_or_ne i 0 with rfl | hi
-        · rw [Int.negOnePow_zero, one_smul]
-        · rw [ε.eq_zero hi hb, zero_smul, smul_zero]) x }
+  (𝓐.unitHom.comp ε).tensorLift (.id 𝓐)
 
 theorem evalHom_tm (ε : 𝓑.Point) (b : B) (a : A) :
     (evalHom ε 𝓐).toAlgHom (tm 𝓑 𝓐 b a) = ε.toAlgHom b • a :=
@@ -271,11 +256,16 @@ theorem eval_map (ε : 𝓑'.Point) (φ : CdgaHom 𝓑 𝓑')
     (F.map φ).eval ε = F.eval (ε.comp φ) :=
   congrArg _ (F.map_comp ε φ).symm
 
+/-- The value of the constant family of `F` at a point of the parameters is `F`. -/
+theorem eval_tensor (F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid) (ε : 𝓑.Point) :
+    (F.tensor 𝓑 hs hs').eval ε = F :=
+  LInfHom.ext (LinearMap.ext fun c ↦ by rw [eval_F, tensor_incS, evalAt_tmk_one])
+
 /-- The value of the extension of `F` to constant parameters is `F`. -/
 theorem eval_baseEquiv (hB : Function.Bijective (algebraMap k B)) (ε : 𝓑.Point)
     (F : LInfHom s.toPreLInfAlgebroid s'.toPreLInfAlgebroid) :
-    (baseEquiv (𝓑 := 𝓑) hs hs' hB F).eval ε = F :=
-  LInfHom.ext (LinearMap.ext fun c ↦ by rw [eval_F, baseEquiv_incS, evalAt_tmk_one])
+    (baseEquiv (𝓑 := 𝓑) hs hs' hB F).eval ε = F := by
+  rw [baseEquiv_eq_tensor, eval_tensor]
 
 /-- If `k → 𝓑` is bijective, then the value at a point determines an `L∞`-morphism. -/
 theorem eq_baseEquiv_iff (hB : Function.Bijective (algebraMap k B)) (ε : 𝓑.Point)
@@ -401,10 +391,9 @@ theorem nonempty_edge_comp_right {F G : X ⟶ Y}
     Nonempty (SSet.Edge (homEquiv' X Z (F ≫ H)) (homEquiv' X Z (G ≫ H))) := by
   rw [nonempty_edge_iff] at h ⊢
   obtain ⟨K, rfl, rfl⟩ := h
-  obtain ⟨H', hH'⟩ := LInfHom.exists_of_base (𝓑 := formCdga k 1) (hs := Y.str_ι) (hs' := Z.str_ι) H
-  have e (ε : (formCdga k 1).Point) : H'.eval ε = H :=
-    LInfHom.ext (LinearMap.ext fun c ↦ by rw [LInfHom.eval_F, hH', evalAt_tmk_one])
-  exact ⟨H'.comp K, by rw [LInfHom.eval_comp, e]; rfl, by rw [LInfHom.eval_comp, e]; rfl⟩
+  exact ⟨(LInfHom.tensor (formCdga k 1) Y.str_ι Z.str_ι H).comp K,
+    by rw [LInfHom.eval_comp, LInfHom.eval_tensor]; rfl,
+    by rw [LInfHom.eval_comp, LInfHom.eval_tensor]; rfl⟩
 
 /-- The composition with a morphism preserves edges. -/
 theorem nonempty_edge_comp_left (H : X ⟶ Y) {F G : Y ⟶ Z}
@@ -412,10 +401,9 @@ theorem nonempty_edge_comp_left (H : X ⟶ Y) {F G : Y ⟶ Z}
     Nonempty (SSet.Edge (homEquiv' X Z (H ≫ F)) (homEquiv' X Z (H ≫ G))) := by
   rw [nonempty_edge_iff] at h ⊢
   obtain ⟨K, rfl, rfl⟩ := h
-  obtain ⟨H', hH'⟩ := LInfHom.exists_of_base (𝓑 := formCdga k 1) (hs := X.str_ι) (hs' := Y.str_ι) H
-  have e (ε : (formCdga k 1).Point) : H'.eval ε = H :=
-    LInfHom.ext (LinearMap.ext fun c ↦ by rw [LInfHom.eval_F, hH', evalAt_tmk_one])
-  exact ⟨K.comp H', by rw [LInfHom.eval_comp, e]; rfl, by rw [LInfHom.eval_comp, e]; rfl⟩
+  exact ⟨K.comp (LInfHom.tensor (formCdga k 1) X.str_ι Y.str_ι H),
+    by rw [LInfHom.eval_comp, LInfHom.eval_tensor]; rfl,
+    by rw [LInfHom.eval_comp, LInfHom.eval_tensor]; rfl⟩
 
 end Edges
 

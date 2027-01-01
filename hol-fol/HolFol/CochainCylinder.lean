@@ -2,7 +2,6 @@ module
 
 public import HolFol.CochainCdga
 public import HolFol.FormHomotopy
-public import HolFol.Points
 import HolFol.Derivations
 
 /-!
@@ -13,8 +12,8 @@ dg algebra of polynomial forms on the interval. We show that the Chevalley–Eil
 scalar extension `Ω ⊗ X` is a cylinder on the Chevalley–Eilenberg algebra of `X`
 (`HolFol.LInfAlgebroidCat.ceCylinder`). Its elements are families of cochains on `X` over the
 interval, and the coefficients of the families are the polynomial forms on the interval. As an
-application, homotopic `L∞`-morphisms have homotopic pull-backs of cochains
-(`HolFol.LInfAlgebroidCat.pointedHomotopic_cePull`).
+application, the pull-backs of cochains along homotopic `L∞`-morphisms are joined by a pointed
+polynomial cylinder (`HolFol.LInfAlgebroidCat.pointedPolynomialHomotopic_cePull`).
 
 **Families of cochains.** Let `𝓑` be a dg algebra of parameters, for example `Ω`, and let `𝓦` be a
 module over a dg algebra `𝓐`. A cochain on `𝓑 ⊗ 𝓦` is multilinear over `𝓑 ⊗ 𝓐`. So it is determined
@@ -40,20 +39,23 @@ cochains (`HolFol.ceCdga_d_ceContr_add`). To see this, we compare the values on 
 The brackets of these words do not contain the parameters. So the terms with brackets cancel,
 because the degrees of a family and of its image under `η` differ by one. The terms with the anchor
 give the formula for `η` (`HolFol.tensor_Q_tensorMapLeft_add`). For polynomial forms on a simplex
-there is a contraction to every vertex (`HolFol.formContraction`). On the interval it is the
+there is a contraction to every vertex (`HolFol.vertexHomotopy`). On the interval it is the
 integration from an end point.
 
-**Pull-backs.** Let `K` be an `L∞`-morphism from `Ω ⊗ X` to `Ω ⊗ Y`, that is, an edge of the mapping
-space. We pull back the constant families along `K` and get a homomorphism
-`HolFol.LInfAlgebroidCat.ceHomotopy K` from the Chevalley–Eilenberg algebra of `Y` to the cylinder.
+**Pull-backs.** Let `K` be an `L∞`-morphism from `𝓑 ⊗ s` to `𝓑 ⊗ t` with the parameters `𝓑`. We pull
+back the constant families of cochains on `t` along `K` and get a homomorphism `HolFol.ceFamily K`
+from the Chevalley–Eilenberg algebra of `t` to the families of cochains on `s`. If `𝓑` is the
+algebra `Ω`, then `K` is an edge of the mapping space, and `HolFol.ceFamily K` is a homomorphism to
+the cylinder.
 
-* `HolFol.LInfAlgebroidCat.ceEval_comp_ceHomotopy`: its value at an end point is the pull-back along
-  the value of `K` at this end point, because the values at a point commute with pull-backs
-  (`HolFol.ceEval_cePull`).
-* `HolFol.LInfAlgebroidCat.isPointed_ceHomotopy`: it is pointed. A function is a constant cochain,
-  and its pull-back is the same constant cochain. A cochain on `Y` of positive degree vanishes on
-  the empty word, and the map of coalgebras of `K` preserves the empty word. So the image of the
-  cochain vanishes on the words of `X` of degree zero, which are the multiples of the empty word.
+* `HolFol.ceEval_comp_ceFamily`: its value at a point of `𝓑`, for example at an end point of the
+  interval, is the pull-back along the value of `K` at this point, because the values at a point
+  commute with pull-backs (`HolFol.ceEval_cePull`).
+* `HolFol.LInfAlgebroidCat.isPointed_ceFamily`: over the interval it is pointed. A function is a
+  constant cochain, and its pull-back is the same constant cochain. A cochain on `Y` of positive
+  degree vanishes on the empty word, and the map of coalgebras of `K` preserves the empty word. So
+  the image of the cochain vanishes on the words of `X` of degree zero, which are the multiples of
+  the empty word.
 -/
 
 @[expose] public section
@@ -860,38 +862,60 @@ theorem ceEval_cePull (ε : 𝓑.Point)
 
 end PullBack
 
-/-! ### The contractions of the interval -/
+/-! ### The family of pull-backs along an `L∞`-morphism with parameters -/
 
-section Forms
+section Family
 
-variable (k : Type*) [CommRing k] [Algebra ℚ k] (n : ℕ) (i : Fin (n + 1))
+variable {k A B M V : Type*} [CommRing k] [Algebra ℚ k] [Ring A] [Algebra k A] [Ring B]
+  [Algebra k B] {𝓐 : Cdga k A} {𝓑 : Cdga k B} [AddCommGroup M] [Module k M] [Module A M]
+  [IsScalarTower k A M] [AddCommGroup V] [Module k V] [Module (TAlg 𝓑 𝓐) V] {𝓜 : DGModule 𝓐 M}
+  {𝓥 : GrModule (𝓑.tensor 𝓐) V} {t : LInfAlgebroid 𝓜.toGrModule}
+  {ht : ∀ x, t.q (ι 𝓜.gr x) = 𝓜.d x} {r : LInfAlgebroid 𝓥} {n : ℤ}
 
-/-- A contraction of the polynomial forms on the simplex `Δ ^ n` to the vertex `i`: an operator `η`
-of degree `-1` for which `d η + η d` is the difference of the identity and the value at `i`, and for
-which the forms `η b` vanish at `i`. On the interval these properties mean that `η` is the
-integration from the end point `i`. -/
-noncomputable def formContraction : Form k n →ₗ[k] Form k n := (exists_formHomotopy k n i).choose
+/-- **The family of pull-backs along an `L∞`-morphism with parameters.** Let `K` be an
+`L∞`-morphism over `𝓑 ⊗ 𝓐` from `r` to the scalar extension `𝓑 ⊗ t`. It gives a homomorphism of dg
+algebras from the cochains on `t` to the cochains on `r`: the pull-back along `K` of the constant
+families of cochains on `t`. If `r` is the scalar extension of an `L∞`-algebroid `s` over `𝓐`, then
+this is a family of homomorphisms from the cochains on `t` to the cochains on `s` with the
+parameters `𝓑`. -/
+noncomputable def ceFamily
+    (K : LInfHom r.toPreLInfAlgebroid (t.tensor 𝓑 ht).toPreLInfAlgebroid) :
+    CdgaHom (ceCdga t) (ceCdga r) :=
+  (cePull K).comp (ceConst 𝓑 t ht)
 
-/-- The contraction has degree `-1`. -/
-theorem isHomog_formContraction :
-    IsHomog (formCdga k n).gr (formCdga k n).gr (-1) (formContraction k n i) :=
-  (exists_formHomotopy k n i).choose_spec.1
+section
 
-/-- The forms in the image of the contraction vanish at the vertex. -/
-theorem formVertex_formContraction (b : Form k n) :
-    (formVertex k n i).toAlgHom (formContraction k n i b) = 0 := by
-  refine (bijective_algebraMap_form_zero k).1 ?_
-  rw [algebraMap_formVertex, map_zero]
-  exact (exists_formHomotopy k n i).choose_spec.2.2.1 0 b
+variable (K : LInfHom r.toPreLInfAlgebroid (t.tensor 𝓑 ht).toPreLInfAlgebroid)
 
-/-- The contraction is a homotopy between the identity and the value at the vertex. -/
-theorem formContraction_d_add (b : Form k n) :
-    (formCdga k n).d (formContraction k n i b) + formContraction k n i ((formCdga k n).d b) =
-      b - algebraMap k (Form k n) ((formVertex k n i).toAlgHom b) := by
-  rw [← formMap_const]
-  exact (exists_formHomotopy k n i).choose_spec.2.2.2 b
+/-- The family of pull-backs sends a cochain `φ` to the composition of its constant family with the
+map of coalgebras of `K`. -/
+theorem ceFamily_ofCochain (φ : cochains 𝓜.toGrModule n) :
+    (ceFamily K).toAlgHom (CEAlg.ofCochain n φ) =
+      CEAlg.ofCochain n ⟨(constFamily 𝓑 𝓜.toGrModule n φ :
+        GSym (𝓜.toGrModule.tensor 𝓑).gr →ₗ[k] TAlg 𝓑 𝓐) ∘ₗ expo K.F,
+          K.comp_expo_mem_cochains (Subtype.property _)⟩ :=
+  (congrArg (cePull K).toAlgHom (ceConst_ofCochain t ht φ)).trans (cePull_ofCochain K _)
 
-end Forms
+/-- **The family of pull-backs is the identity on functions**: it sends each function to its
+constant family. -/
+theorem ceFamily_isOver {A₀ : Type*} [CommRing A₀] [Algebra k A₀] (f₀ : 𝓐.Functions A₀) :
+    (ceFamily K).IsOver (f₀.toCE t) ((f₀.tensor 𝓑).toCE r) := fun a ↦
+  (congrArg (cePull K).toAlgHom (ceConst_isOver t ht f₀ a)).trans
+    (cePull_isOver_toCE (f₀.tensor 𝓑) K a)
+
+end
+
+/-- The value of the family of pull-backs at a point `ε` of the parameters is the pull-back along
+the value of the `L∞`-morphism at `ε`. -/
+theorem ceEval_comp_ceFamily {W : Type*} [AddCommGroup W] [Module k W] [Module A W]
+    [IsScalarTower k A W] {𝓦 : DGModule 𝓐 W} {s : LInfAlgebroid 𝓦.toGrModule}
+    {hs : ∀ x, s.q (ι 𝓦.gr x) = 𝓦.d x} (ε : 𝓑.Point)
+    (K : LInfHom (s.tensor 𝓑 hs).toPreLInfAlgebroid (t.tensor 𝓑 ht).toPreLInfAlgebroid) :
+    (ceEval s hs ε).comp (ceFamily K) = cePull (K.eval ε) :=
+  CdgaHom.ext fun x ↦ (ceEval_cePull ε K _).trans
+    (congrArg (cePull (K.eval ε)).toAlgHom (ceEval_ceConst t ht ε x))
+
+end Family
 
 /-! ### The cylinder of cochains over the interval -/
 
@@ -919,23 +943,23 @@ noncomputable def ceCylinder (hX : X.IsConnective) :
   functions := ((Cdga.Functions.ofComm k A).tensor (formCdga k 1)).toCE _
   ev i := ceEval X.str X.str_ι (formVertex k 1 i)
   const := ceConst (formCdga k 1) X.str X.str_ι
-  contr i := ceContr X.dg.toGrModule (isHomog_formContraction k 1 i)
+  contr i := ceContr X.dg.toGrModule (isHomog_vertexHomotopy k 1 i)
   fil := ceFil (formCdga k 1) X.dg.toGrModule
   const_isOver := ceConst_isOver _ _ _
   ev_const _ := ceEval_ceConst _ _ _
-  contr_mem i _ _ := ceContr_mem_gr X.str X.str_ι (isHomog_formContraction k 1 i)
-  contr_functions_mul i := ceContr_functions_mul X.str X.str_ι (isHomog_formContraction k 1 i) _
-  ev_contr i := ceEval_ceContr X.str X.str_ι (isHomog_formContraction k 1 i)
-    (formVertex_formContraction k 1 i)
-  d_contr_add i := ceCdga_d_ceContr_add X.str X.str_ι (isHomog_formContraction k 1 i)
-    (formContraction_d_add k 1 i)
+  contr_mem i _ _ := ceContr_mem_gr X.str X.str_ι (isHomog_vertexHomotopy k 1 i)
+  contr_functions_mul i := ceContr_functions_mul X.str X.str_ι (isHomog_vertexHomotopy k 1 i) _
+  ev_contr i := ceEval_ceContr X.str X.str_ι (isHomog_vertexHomotopy k 1 i)
+    (formVertex_vertexHomotopy k 1 i)
+  d_contr_add i := ceCdga_d_ceContr_add X.str X.str_ι (isHomog_vertexHomotopy k 1 i)
+    (vertexHomotopy_d_add k 1 i)
   fil_zero := ceFil_zero hX
   fil_anti := ceFil_anti
   decompose_mem_fil _ c hc n := by
     rw [coe_decompose_ceCdga]
     exact ofCochain_component_mem_ceFil hc n
   mul_mem_fil := mul_mem_ceFil
-  contr_mem_fil i _ _ := ceContr_mem_ceFil (isHomog_formContraction k 1 i)
+  contr_mem_fil i _ _ := ceContr_mem_ceFil (isHomog_vertexHomotopy k 1 i)
   const_mem_fil n hn b hb := by
     obtain ⟨φ, rfl⟩ := hb
     exact ceConst_mem_ceFil_one X.str X.str_ι (fun i hi ↦ (Submodule.eq_bot_iff _).2 fun a ha ↦
@@ -945,38 +969,19 @@ noncomputable def ceCylinder (hX : X.IsConnective) :
     rw [eq_zero_of_ofCochain_mem_ceFil (formCdga_isNonneg k 1)
       (Cdga.isFormAlgebra_ofComm k A).isNonneg hn hc, map_zero]
 
-/-- The homotopy of pull-backs which belongs to an edge of the mapping space, that is, to an
-`L∞`-morphism `K` over the polynomial forms on the interval. It sends a cochain on `Y` to the
-pull-back of its constant family along `K`. -/
-noncomputable def ceHomotopy
+/-- **The family of pull-backs over the interval is pointed.** Let `K` be an edge of the mapping
+space, that is, an `L∞`-morphism over the polynomial forms on the interval. A cochain on `Y` of
+positive degree vanishes on the empty word, and the map of coalgebras of `K` preserves the empty
+word. So the image of the cochain under `ceFamily K` vanishes on the words of `X` of degree zero. -/
+theorem isPointed_ceFamily (hX : X.IsConnective)
     (K : LInfHom (X.str.tensor (formCdga k 1) X.str_ι).toPreLInfAlgebroid
       (Y.str.tensor (formCdga k 1) Y.str_ι).toPreLInfAlgebroid) :
-    CdgaHom (ceCdga Y.str) (ceCdga (X.str.tensor (formCdga k 1) X.str_ι)) :=
-  (cePull K).comp (ceConst (formCdga k 1) Y.str Y.str_ι)
-
-/-- The value of the homotopy at a point of the interval is the pull-back along the value of `K` at
-this point. -/
-theorem ceEval_comp_ceHomotopy (ε : (formCdga k 1).Point)
-    (K : LInfHom (X.str.tensor (formCdga k 1) X.str_ι).toPreLInfAlgebroid
-      (Y.str.tensor (formCdga k 1) Y.str_ι).toPreLInfAlgebroid) :
-    (ceEval X.str X.str_ι ε).comp (ceHomotopy K) = cePull (K.eval ε) :=
-  CdgaHom.ext fun x ↦ (ceEval_cePull ε K _).trans
-    (congrArg (cePull (K.eval ε)).toAlgHom (ceEval_ceConst Y.str Y.str_ι ε x))
-
-/-- The homotopy is pointed. A cochain on `Y` of positive degree vanishes on the empty word, and the
-map of coalgebras of `K` preserves the empty word. So the image vanishes on the words of `X` of
-degree zero. -/
-theorem isPointed_ceHomotopy (hX : X.IsConnective)
-    (K : LInfHom (X.str.tensor (formCdga k 1) X.str_ι).toPreLInfAlgebroid
-      (Y.str.tensor (formCdga k 1) Y.str_ι).toPreLInfAlgebroid) :
-    (ceCylinder hX).IsPointed (ceFunctions Y.str) (ceHomotopy K) where
-  isOver a := (congrArg (cePull K).toAlgHom (ceConst_isOver Y.str Y.str_ι _ a)).trans
-    (cePull_isOver_toCE _ K a)
+    (ceCylinder hX).IsPointed (ceFunctions Y.str) (ceFamily K) where
+  isOver := ceFamily_isOver K _
   map_mem_fil n hn b hb := by
     obtain ⟨φ, rfl⟩ := hb
-    change (cePull K).toAlgHom ((ceConst (formCdga k 1) Y.str Y.str_ι).toAlgHom
-      (CEAlg.ofCochain n φ)) ∈ ceFil (formCdga k 1) X.dg.toGrModule 1
-    rw [ceConst_ofCochain, cePull_ofCochain, ofCochain_mem_ceFil]
+    change (ceFamily K).toAlgHom (CEAlg.ofCochain n φ) ∈ ceFil (formCdga k 1) X.dg.toGrModule 1
+    rw [ceFamily_ofCochain, ofCochain_mem_ceFil]
     intro m hm c hc
     have h : (φ : GSym Y.dg.gr →ₗ[k] A) 1 = 0 :=
       (Cdga.mem_ofComm_gr.1 (φ.2.1 0 1 (one_mem_wt _))).resolve_left (by lia)
@@ -984,15 +989,46 @@ theorem isPointed_ceHomotopy (hX : X.IsConnective)
       LinearMap.comp_apply, map_one, expo_one K.F_one, ← map_one (incS (formCdga k 1) _),
       constFamily_incS, h, map_zero, smul_zero]
 
+/-- **Pointed polynomial cylinders.** Let `X` be an `L∞`-algebroid in negative degrees. Two
+homomorphisms `φ` and `ψ` from the Chevalley–Eilenberg algebra of `Y` to the Chevalley–Eilenberg
+algebra of `X` are joined by a pointed polynomial cylinder if there is a homomorphism `H` from the
+Chevalley–Eilenberg algebra of `Y` to the cylinder `HolFol.LInfAlgebroidCat.ceCylinder` of the
+families of cochains on `X` with polynomial coefficients which is pointed and has the values `φ` and
+`ψ` at the end points of the interval. The homomorphism `H` is pointed if it is the identity on the
+functions of `A` and if the images of the cochains of positive degree vanish on the empty word.
+
+If `X` is finitely generated in each degree, then these families of cochains are the elements of the
+tensor product of the polynomial forms on the interval and the Chevalley–Eilenberg algebra of `X`,
+and this relation is `HolFol.LInfAlgebroidCat.JoinedByCylinder`
+(`HolFol.LInfAlgebroidCat.joinedByCylinder_iff_pointedPolynomialHomotopic`). -/
+def PointedPolynomialHomotopic (hX : X.IsConnective)
+    (φ ψ : CdgaHom (ceCdga Y.str) (ceCdga X.str)) : Prop :=
+  ∃ H, (ceCylinder hX).IsPointed (ceFunctions Y.str) H ∧
+    ((ceCylinder hX).ev 0).comp H = φ ∧ ((ceCylinder hX).ev 1).comp H = ψ
+
+/-- A pointed polynomial cylinder is a pointed homotopy. -/
+theorem PointedPolynomialHomotopic.pointedHomotopic {hX : X.IsConnective}
+    {φ ψ : CdgaHom (ceCdga Y.str) (ceCdga X.str)} (h : PointedPolynomialHomotopic hX φ ψ) :
+    CdgaHom.PointedHomotopic.{u} (ceFunctions Y.str) (ceFunctions X.str) φ ψ :=
+  let ⟨H, hH, h₀, h₁⟩ := h
+  ⟨_, _, _, _, ceCylinder hX, H, hH, h₀, h₁⟩
+
 /-- **Homotopic morphisms have homotopic pull-backs.** Let `X` be an `L∞`-algebroid in negative
-degrees. If there is an edge from `F` to `G` in the mapping space from `X` to `Y`, then there is a
-pointed homotopy between the pull-backs of cochains along `F` and `G`. -/
+degrees. If there is an edge from `F` to `G` in the mapping space from `X` to `Y`, then the
+pull-backs of cochains along `F` and `G` are joined by a pointed polynomial cylinder. -/
+theorem pointedPolynomialHomotopic_cePull (hX : X.IsConnective) {F G : X ⟶ Y}
+    (h : Nonempty (SSet.Edge (homEquiv' X Y F) (homEquiv' X Y G))) :
+    PointedPolynomialHomotopic hX (cePull F) (cePull G) := by
+  obtain ⟨K, rfl, rfl⟩ := nonempty_edge_iff.1 h
+  exact ⟨ceFamily K, isPointed_ceFamily hX K, ceEval_comp_ceFamily _ K, ceEval_comp_ceFamily _ K⟩
+
+/-- Let `X` be an `L∞`-algebroid in negative degrees. If there is an edge from `F` to `G` in the
+mapping space from `X` to `Y`, then there is a pointed homotopy between the pull-backs of cochains
+along `F` and `G`. The cylinder of this homotopy is `HolFol.LInfAlgebroidCat.ceCylinder`. -/
 theorem pointedHomotopic_cePull (hX : X.IsConnective) {F G : X ⟶ Y}
     (h : Nonempty (SSet.Edge (homEquiv' X Y F) (homEquiv' X Y G))) :
-    CdgaHom.PointedHomotopic.{u} (ceFunctions Y.str) (ceFunctions X.str) (cePull F) (cePull G) := by
-  obtain ⟨K, rfl, rfl⟩ := nonempty_edge_iff.1 h
-  exact ⟨_, _, _, _, ceCylinder hX, ceHomotopy K, isPointed_ceHomotopy hX K,
-    ceEval_comp_ceHomotopy _ K, ceEval_comp_ceHomotopy _ K⟩
+    CdgaHom.PointedHomotopic.{u} (ceFunctions Y.str) (ceFunctions X.str) (cePull F) (cePull G) :=
+  (pointedPolynomialHomotopic_cePull hX h).pointedHomotopic
 
 end LInfAlgebroidCat
 

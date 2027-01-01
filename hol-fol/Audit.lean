@@ -86,6 +86,29 @@ universe u
 #check @cePull_ofCochain
 #check @cePull_id
 #check @cePull_comp
+#check @LInfAlgebroidCat.kanComplex_mapSSet
+#check @LInfAlgebroidCat.homotopic_iff_nonempty_edge
+#check @kanComplex_sHom
+#check @LInfAlgebroidCat.exists_projectiveReplacement
+#check @isLocalization_toHomotopyCategory
+#check @isLocalization_replacementFunctor
+#check @localizationHomEquiv
+#check @isLocalization_strictInclusion_comp
+#check @homotopyCategoryEquivalence
+#check @geometricHomotopyCategoryEquivalence
+#check @strictLocalizationHomEquiv
+#check @strictLocalizationHomEquiv_mk
+#check @nonempty_iso_strictLocalization_iff
+#check @exists_homotopyEquiv_of_iso_strictLocalization
+#check @exists_cylinderEquiv_of_iso_strictLocalization
+#check @LInfAlgebroidCat.existsUnique_cePull_eq
+#check @ceTensor_bijective
+#check @ceTensor_bijective_formCdga
+#check @LInfAlgebroidCat.mapSSetIsoTensor
+#check @LInfAlgebroidCat.mapPolyIsoTensor
+#check @LInfAlgebroidCat.atWord_mapPolyIsoTensor
+#check @LInfAlgebroidCat.nonempty_edge_iff_joinedByCylinder
+#check @LInfAlgebroidCat.evalSimplex
 
 /-! ## The definitions, spelled out -/
 
@@ -236,6 +259,40 @@ example (Z Z' : {Z : LInfAlgebroidCat (Cdga.ofComm k A) // Z.IsConnective}) :
 #check @ceCdga_d_ofCochain
 #check @ceCdga_d_constCochain
 
+-- the morphisms of the category `StrictAlgebroid`: linear maps that commute with the brackets and the anchors
+#check @strictHomEquiv
+example {X Y : ConnectiveAlgebroid k A} (F : X ⟶ Y) : strictMorphisms k A F ↔
+    ∃ (p : X.obj.carrier →ₗ[A] Y.obj.carrier)
+      (hp : IsStrictHom X.obj.str.toPreLInfAlgebroid Y.obj.str.toPreLInfAlgebroid p),
+      hp.toLInfHom = F.hom := .rfl
+
+-- the quasi-isomorphisms of this category
+example {X Y : StrictAlgebroid k A} (f : X ⟶ Y) : strictWeakEquivalences k A f ↔
+    IsQuasiIso X.obj.obj.dg Y.obj.obj.dg ((strictHomEquiv X Y f).1.restrictScalars k) := .rfl
+
+-- the objects of the homotopy category have projective modules, and its morphisms are the homotopy classes
+example (X : ConnectiveAlgebroid k A) :
+    isProjective k A X ↔ Module.Projective A X.obj.carrier := .rfl
+example {X Y : ProjectiveAlgebroid k A} (F G : X ⟶ Y) :
+    (toHomotopyCategory k A).map F = (toHomotopyCategory k A).map G ↔
+      LInfAlgebroidCat.Homotopic F.hom.hom G.hom.hom := toHomotopyCategory_map_eq_iff F G
+
+-- the homogeneous parts are finitely generated modules
+example (X : LInfAlgebroidCat (Cdga.ofComm k A)) :
+    X.IsDegreewiseFinite ↔ ∀ n, (X.dg.baseGr n).FG := .rfl
+
+-- a pointed polynomial cylinder: a homomorphism from the cochains on `Y` to `Ω(Δ¹) ⊗ (cochains on X)`
+-- which is the identity on `A`, respects the values on the empty word, and has the given end points
+example {X Y : LInfAlgebroidCat (Cdga.ofComm k A)} (F G : X ⟶ Y) :
+    LInfAlgebroidCat.JoinedByCylinder F G ↔
+      ∃ H : CdgaHom (ceCdga Y.str) ((formCdga k 1).tensor (ceCdga X.str)),
+        (∀ a, H.toAlgHom ((ceFunctions Y.str).toAlgHom a) =
+          tm (formCdga k 1) (ceCdga X.str) 1 ((ceFunctions X.str).toAlgHom a)) ∧
+        (CdgaHom.lTensor (formCdga k 1) (ceAug X.str)).comp H =
+          (inclA (formCdga k 1) (Cdga.ofComm k A)).comp (ceAug Y.str) ∧
+        (evalHom (formVertex k 1 0) (ceCdga X.str)).comp H = cePull F ∧
+        (evalHom (formVertex k 1 1) (ceCdga X.str)).comp H = cePull G := .rfl
+
 end Resolutions
 
 -- the property proved for the two simplicial sets
@@ -299,6 +356,17 @@ example (X : SSet.{u}) (h : IsContractibleKan X) : Nonempty (X _⦋0⦌) := by
 #print axioms LInfAlgebroidCat.IsResolution.exists_homotopyEquiv
 #print axioms ceCdga
 #print axioms cePull_comp
+#print axioms kanComplex_sHom
+#print axioms LInfAlgebroidCat.exists_projectiveReplacement
+#print axioms isLocalization_replacementFunctor
+#print axioms isLocalization_strictInclusion_comp
+#print axioms homotopyCategoryEquivalence
+#print axioms geometricHomotopyCategoryEquivalence
+#print axioms exists_cylinderEquiv_of_iso_strictLocalization
+#print axioms LInfAlgebroidCat.existsUnique_cePull_eq
+#print axioms LInfAlgebroidCat.mapPolyIsoTensor
+#print axioms LInfAlgebroidCat.nonempty_edge_iff_joinedByCylinder
+#print axioms LInfAlgebroidCat.evalSimplex
 
 open Lean Elab Command in
 /- Axioms of every declaration of every module of the library. -/

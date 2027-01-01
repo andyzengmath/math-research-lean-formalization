@@ -50,9 +50,19 @@ None reported.
    It constructs matching objects and proves contractibility given the cells,
    anchors, augmented resolutions, cofibrant representatives and mapping-space
    identifications in the [comparison](../README.md#matching-over-a-common-anchor).
+   Later versions prove [Theorem
+   5.2](../GlobalResolutions/GeometricResolutions.lean) for geometric
+   resolutions over a commutative algebra. They also prove Proposition 3.5 and
+   Theorem 3.9 in the [HolFol
+   package](../../hol-fol/HolFol/StrictLocalization.lean), with the
+   ordinary localization in place of the localization as an ∞-category.
 3. **Sections 4 and 5.** [Integration.enriched](../GlobalResolutions/EnrichedAction.lean)
-   works at one test object with a functor on real simplices. The NQ
-   realization, descent and passage to the localization still require proofs.
+   works at one test object with a functor on real simplices.
+   Later versions construct full smooth integration as a
+   [functor](../GlobalResolutions/CochainIntegration.lean) from the
+   L∞-algebroids over the smooth functions to simplicial sheaves. The
+   simplicial functor of Theorem 5.3, descent and the localization as an
+   ∞-category still require proofs.
 4. **Theorem 6.1.** [Time transport](../GlobalResolutions/LinearTransport.lean)
    uses a fixed Banach algebra. The [cylinder](../GlobalResolutions/Cylinder.lean)
    uses continuous linear differentials. Applying these arguments to
@@ -64,11 +74,16 @@ None reported.
    use a fixed graded ring with parity and a lower degree bound.
    [Framed plots](../GlobalResolutions/Plots.lean) test endpoint regularity.
    The comparison uses an enriched action respecting the plots and fixing
-   constant vertices. The general Hom sheaves have varying endpoint bundles.
-   Later versions treat [graded vector bundles](../GlobalResolutions/BundleCochains.lean)
-   and [simplicial presheaves](../GlobalResolutions/SheafRepresentations.lean).
-   There the rank of a bundle in each degree is constant. The paper also
-   admits ranks that depend on the component of the manifold.
+   constant vertices. The bundles at the two endpoints vary in the paper.
+   Later versions treat [graded vector
+   bundles](../GlobalResolutions/BundleCochains.lean), [simplicial
+   presheaves](../GlobalResolutions/SheafRepresentations.lean) and the
+   [Hom-sheafified
+   category](../GlobalResolutions/SheafifiedRepresentations.lean) of Section
+   7.3. Homotopy invariance is proved there for given homotopies relative to
+   the constant simplices. For the Hom-sheafified category they also have to
+   preserve the base maps. The rank of a bundle in each degree is constant.
+   The paper also admits ranks that depend on the component of the manifold.
 6. **Section 7.2 and Lemma 9.5.** The [framed equations](../GlobalResolutions/BarFramedEquations.lean)
    use a common graded frame and joint smooth extensions. Lean extends the
    uncorrected series by zero on noninjective simplices of the standard

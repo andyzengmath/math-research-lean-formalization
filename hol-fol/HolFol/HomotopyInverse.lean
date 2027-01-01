@@ -49,16 +49,21 @@ formulations there are different in two points.
 
 * The homotopies are the pointed polynomial cylinders. These are homotopies of the
   Chevalley–Eilenberg algebras over the polynomial forms on the interval. An edge of the mapping
-  space gives a pointed homotopy between the pull-backs of cochains
-  (`HolFol.LInfAlgebroidCat.pointedHomotopic_cePull`). It is pointed because an `L∞`-morphism over
-  the forms satisfies `F 1 = 0`. For finitely generated modules every pointed polynomial cylinder
-  comes from an edge. This is not proved here.
+  space gives a pointed polynomial cylinder between the pull-backs of cochains
+  (`HolFol.LInfAlgebroidCat.pointedPolynomialHomotopic_cePull`). It is pointed because an
+  `L∞`-morphism over the forms satisfies `F 1 = 0`. If `X` and `Y` are finitely generated in each
+  degree and `Y` is projective, then the edges are the same as the pointed polynomial cylinders of
+  the paper, by `HolFol.LInfAlgebroidCat.nonempty_edge_iff_joinedByCylinder`. The theorems in terms
+  of these cylinders are in `HolFol.PointedCylinders`.
 * The hypothesis of the last theorem is that `X` and `Y` are equivalent in the localization of the
   category of connective `L∞`-algebroids and strict morphisms at the quasi-isomorphisms. A zigzag of
   weak equivalences gives such an equivalence, because the mapping path object and its connective
   cover replace a weak equivalence by two strict quasi-isomorphisms. The converse uses the
-  description of the mapping spaces of the localization by the polynomial mapping spaces. The
-  localization and these two facts are not formalized here.
+  description of the mapping spaces of the localization by the polynomial mapping spaces. Both facts
+  are proved in `HolFol.StrictLocalization` for the ordinary localization
+  (`HolFol.nonempty_iso_strictLocalization_iff`), and
+  `HolFol.exists_homotopyEquiv_of_iso_strictLocalization` is the theorem for this localization. One
+  homotopy is enough for each composition (`HolFol.LInfAlgebroidCat.homotopic_iff_nonempty_edge`).
 
 For the first theorem let `P` be the mapping path object of `F`, with the strict morphisms
 `π : P → X` and `p : P → Y` (`HolFol.LInfAlgebroidCat.exists_mappingPath`). Since `p` is surjective

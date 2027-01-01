@@ -12000,6 +12000,33 @@ run_cmd do
 #check GlobalResolutions.SheafRep.homotopyEquivalences_pullback
 #print axioms GlobalResolutions.SheafRep.homotopyEquivalences_pullback
 
+#check GlobalResolutions.RepSh.homComplexIso
+#print axioms GlobalResolutions.RepSh.homComplexIso
+
+#check GlobalResolutions.RepSh.isQuasiEquivalence_pullback
+#print axioms GlobalResolutions.RepSh.isQuasiEquivalence_pullback
+
+#check GlobalResolutions.RepSh.isQuasiEquivalence_pullback_regular
+#print axioms GlobalResolutions.RepSh.isQuasiEquivalence_pullback_regular
+
+#check GlobalResolutions.integrationFunctor
+#print axioms GlobalResolutions.integrationFunctor
+
+#check GlobalResolutions.integration_isSheaf
+#print axioms GlobalResolutions.integration_isSheaf
+
+#check GlobalResolutions.integrationIso
+#print axioms GlobalResolutions.integrationIso
+
+#check GlobalResolutions.SimplicialAction.functor
+#print axioms GlobalResolutions.SimplicialAction.functor
+
+#check GlobalResolutions.SimplicialAction.isQuasiEquivalence_pullback
+#print axioms GlobalResolutions.SimplicialAction.isQuasiEquivalence_pullback
+
+#check GlobalResolutions.SimplicialAction.isQuasiEquivalence_pullback_regular
+#print axioms GlobalResolutions.SimplicialAction.isQuasiEquivalence_pullback_regular
+
 #check GlobalResolutions.Raw.higherPrisms
 #print axioms GlobalResolutions.Raw.higherPrisms
 

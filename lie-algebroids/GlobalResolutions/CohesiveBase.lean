@@ -51,8 +51,7 @@ open GlobalResolutions
 
 namespace HolFol
 
-variable {A B B' B'' : Type*} [CommRing A] [Algebra ℝ A] [Ring B] [Algebra ℝ B]
-  [Ring B'] [Algebra ℝ B'] [Ring B''] [Algebra ℝ B'']
+variable {A B B' : Type*} [CommRing A] [Algebra ℝ A] [Ring B] [Algebra ℝ B] [Ring B'] [Algebra ℝ B']
 
 namespace Cdga
 
@@ -76,7 +75,7 @@ def differential (𝓑 : Cdga ℝ B) : Differential 𝓑.ringGrade where
 
 end Cdga
 
-variable {𝓑 : Cdga ℝ B} {𝓑' : Cdga ℝ B'} {𝓑'' : Cdga ℝ B''}
+variable {𝓑 : Cdga ℝ B} {𝓑' : Cdga ℝ B'}
 
 namespace Cdga.Functions
 
@@ -92,7 +91,7 @@ end Cdga.Functions
 
 namespace CdgaHom
 
-variable {f : 𝓑.Functions A} {f' : 𝓑'.Functions A} {f'' : 𝓑''.Functions A}
+variable {f : 𝓑.Functions A} {f' : 𝓑'.Functions A}
 
 /-- A homomorphism of commutative dg algebras as a homomorphism of graded algebras. -/
 def scalarMap (φ : CdgaHom 𝓑 𝓑') : ScalarMap 𝓑.ringGrade 𝓑'.ringGrade where
@@ -101,15 +100,6 @@ def scalarMap (φ : CdgaHom 𝓑 𝓑') : ScalarMap 𝓑.ringGrade 𝓑'.ringGra
 
 theorem scalarMap_commutes (φ : CdgaHom 𝓑 𝓑') :
     φ.scalarMap.Commutes 𝓑.differential 𝓑'.differential := φ.map_d
-
-/-- The identity is the identity on functions. -/
-theorem isOver_id (f : 𝓑.Functions A) : (CdgaHom.id 𝓑).IsOver f f := fun _ => rfl
-
-/-- The composition of homomorphisms which are the identity on functions is the identity on
-functions. -/
-theorem IsOver.comp {ψ : CdgaHom 𝓑' 𝓑''} {φ : CdgaHom 𝓑 𝓑'} (hψ : ψ.IsOver f' f'')
-    (hφ : φ.IsOver f f') : (ψ.comp φ).IsOver f f'' := fun a =>
-  (congrArg ψ.toAlgHom (hφ a)).trans (hψ a)
 
 /-- The condition `φ.IsOver f f'` for the homomorphisms of graded algebras. -/
 theorem IsOver.scalarMap {φ : CdgaHom 𝓑 𝓑'} (hφ : φ.IsOver f f') (a : A) :

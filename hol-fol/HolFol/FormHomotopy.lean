@@ -1,7 +1,6 @@
 module
 
-public import HolFol.Forms
-import HolFol.HomComplex
+public import HolFol.Points
 
 /-!
 # The contraction of a simplex to a vertex
@@ -9,9 +8,10 @@ import HolFol.HomComplex
 Let the ground ring `k` contain the rational numbers. Then the dg algebra of polynomial forms on the
 simplex `Δ ^ n` is contractible: for every vertex `i` there is an operator `h` of degree `-1` with
 `d h + h d = 1 - e`, where `e` replaces a form by its value at the vertex `i`
-(`HolFol.exists_formHomotopy`). For the vertex with `t₁ = ⋯ = tₙ = 0` it is the contraction with the
-Euler vector field, divided by the number of letters of a word in the letters `tᵢ` and `dtᵢ`
-(`HolFol.formHomotopy`).
+(`HolFol.vertexHomotopy`, `HolFol.vertexHomotopy_d_add`). For the vertex `0`, where
+`t₁ = ⋯ = tₙ = 0`, it is the contraction with the Euler vector field, divided by the number of
+letters of a word in the letters `tᵢ` and `dtᵢ` (`HolFol.formHomotopy`). For the vertex `i` this
+operator is conjugated by the exchange of the vertices `0` and `i`.
 
 An operator of degree `-1` on an algebra `𝓑` of parameters extends to `𝓑 ⊗ 𝓦` (`HolFol.hmap`), and a
 homotopy between two homomorphisms of algebras of parameters extends to a homotopy between the
@@ -68,6 +68,20 @@ end GSym
 section Forms
 
 variable (k : Type*) [CommRing k]
+
+/-- The pullback along a composition of maps of the vertices. -/
+theorem formMap_formMap {l m n : ℕ} (g : Fin (m + 1) → Fin (n + 1))
+    (f : Fin (l + 1) → Fin (m + 1)) (c : Form k n) :
+    (formMap k f).toAlgHom ((formMap k g).toAlgHom c) = (formMap k (g ∘ f)).toAlgHom c := by
+  rw [formMap_comp]
+  rfl
+
+private theorem formMap_swap_swap (n : ℕ) (i : Fin (n + 1)) (c : Form k n) :
+    (formMap k (Equiv.swap 0 i)).toAlgHom ((formMap k (Equiv.swap 0 i)).toAlgHom c) = c := by
+  have e : ⇑(Equiv.swap 0 i) ∘ ⇑(Equiv.swap 0 i) = id :=
+    funext fun j ↦ Equiv.swap_apply_self 0 i j
+  rw [formMap_formMap, e, formMap_id]
+  rfl
 
 /-- The operator `dtᵢ ↦ tᵢ`, `tᵢ ↦ 0` on letters. -/
 def formE (n : ℕ) : FormLetter k n →ₗ[k] FormLetter k n :=
@@ -166,6 +180,46 @@ theorem formMap_const_zero {m n : ℕ} (c : Form k n) :
   rw [LinearMap.comp_apply, counit_ι_mul, map_zero, AlgHom.toLinearMap_apply, map_mul]
   exact (congrArg (· * _) (LinearMap.congr_fun hι x)).trans (zero_mul _)
 
+/-- The contraction of the polynomial forms on `Δ ^ n` to the vertex `i`: the operator
+`HolFol.formHomotopy`, which is the contraction to the vertex `0`, conjugated by the exchange of the
+vertices `0` and `i`. -/
+noncomputable def vertexHomotopy (n : ℕ) (i : Fin (n + 1)) : Form k n →ₗ[k] Form k n :=
+  (formMap k (Equiv.swap 0 i)).toAlgHom.toLinearMap ∘ₗ formHomotopy k n ∘ₗ
+    (formMap k (Equiv.swap 0 i)).toAlgHom.toLinearMap
+
+theorem vertexHomotopy_apply (n : ℕ) (i : Fin (n + 1)) (c : Form k n) :
+    vertexHomotopy k n i c = (formMap k (Equiv.swap 0 i)).toAlgHom
+      (formHomotopy k n ((formMap k (Equiv.swap 0 i)).toAlgHom c)) := rfl
+
+/-- The contraction to a vertex has degree `-1`. -/
+theorem isHomog_vertexHomotopy (n : ℕ) (i : Fin (n + 1)) :
+    IsHomog (formCdga k n).gr (formCdga k n).gr (-1) (vertexHomotopy k n i) := fun _ _ hc ↦
+  (formMap k _).map_mem (isHomog_formHomotopy k n _ _ ((formMap k _).map_mem hc))
+
+/-- The contraction to a vertex is zero on the constants. -/
+theorem vertexHomotopy_one (n : ℕ) (i : Fin (n + 1)) : vertexHomotopy k n i 1 = 0 := by
+  rw [vertexHomotopy_apply, map_one (formMap k _).toAlgHom, formHomotopy_one, map_zero]
+
+/-- The forms in the image of the contraction to a vertex vanish at this vertex. -/
+theorem formVertex_vertexHomotopy (n : ℕ) (i : Fin (n + 1)) (c : Form k n) :
+    (formVertex k n i).toAlgHom (vertexHomotopy k n i c) = 0 := by
+  have e : ⇑(Equiv.swap 0 i) ∘ (fun _ : Fin 1 ↦ i) = fun _ ↦ 0 :=
+    funext fun _ ↦ Equiv.swap_apply_right 0 i
+  refine (bijective_algebraMap_form_zero k).1 ?_
+  rw [algebraMap_formVertex, vertexHomotopy_apply, formMap_formMap, e, formMap_const_zero,
+    counit_formHomotopy]
+
+/-- **The homotopy formula.** If `h` is the contraction to the vertex `i`, then `d h + h d` is the
+difference of the identity and of the operator which replaces a form by its value at `i`. -/
+theorem vertexHomotopy_d_add (n : ℕ) (i : Fin (n + 1)) (c : Form k n) :
+    (formCdga k n).d (vertexHomotopy k n i c) + vertexHomotopy k n i ((formCdga k n).d c) =
+      c - algebraMap k (Form k n) ((formVertex k n i).toAlgHom c) := by
+  have e : ⇑(Equiv.swap 0 i) ∘ (fun _ : Fin (n + 1) ↦ (0 : Fin (n + 1))) ∘ ⇑(Equiv.swap 0 i) =
+      fun _ ↦ i := funext fun _ ↦ Equiv.swap_apply_left 0 i
+  rw [vertexHomotopy_apply, vertexHomotopy_apply, ← (formMap k _).map_d, (formMap k _).map_d c,
+    ← map_add, formHomotopy_d_add, map_sub, formMap_swap_swap, ← formMap_const_zero k (m := n),
+    formMap_formMap, formMap_formMap, e, formMap_const]
+
 /-- Let `k` contain the rational numbers. The polynomial forms on a simplex are contractible to
 every vertex `i`: there is an operator `h` of degree `-1` with `d h + h d = 1 - e`, where `e`
 replaces a form by its value at `i`. The forms `h c` vanish at `i`, and `h` vanishes on constants.
@@ -174,27 +228,10 @@ theorem exists_formHomotopy (n : ℕ) (i : Fin (n + 1)) : ∃ h : Form k n →�
     IsHomog (formCdga k n).gr (formCdga k n).gr (-1) h ∧ h 1 = 0 ∧
       (∀ (m : ℕ) c, (formMap k fun _ : Fin (m + 1) ↦ i).toAlgHom (h c) = 0) ∧
       ∀ c, (formCdga k n).d (h c) + h ((formCdga k n).d c) =
-        c - (formMap k fun _ : Fin (n + 1) ↦ i).toAlgHom c := by
-  let φ : CdgaHom (formCdga k n) (formCdga k n) := formMap k (Equiv.swap 0 i)
-  have hφ (c) : φ.toAlgHom (φ.toAlgHom c) = c := by
-    change (φ.comp φ).toAlgHom c = c
-    rw [← formMap_comp, show ⇑(Equiv.swap 0 i) ∘ ⇑(Equiv.swap 0 i) = id from
-      funext (Equiv.swap_apply_self 0 i · |>.trans rfl), formMap_id]
-    rfl
-  have hc {m : ℕ} (j : Fin (n + 1)) (c) : (formMap k fun _ : Fin (m + 1) ↦ j).toAlgHom
-      (φ.toAlgHom c) = (formMap k fun _ : Fin (m + 1) ↦ Equiv.swap 0 i j).toAlgHom c := by
-    change ((formMap k fun _ : Fin (m + 1) ↦ j).comp φ).toAlgHom c = _
-    rw [← formMap_comp]
-    rfl
-  refine ⟨φ.toAlgHom.toLinearMap ∘ₗ formHomotopy k n ∘ₗ φ.toAlgHom.toLinearMap,
-    fun j c hc ↦ φ.map_mem (isHomog_formHomotopy k n _ _ (φ.map_mem hc)), ?_, fun m c ↦ ?_,
-    fun c ↦ ?_⟩
-  · simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, map_one, formHomotopy_one, map_zero]
-  · simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply]
-    rw [hc, Equiv.swap_apply_right, formMap_const_zero, counit_formHomotopy, map_zero]
-  · simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply]
-    rw [← φ.map_d, φ.map_d c, ← map_add, formHomotopy_d_add, map_sub, hφ, AlgHom.commutes,
-      ← formMap_const_zero, hc, Equiv.swap_apply_left]
+        c - (formMap k fun _ : Fin (n + 1) ↦ i).toAlgHom c :=
+  ⟨vertexHomotopy k n i, isHomog_vertexHomotopy k n i, vertexHomotopy_one k n i,
+    fun m c ↦ by rw [formMap_const, formVertex_vertexHomotopy, map_zero],
+    fun c ↦ by rw [formMap_const, vertexHomotopy_d_add]⟩
 
 end Forms
 
@@ -230,11 +267,6 @@ theorem hmap_smul (𝓦 : GrModule 𝓐 W) {h : B →ₗ[k] B'} {m : ℤ} (hh : 
   rw [tm_smul_tmk ha hb, tm_smul_tmk ha (hh _ _ hb), map_units_smul, hmap_tmk, one_mul, one_mul,
     negOnePow_smul_smul]
   congr 1; sign
-
-theorem lmap_hmap {𝓦 : GrModule 𝓐 W} {𝓜 : GrModule 𝓐 M} (h : B →ₗ[k] B') (p : W →ₗ[A] M)
-    (y : TMod 𝓑 𝓦) : lmap 𝓑' (𝓜 := 𝓜) p (hmap 𝓦 h y) = hmap 𝓜 h (lmap 𝓑 p y) :=
-  LinearMap.congr_fun (f := lmapAux 𝓑' (𝓜 := 𝓜) p ∘ₗ hmap 𝓦 h) (g := hmap 𝓜 h ∘ₗ lmapAux 𝓑 p)
-    (tmk_ext fun _ _ _ _ _ _ ↦ rfl) y
 
 /-- A homotopy between two homomorphisms of algebras of parameters extends to a homotopy between the
 induced maps of modules. -/

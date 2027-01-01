@@ -69,7 +69,8 @@ variable {k A W : Type*} [CommRing k] [Ring A] [Algebra k A] {𝓐 : Cdga k A}
 /-! ### The cochains of fixed degree -/
 
 /-- The cochains of degree `n` on `𝓦`: the linear maps from the words of `𝓦` to `A` which are
-homogeneous of degree `n` and multilinear over `𝓐`. -/
+homogeneous of degree `n` and multilinear over `𝓐`. This is `homogLin` for maps with values in
+`𝓐`. -/
 def cochains (𝓦 : GrModule 𝓐 W) (n : ℤ) : Submodule k (GSym 𝓦.gr →ₗ[k] A) where
   carrier := {φ | IsHomog (GSym.gr 𝓦.gr) 𝓐.gr n φ ∧ IsLin 𝓦 n φ}
   add_mem' h h' := ⟨h.1.add h'.1, h.2.add h'.2⟩
@@ -591,9 +592,20 @@ section PullBack
 variable [Algebra ℚ k] {M P : Type*} [AddCommGroup M] [Module k M] [Module A M]
   [AddCommGroup P] [Module k P] [Module A P] {𝓜 : GrModule 𝓐 M} {𝓟 : GrModule 𝓐 P}
 
+/-- Let `F` be a multilinear map of degree zero from the words of `𝓦` to `𝓜` which vanishes on the
+empty word. The composition with the map of coalgebras which is given by the Taylor coefficients `F`
+preserves the cochains of degree `n`. -/
+theorem comp_expo_mem_cochains {F : GSym 𝓦.gr →ₗ[k] M} (hF : IsHomog (GSym.gr 𝓦.gr) 𝓜.gr 0 F)
+    (hF1 : F 1 = 0) (hF' : IsLin 𝓦 0 F) {φ : GSym 𝓜.gr →ₗ[k] A} (hφ : φ ∈ cochains 𝓜 n) :
+    φ ∘ₗ expo (ℳ := 𝓜.gr) F ∈ cochains 𝓦 n := by
+  have h := hφ.1.comp (isHomog_expo hF hF1)
+  rw [zero_add] at h
+  exact ⟨h, hφ.2.comp_expo hF hF1 hF'⟩
+
 theorem LInfHom.comp_expo_mem_cochains {s : PreLInfAlgebroid 𝓦} {t : PreLInfAlgebroid 𝓜}
     (F : LInfHom s t) {φ : GSym 𝓜.gr →ₗ[k] A} (hφ : φ ∈ cochains 𝓜 n) :
-    φ ∘ₗ expo F.F ∈ cochains 𝓦 n := ⟨F.isHomog_comp_expo hφ.1, F.isLin_comp_expo hφ.2⟩
+    φ ∘ₗ expo F.F ∈ cochains 𝓦 n :=
+  HolFol.comp_expo_mem_cochains F.isHomog_F F.F_one F.isLin_F hφ
 
 variable {s : LInfAlgebroid 𝓦} {t : LInfAlgebroid 𝓜} {r : LInfAlgebroid 𝓟}
 

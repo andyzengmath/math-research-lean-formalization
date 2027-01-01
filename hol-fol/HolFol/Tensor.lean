@@ -12,7 +12,9 @@ Let `𝓑` be a graded-commutative dg algebra, which plays the role of an algebr
 the polynomial forms on a simplex. For a graded-commutative dg algebra `𝓐` we define the tensor
 product `𝓑 ⊗ 𝓐`, with the multiplication `(b ⊗ a) (b' ⊗ a') = (-1) ^ (|a| |b'|) b b' ⊗ a a'`, and
 for a dg module `𝓦` over `𝓐` the dg module `𝓑 ⊗ 𝓦` over `𝓑 ⊗ 𝓐`. In the paper the factor `𝓑` is
-written on the right.
+written on the right. Two homomorphisms `φ` from `𝓑` and `ψ` from `𝓐` to a graded-commutative dg
+algebra `𝓒` give the homomorphism `b ⊗ a ↦ φ b * ψ a` from `𝓑 ⊗ 𝓐` to `𝓒`
+(`HolFol.CdgaHom.tensorLift`).
 -/
 
 @[expose] public section
@@ -357,62 +359,67 @@ noncomputable def inclA : CdgaHom 𝓐 (𝓑.tensor 𝓐) where
     rw [𝓑.d_one, map_zero, LinearMap.zero_apply, zero_add, Int.negOnePow_zero, one_smul]
     rfl
 
-/-- In `𝓑 ⊗ 𝓐` the elements of `𝓑` and of `𝓐` commute up to sign. -/
-theorem includeLeft_mul_includeRight {i j : ℤ} {b : B} {a : A} (hb : b ∈ 𝓑.gr i)
-    (ha : a ∈ 𝓐.gr j) :
-    GradedTensorProduct.includeLeft 𝓑.gr 𝓐.gr b * GradedTensorProduct.includeRight 𝓑.gr 𝓐.gr a =
-      (-1 : ℤˣ) ^ (j * i) • (GradedTensorProduct.includeRight 𝓑.gr 𝓐.gr a *
-        GradedTensorProduct.includeLeft 𝓑.gr 𝓐.gr b) := by
-  change tm 𝓑 𝓐 b 1 * tm 𝓑 𝓐 1 a = (j * i).negOnePow • (tm 𝓑 𝓐 1 a * tm 𝓑 𝓐 b 1)
-  rw [tm_mul_tm SetLike.GradedOne.one_mem SetLike.GradedOne.one_mem, tm_mul_tm ha hb,
-    negOnePow_smul_smul, mul_one, one_mul, mul_one, one_mul]
-  congr 1
-  sign
+variable (𝓑 𝓐) in
+/-- The inclusion `b ↦ b ⊗ 1`. -/
+noncomputable def inclB : CdgaHom 𝓑 (𝓑.tensor 𝓐) where
+  toAlgHom := GradedTensorProduct.includeLeft 𝓑.gr 𝓐.gr
+  map_mem {i _} hb := tm_mem_tensorGr 𝓑 𝓐 (add_zero i) hb SetLike.GradedOne.one_mem
+  map_d := LinearMap.congr_fun (f := (tm 𝓑 𝓐).flip 1 ∘ₗ 𝓑.d)
+    (g := tensorD 𝓑 𝓐 ∘ₗ (tm 𝓑 𝓐).flip 1) <| hom_ext_of_mem (𝒲 := 𝓑.gr) fun i b hb ↦ by
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.flip_apply, LinearMap.flip_apply,
+        tensorD_tm hb, 𝓐.d_one, map_zero, smul_zero, add_zero]
 
-/-- The homomorphism of algebras `b ⊗ a ↦ φ b ⊗ a`. -/
-noncomputable def tensorHom {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (𝓐 : Cdga k A) :
-    TAlg 𝓑 𝓐 →ₐ[k] TAlg 𝓑' 𝓐 :=
-  GradedTensorProduct.lift 𝓑.gr 𝓐.gr
-    ((GradedTensorProduct.includeLeft 𝓑'.gr 𝓐.gr).comp φ.toAlgHom)
-    (GradedTensorProduct.includeRight 𝓑'.gr 𝓐.gr)
-    (fun _ _ b a ↦ includeLeft_mul_includeRight (φ.map_mem b.2) a.2)
+theorem inclB_apply (b : B) : (inclB 𝓑 𝓐).toAlgHom b = tm 𝓑 𝓐 b 1 := rfl
 
-/-- The linear map `b ⊗ a ↦ φ b ⊗ a`. -/
-noncomputable def tensorHomLin {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (𝓐 : Cdga k A) :
-    TAlg 𝓑 𝓐 →ₗ[k] TAlg 𝓑' 𝓐 := algHomLin (tensorHom φ 𝓐)
+theorem inclA_apply (a : A) : (inclA 𝓑 𝓐).toAlgHom a = tm 𝓑 𝓐 1 a := rfl
 
-theorem tensorHomLin_tm {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (b : B) (a : A) :
-    tensorHomLin φ 𝓐 (tm 𝓑 𝓐 b a) = tm 𝓑' 𝓐 (φ.toAlgHom b) a := by
+namespace CdgaHom
+
+section Lift
+
+variable {C : Type*} [Ring C] [Algebra k C] {𝓒 : Cdga k C} (φ : CdgaHom 𝓑 𝓒) (ψ : CdgaHom 𝓐 𝓒)
+
+/-- The homomorphism of algebras `b ⊗ a ↦ φ b * ψ a`. It is multiplicative because `𝓒` is
+commutative in the graded sense. -/
+noncomputable def tensorLiftAlg : TAlg 𝓑 𝓐 →ₐ[k] C :=
+  GradedTensorProduct.lift 𝓑.gr 𝓐.gr φ.toAlgHom ψ.toAlgHom fun i j b a ↦ by
+    have h := 𝓒.comm (φ.map_mem b.2) (ψ.map_mem a.2)
+    rwa [mul_comm i j] at h
+
+theorem tensorLiftAlg_tm (b : B) (a : A) :
+    algHomLin (tensorLiftAlg φ ψ) (tm 𝓑 𝓐 b a) = φ.toAlgHom b * ψ.toAlgHom a := rfl
+
+/-- **The homomorphism `b ⊗ a ↦ φ b * ψ a`** from the tensor product `𝓑 ⊗ 𝓐` to a
+graded-commutative dg algebra `𝓒`, for homomorphisms `φ` from `𝓑` to `𝓒` and `ψ` from `𝓐`
+to `𝓒`. -/
+noncomputable def tensorLift : CdgaHom (𝓑.tensor 𝓐) 𝓒 where
+  toAlgHom := tensorLiftAlg φ ψ
+  map_mem {m _} hx := map_mem_of_mem_tensorGr (algHomLin (tensorLiftAlg φ ψ)) (𝓒.gr m)
+    (fun i j hij b hb a ha ↦ by
+      rw [tensorLiftAlg_tm, ← hij]
+      exact SetLike.mul_mem_graded (φ.map_mem hb) (ψ.map_mem ha)) hx
+  map_d := LinearMap.congr_fun (f := algHomLin (tensorLiftAlg φ ψ) ∘ₗ tensorD 𝓑 𝓐)
+    (g := 𝓒.d ∘ₗ algHomLin (tensorLiftAlg φ ψ)) (tm_ext fun i j b hb a ha ↦ by
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, tensorD_tm hb, map_add, map_units_smul,
+        tensorLiftAlg_tm, tensorLiftAlg_tm, tensorLiftAlg_tm, 𝓒.d_mul (φ.map_mem hb), φ.map_d,
+        ψ.map_d])
+
+theorem tensorLift_tm (b : B) (a : A) :
+    (tensorLift φ ψ).toAlgHom (tm 𝓑 𝓐 b a) = φ.toAlgHom b * ψ.toAlgHom a := rfl
+
+end Lift
+
+/-- The homomorphism `b ⊗ a ↦ φ b ⊗ a`. -/
+noncomputable def tensor {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (𝓐 : Cdga k A) :
+    CdgaHom (𝓑.tensor 𝓐) (𝓑'.tensor 𝓐) := tensorLift ((inclB 𝓑' 𝓐).comp φ) (inclA 𝓑' 𝓐)
+
+theorem tensor_tm {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (b : B) (a : A) :
+    (φ.tensor 𝓐).toAlgHom (tm 𝓑 𝓐 b a) = tm 𝓑' 𝓐 (φ.toAlgHom b) a := by
   change tm 𝓑' 𝓐 (φ.toAlgHom b) 1 * tm 𝓑' 𝓐 1 a = _
   rw [tm_mul_tm SetLike.GradedOne.one_mem SetLike.GradedOne.one_mem, mul_zero,
     Int.negOnePow_zero, one_smul, mul_one, one_mul]
 
-theorem tensorHomLin_mem {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') {m : ℤ} {x : TAlg 𝓑 𝓐}
-    (hx : x ∈ tensorGr 𝓑 𝓐 m) : tensorHomLin φ 𝓐 x ∈ tensorGr 𝓑' 𝓐 m := by
-  refine map_mem_of_mem_tensorGr _ _ (fun i j hij b hb a ha ↦ ?_) hx
-  rw [tensorHomLin_tm]
-  exact tm_mem_tensorGr 𝓑' 𝓐 hij (φ.map_mem hb) ha
-
-theorem tensorHomLin_d {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (x : TAlg 𝓑 𝓐) :
-    tensorHomLin φ 𝓐 (tensorD 𝓑 𝓐 x) = tensorD 𝓑' 𝓐 (tensorHomLin φ 𝓐 x) := by
-  refine LinearMap.congr_fun (f := tensorHomLin φ 𝓐 ∘ₗ tensorD 𝓑 𝓐)
-    (g := tensorD 𝓑' 𝓐 ∘ₗ tensorHomLin φ 𝓐) (tm_ext fun i j b hb a ha ↦ ?_) x
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, tensorD_tm hb, map_add, map_units_smul,
-    tensorHomLin_tm, tensorHomLin_tm, tensorHomLin_tm, tensorD_tm (φ.map_mem hb), φ.map_d]
-
-/-- The homomorphism `b ⊗ a ↦ φ b ⊗ a`. -/
-noncomputable def CdgaHom.tensor {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (𝓐 : Cdga k A) :
-    CdgaHom (𝓑.tensor 𝓐) (𝓑'.tensor 𝓐) where
-  toAlgHom := GradedTensorProduct.lift 𝓑.gr 𝓐.gr
-    ((GradedTensorProduct.includeLeft 𝓑'.gr 𝓐.gr).comp φ.toAlgHom)
-    (GradedTensorProduct.includeRight 𝓑'.gr 𝓐.gr)
-    (fun _ _ b a ↦ includeLeft_mul_includeRight (φ.map_mem b.2) a.2)
-  map_mem hx := tensorHomLin_mem φ hx
-  map_d x := tensorHomLin_d φ x
-
-theorem CdgaHom.tensor_tm {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (b : B) (a : A) :
-    (φ.tensor 𝓐).toAlgHom (tm 𝓑 𝓐 b a) = tm 𝓑' 𝓐 (φ.toAlgHom b) a :=
-  tensorHomLin_tm φ b a
+end CdgaHom
 
 end Alg
 
@@ -709,11 +716,12 @@ theorem bmap_mem {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (i : ℤ) (x : TM
 theorem bmap_smul {𝓑' : Cdga k B'} (φ : CdgaHom 𝓑 𝓑') (a : TAlg 𝓑 𝓐) (x : TMod 𝓑 𝓦) :
     bmap 𝓦 φ (a • x) = (φ.tensor 𝓐).toAlgHom a • bmap 𝓦 φ x := by
   have h : (tensorSmulL 𝓑 𝓦).compr₂ (bmap 𝓦 φ) =
-      (tensorSmulL 𝓑' 𝓦 ∘ₗ tensorHomLin φ 𝓐).compl₂ (bmap 𝓦 φ) :=
+      (tensorSmulL 𝓑' 𝓦 ∘ₗ algHomLin (φ.tensor 𝓐).toAlgHom).compl₂ (bmap 𝓦 φ) :=
     tm_tmk_ext fun i j i' j' b hb a ha b' hb' x hx ↦ by
-      rw [LinearMap.compr₂_apply, LinearMap.compl₂_apply, LinearMap.comp_apply, tensorSmulL_apply,
-        tensorSmulL_apply, bmap_tmk, tensorHomLin_tm, tm_smul_tmk ha hb',
-        tm_smul_tmk ha (φ.map_mem hb'), map_units_smul, bmap_tmk, map_mul]
+      change bmap 𝓦 φ (tm 𝓑 𝓐 b a • tmk 𝓑 𝓦 b' x) =
+        (φ.tensor 𝓐).toAlgHom (tm 𝓑 𝓐 b a) • bmap 𝓦 φ (tmk 𝓑 𝓦 b' x)
+      rw [φ.tensor_tm, bmap_tmk, tm_smul_tmk ha hb', tm_smul_tmk ha (φ.map_mem hb'),
+        map_units_smul, bmap_tmk, map_mul]
   exact LinearMap.congr_fun (LinearMap.congr_fun h a) x
 
 theorem bmap_d {𝓑' : Cdga k B'} (𝓦 : DGModule 𝓐 W) (φ : CdgaHom 𝓑 𝓑')

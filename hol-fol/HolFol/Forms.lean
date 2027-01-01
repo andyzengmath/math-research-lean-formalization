@@ -16,6 +16,10 @@ square of `dtᵢ` need not be zero in this algebra; the applications are over a 
 characteristic zero. A map `f` of the vertices induces the pullback of forms with `tᵢ ↦ ∑ t_l`,
 where `l` runs over the vertices with `f l = i`.
 
+The forms on `Δ ^ n` have a universal property (`HolFol.existsUnique_formHom`): a homomorphism of dg
+algebras from the forms on `Δ ^ n` to a commutative dg algebra `𝓑` is the same as a family of
+elements of degree zero of `𝓑`, one for each vertex, with the sum `1`.
+
 The main result is the extension property `HolFol.exists_form_extension`: compatible forms on the
 faces of a simplex, with coefficients in any module, extend to the simplex.
 -/
@@ -273,25 +277,28 @@ theorem formHom_ext {B : Type*} [Ring B] [Algebra k B] {𝓑 : Cdga k B} {n : �
   simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply] at hx hc ⊢
   rw [map_mul, map_mul, hx, hc]
 
-/-- The pullback of forms along a map of the vertices. -/
-theorem exists_formMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
-    ∃ φ : CdgaHom (formCdga k n) (formCdga k m),
-      ∀ i, φ.toAlgHom (coordForm k n i) = ∑ l with f l = i, coordForm k m l := by
-  let T (i : Fin (n + 1)) : Form k m := ∑ l with f l = i, coordForm k m l
-  have hT (i) : T i ∈ (formCdga k m).gr 0 := sum_mem fun l _ ↦ coordForm_mem k m l
-  have hsum : ∑ i, T i = 1 := by
-    rw [← sum_coordForm k m]
-    exact Finset.sum_fiberwise _ _ _
-  let A : (Fin n → k) →ₗ[k] Form k m := Fintype.linearCombination k fun j ↦ T j.succ
-  have hA (u) : A u ∈ (formCdga k m).gr 0 := by
+variable {k} in
+/-- **The universal property of the polynomial forms on a simplex.** Let `T i` be elements of degree
+zero of a commutative dg algebra `𝓑`, one for each vertex `i` of the simplex `Δ^n`, with the
+sum `1`. Then there is exactly one homomorphism of dg algebras from the polynomial forms on `Δ^n` to
+`𝓑` which sends the barycentric coordinate of the vertex `i` to `T i`.
+
+The pullback `HolFol.formMap` of polynomial forms along a map `f` of the vertices is the special
+case where `𝓑` is the algebra of the polynomial forms on another simplex, and `T i` is the sum of
+the barycentric coordinates of the vertices `l` with `f l = i`. -/
+theorem existsUnique_formHom {B : Type*} [Ring B] [Algebra k B] (𝓑 : Cdga k B) {n : ℕ}
+    (T : Fin (n + 1) → B) (hT : ∀ i, T i ∈ 𝓑.gr 0) (hsum : ∑ i, T i = 1) :
+    ∃! φ : CdgaHom (formCdga k n) 𝓑, ∀ i, φ.toAlgHom (coordForm k n i) = T i := by
+  let A : (Fin n → k) →ₗ[k] B := Fintype.linearCombination k fun j ↦ T j.succ
+  have hA (u) : A u ∈ 𝓑.gr 0 := by
     rw [Fintype.linearCombination_apply]
     exact sum_mem fun j _ ↦ Submodule.smul_mem _ _ (hT _)
   have hA1 (j) : A (Pi.single j 1) = T j.succ := by
     rw [Fintype.linearCombination_apply_single, one_smul]
-  let L : FormLetter k n →ₗ[k] Form k m := A ∘ₗ LinearMap.fst k _ _ +
-    (formCdga k m).d ∘ₗ A ∘ₗ LinearMap.snd k _ _
-  have hL (x) : L x = A x.1 + (formCdga k m).d (A x.2) := rfl
-  have hLm {i : ℤ} {x} (hx : x ∈ formGr k n i) : L x ∈ (formCdga k m).gr i := by
+  -- the map on the letters `t_j` and `dt_j`
+  let L : FormLetter k n →ₗ[k] B := A ∘ₗ LinearMap.fst k _ _ + 𝓑.d ∘ₗ A ∘ₗ LinearMap.snd k _ _
+  have hL (x) : L x = A x.1 + 𝓑.d (A x.2) := rfl
+  have hLm {i : ℤ} {x} (hx : x ∈ formGr k n i) : L x ∈ 𝓑.gr i := by
     rw [hL]
     by_cases h0 : i = 0
     · subst h0
@@ -300,20 +307,27 @@ theorem exists_formMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
     by_cases h1 : i = 1
     · subst h1
       rw [(mem_formGr_one k).1 hx, map_zero, zero_add]
-      exact (formCdga k m).d_mem (hA _)
+      exact 𝓑.d_mem (hA _)
     · rw [eq_zero_of_mem_formGr k h0 h1 hx]
       simp
-  have hLd (x) : L (formD k n x) = (formCdga k m).d (L x) := by
-    rw [hL, hL, map_add, (formCdga k m).d_d, add_zero]
+  have hLd (x) : L (formD k n x) = 𝓑.d (L x) := by
+    rw [hL, hL, map_add, 𝓑.d_d, add_zero]
     change A 0 + _ = _
     rw [map_zero, zero_add]
     rfl
-  let φ : Form k n →ₐ[k] Form k m :=
-    lift L fun i j x hx y hy ↦ (formCdga k m).comm (hLm hx) (hLm hy)
+  let φ : Form k n →ₐ[k] B := lift L fun i j x hx y hy ↦ 𝓑.comm (hLm hx) (hLm hy)
   have hφ (x) : φ (ι (formGr k n) x) = L x := lift_ι _ _ _
   have hφs (j : Fin n) : φ (coordForm k n j.succ) = T j.succ := by
     rw [coordForm_succ, hφ, hL, hA1, map_zero, map_zero, add_zero]
-  refine ⟨⟨φ, ?_, ?_⟩, ?_⟩
+  have hφT (i) : φ (coordForm k n i) = T i := by
+    induction i using Fin.cases with
+    | zero =>
+      have h := congr_arg φ (sum_coordForm k n)
+      rw [map_one, map_sum, ← hsum, Fin.sum_univ_succ, Fin.sum_univ_succ] at h
+      simp only [hφs] at h
+      exact add_right_cancel h
+    | succ j => exact hφs j
+  refine ⟨⟨φ, ?_, ?_⟩, hφT, fun ψ hψ ↦ formHom_ext k fun i ↦ (hψ i).trans (hφT i).symm⟩
   · intro i c hc
     induction hc using Submodule.span_induction with
     | zero => rw [map_zero]; exact zero_mem _
@@ -323,27 +337,26 @@ theorem exists_formMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
       obtain ⟨l, hl, rfl⟩ := h
       simp only [List.map_id']
       induction hl with
-      | one => rw [map_one]; exact one_mem_wt _
+      | one => rw [map_one]; exact SetLike.GradedOne.one_mem
       | cons hx _ ih =>
         rw [map_mul, hφ, List.sum_cons]
-        exact mul_mem_wt _ (hLm hx) ih
+        exact SetLike.mul_mem_graded (hLm hx) ih
   · refine LinearMap.congr_fun (f := φ.toLinearMap ∘ₗ der (formD k n))
-      (g := (formCdga k m).d ∘ₗ φ.toLinearMap) (hom_ext ?_ fun i x hx c hc ↦ ?_)
+      (g := 𝓑.d ∘ₗ φ.toLinearMap) (hom_ext ?_ fun i x hx c hc ↦ ?_)
     · simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, map_one, der_one, map_zero]
-      exact (der_one _).symm
+      exact 𝓑.d_one.symm
     · simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply] at hc ⊢
       rw [der_ι_mul (isHomog_formD k n) hx, map_add, ← AlgHom.toLinearMap_apply φ (_ • _),
         map_units_smul, AlgHom.toLinearMap_apply, map_mul, map_mul, map_mul, hφ, hφ, hLd, hc,
-        (formCdga k m).d_mul (hLm hx), one_mul]
-  · intro i
-    change φ _ = T i
-    induction i using Fin.cases with
-    | zero =>
-      have h := congr_arg φ (sum_coordForm k n)
-      rw [map_one, map_sum, ← hsum, Fin.sum_univ_succ, Fin.sum_univ_succ] at h
-      simp only [hφs] at h
-      exact add_right_cancel h
-    | succ j => exact hφs j
+        𝓑.d_mul (hLm hx), one_mul]
+
+/-- The pullback of forms along a map of the vertices. -/
+theorem exists_formMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
+    ∃ φ : CdgaHom (formCdga k n) (formCdga k m),
+      ∀ i, φ.toAlgHom (coordForm k n i) = ∑ l with f l = i, coordForm k m l :=
+  (existsUnique_formHom (formCdga k m) (fun i ↦ ∑ l with f l = i, coordForm k m l)
+    (fun _ ↦ sum_mem fun l _ ↦ coordForm_mem k m l)
+    ((Finset.sum_fiberwise _ _ _).trans (sum_coordForm k m))).exists
 
 /-- The pullback of forms along a map `f` of the vertices. It is the unique homomorphism of dg
 algebras which maps the coordinate `tᵢ` to the sum of the coordinates `t_l` with `f l = i`. -/
