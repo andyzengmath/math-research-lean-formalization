@@ -23,10 +23,10 @@ The [proof guide](../README.md) describes the current state.
 
 | Source | Errata | Deviations |
 | --- | ---: | ---: |
-| Global resolutions, December 2026 | 0 | 7 |
+| Global resolutions, December 2026 | 0 | 8 |
 | Homotopy theory, September 9, 2026 | 0 | 2 |
 | Affine integration, September 10, 2026 | 0 | 2 |
-| Total | 0 | 11 |
+| Total | 0 | 12 |
 
 Declaration names below start inside `GlobalResolutions`.
 
@@ -52,17 +52,40 @@ None reported.
    identifications in the [comparison](../README.md#matching-over-a-common-anchor).
    Later versions prove [Theorem
    5.2](../GlobalResolutions/GeometricResolutions.lean) for geometric
-   resolutions over a commutative algebra. They also prove Proposition 3.5 and
+   resolutions over a commutative algebra. They also prove Proposition 3.3 and
    Theorem 3.9 in the [HolFol
    package](../../hol-fol/HolFol/StrictLocalization.lean), with the
    ordinary localization in place of the localization as an ∞-category.
+   [Lemma 3.10](../GlobalResolutions/SignedTransport.lean) and the comparison
+   of the [L∞-algebroids of Section
+   2](../GlobalResolutions/HomologicalAlgebroids.lean) and of the
+   [∞-morphisms of Section
+   3.1](../GlobalResolutions/HomologicalMorphisms.lean) with those of HolFol
+   are proved for modules in nonnegative degrees over a commutative real
+   algebra without a differential.
 3. **Sections 4 and 5.** [Integration.enriched](../GlobalResolutions/EnrichedAction.lean)
    works at one test object with a functor on real simplices.
    Later versions construct full smooth integration as a
    [functor](../GlobalResolutions/CochainIntegration.lean) from the
-   L∞-algebroids over the smooth functions to simplicial sheaves. The
-   simplicial functor of Theorem 5.3, descent and the localization as an
-   ∞-category still require proofs.
+   L∞-algebroids over the smooth functions to simplicial sheaves. They
+   prove [Theorem 5.3](../GlobalResolutions/SimplicialIntegration.lean) and
+   the homotopy invariance of Int in
+   [Theorem 4.5](../GlobalResolutions/IntegrationInvariance.lean) for
+   L∞-algebroids with modules over the smooth functions. For Lemma 4.4 and
+   Theorem 4.5 single homotopies with polynomial coefficients are sufficient,
+   because the mapping spaces are Kan complexes. Of Section 4.2 they prove
+   the statements on germ points, [matching
+   objects](../GlobalResolutions/MatchingObjects.lean) and [local
+   fibrations](../GlobalResolutions/LocalFibrations.lean). The axioms of a
+   category of fibrant objects in Theorem 4.2 are proved for [Kan
+   complexes](../GlobalResolutions/KanComplexes.lean) and for the categories
+   that are detected by functors to Kan complexes. The parts of Proposition
+   4.7 and Theorem 4.8 that hold for an arbitrary category of fibrant objects
+   are in the file on [fibrant
+   slices](../GlobalResolutions/FibrantSlices.lean). That the locally Kan
+   simplicial sheaves satisfy these axioms, the internal Kan replacement,
+   descent and the localization of these categories as an ∞-category still
+   require proofs.
 4. **Theorem 6.1.** [Time transport](../GlobalResolutions/LinearTransport.lean)
    uses a fixed Banach algebra. The [cylinder](../GlobalResolutions/Cylinder.lean)
    uses continuous linear differentials. Applying these arguments to
@@ -82,7 +105,10 @@ None reported.
    category](../GlobalResolutions/SheafifiedRepresentations.lean) of Section
    7.3. Homotopy invariance is proved there for given homotopies relative to
    the constant simplices. For the Hom-sheafified category they also have to
-   preserve the base maps. The rank of a bundle in each degree is constant.
+   preserve the base maps. [Corollaries 8.4 and
+   8.5](../GlobalResolutions/IntegrationInvariance.lean) construct these
+   homotopies for weak equivalences of L∞-algebroids. The rank of a bundle in
+   each degree is constant.
    The paper also admits ranks that depend on the component of the manifold.
 6. **Section 7.2 and Lemma 9.5.** The [framed equations](../GlobalResolutions/BarFramedEquations.lean)
    use a common graded frame and joint smooth extensions. Lean extends the
@@ -107,6 +133,13 @@ None reported.
    normalization, the invertibility of the vertical transport and the
    coderivation identity of the source are hypotheses. The functors of
    Theorem 9.7 and the statement on a pointed $H$ still require proofs.
+8. **Lemma 10.1 and Corollary 10.2.** These results were added later. The
+   [resolutions by vector bundles](../GlobalResolutions/BundleResolutions.lean)
+   have bundles of constant rank. The paper also admits ranks that depend on
+   the component of the manifold. For constant ranks the hypothesis that the
+   manifold is compact or that the bundles are pulled back from a compact
+   manifold is not needed. Of Corollary 10.2 the statements on the
+   integration diagram and on coefficient integration still require proofs.
 
 ## Homotopy Theory of L∞-Algebroids and Higher Smooth Groupoids
 

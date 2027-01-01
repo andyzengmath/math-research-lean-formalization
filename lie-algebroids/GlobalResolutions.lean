@@ -141,6 +141,8 @@ public import GlobalResolutions.BundleCochains
 public import GlobalResolutions.BundleFrames
 public import GlobalResolutions.BundleMatrices
 public import GlobalResolutions.BundlePrism
+public import GlobalResolutions.BundleResolutions
+public import GlobalResolutions.BundleSections
 public import GlobalResolutions.DGCategory
 public import GlobalResolutions.DGPresheaf
 public import GlobalResolutions.FiberComplex
@@ -151,6 +153,7 @@ public import GlobalResolutions.PresheafMapping
 public import GlobalResolutions.PresheafMappingOver
 public import GlobalResolutions.RestrictedRepresentations
 public import GlobalResolutions.RestrictedSimplices
+public import GlobalResolutions.SectionExactness
 public import GlobalResolutions.SheafCochains
 public import GlobalResolutions.SheafPrism
 public import GlobalResolutions.SheafRepresentations
@@ -160,6 +163,16 @@ public import GlobalResolutions.SheafifiedRepresentations
 public import GlobalResolutions.SheafifiedSections
 public import GlobalResolutions.SimplicialPresheaves
 public import GlobalResolutions.SimplicialSheaves
+public import GlobalResolutions.GermPoints
+public import GlobalResolutions.SimplicialStalks
+public import GlobalResolutions.MatchingObjects
+public import GlobalResolutions.SheafCotensors
+public import GlobalResolutions.SheafEx
+public import GlobalResolutions.LocalFibrations
+public import GlobalResolutions.LocalFibrationClosure
+public import GlobalResolutions.SectionwiseFunctors
+public import GlobalResolutions.SheafHomotopies
+public import GlobalResolutions.SheafProducts
 public import GlobalResolutions.SmoothFormCdga
 public import GlobalResolutions.CochainSimplex
 public import GlobalResolutions.CochainSimplexGluing
@@ -172,13 +185,40 @@ public import GlobalResolutions.CochainSplit
 public import GlobalResolutions.CochainBrackets
 public import GlobalResolutions.CochainFields
 public import GlobalResolutions.CochainComparison
+public import GlobalResolutions.FamilyIntegration
+public import GlobalResolutions.SheafMapping
+public import GlobalResolutions.SheafCopower
+public import GlobalResolutions.SimplicialIntegration
+public import GlobalResolutions.RelativeEquivalences
+public import GlobalResolutions.IntegrationInvariance
+public import GlobalResolutions.SmoothFunctionDerivations
+public import GlobalResolutions.ManifoldImmersions
+public import GlobalResolutions.TangentIntegration
+public import GlobalResolutions.IntegrationExamples
+public import GlobalResolutions.LocalHornFillers
+public import GlobalResolutions.IntegrationFibrations
+public import GlobalResolutions.SingularFoliations
+public import GlobalResolutions.HomologicalAlgebroids
+public import GlobalResolutions.HomologicalTaylorMaps
+public import GlobalResolutions.HomologicalMorphisms
+public import GlobalResolutions.HomologicalStrictMorphisms
+public import GlobalResolutions.HomologicalCategory
+public import GlobalResolutions.SignedTransport
 public import GlobalResolutions.SmoothSimplices
 public import GlobalResolutions.SmoothBundleMaps
 public import GlobalResolutions.TrivialRepresentation
+public import GlobalResolutions.FibrantObjects
+public import GlobalResolutions.FibrantSlices
 public import GlobalResolutions.FiniteAnchor
 public import GlobalResolutions.CellComparison
 public import GlobalResolutions.Convention
+public import GlobalResolutions.CylinderLifting
 public import GlobalResolutions.EdgeKernel
+public import GlobalResolutions.ExAnodyne
+public import GlobalResolutions.ExFaceMaps
+public import GlobalResolutions.ExFunctor
+public import GlobalResolutions.ExHorns
+public import GlobalResolutions.ExInfinity
 public import GlobalResolutions.FormEstimates
 public import GlobalResolutions.FormWordProducts
 public import GlobalResolutions.GeometricResolutions
@@ -188,6 +228,9 @@ public import GlobalResolutions.BarLetters
 public import GlobalResolutions.HigherPrism
 public import GlobalResolutions.HigherPrismDegenerate
 public import GlobalResolutions.HigherPrismEdge
+public import GlobalResolutions.InfinityLocalizations
+public import GlobalResolutions.KanComplexes
+public import GlobalResolutions.KanFibrations
 public import GlobalResolutions.KernelSeries
 public import GlobalResolutions.LinearComparison
 public import GlobalResolutions.LinearTransport
@@ -196,23 +239,29 @@ public import GlobalResolutions.PolynomialCoordinates
 public import GlobalResolutions.PolynomialPoint
 public import GlobalResolutions.ProjectiveLifting
 public import GlobalResolutions.QuasiIsoCriteria
+public import GlobalResolutions.RealLineDerivations
 public import GlobalResolutions.ResolutionCoefficients
 public import GlobalResolutions.RingComparison
 public import GlobalResolutions.ShufflePaths
 public import GlobalResolutions.ShuffleSums
 public import GlobalResolutions.SliceTensor
+public import GlobalResolutions.StalkwiseFibrantObjects
 public import GlobalResolutions.TwistCharts
 public import GlobalResolutions.TwistExpansion
 public import GlobalResolutions.TwistFramed
 public import GlobalResolutions.TwistRawDerivative
+public import GlobalResolutions.UnpointedCylinder
+public import GlobalResolutions.VectorFieldDerivations
 public import GlobalResolutions.VertexInverse
+public import GlobalResolutions.WeakHomotopyEquivalences
 public import GlobalResolutions.ZeroFormSlot
 
 /-!
 # Global algebroid resolutions
 
 Formal results for smooth anchors, the affine resolution, its strict nerve
-and scalar cohomology, comparison of resolutions, enriched evaluation, transport,
-normalized cochains and smooth coefficient integration.
+and scalar cohomology, comparison of resolutions, resolutions of singular
+foliations by vector bundles, enriched evaluation, transport, normalized
+cochains and smooth coefficient integration.
 See the statement guide in README.md for hypotheses and scope.
 -/

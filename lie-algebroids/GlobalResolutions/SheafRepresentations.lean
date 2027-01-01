@@ -29,9 +29,9 @@ quasi-equivalence `f^*` of the dg categories of representations up to homotopy.
 
 The hypotheses are homotopies of simplicial presheaves. Theorem 5.2, see
 `GlobalResolutions.coherent_geometric_resolutions`, gives edges in the mapping spaces of
-`L∞`-morphisms. To obtain the homotopies from these edges one needs full smooth integration as a
-simplicial functor to simplicial presheaves over `M` (Theorem 5.3). This functor is not constructed
-here, and Corollaries 8.4 and 8.5 are not proved.
+`L∞`-morphisms. Full smooth integration is a simplicial functor (Theorem 5.3, see
+`GlobalResolutions.SimplicialIntegration`), so it sends these edges to homotopies over `M`. In this
+way Corollaries 8.4 and 8.5 are proved in `GlobalResolutions.IntegrationInvariance`.
 
 ## Main definitions
 

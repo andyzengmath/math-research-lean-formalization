@@ -28,10 +28,11 @@ simplicial functors with the values `S X` on objects.
 
 In Theorem 5.3 of the paper `𝒢` is a simplicial category of `L∞`-algebroids over `M`, `S X` is the
 full smooth integration of `X`, and `σ · K` is the value of the family `K` of `L∞`-morphisms on `σ`,
-where the parameters of the family are the coordinates of the simplex. This file does not construct
-this action, and so it does not prove Theorem 5.3. In the paper the target of the simplicial functor
-is the simplicial category of the simplicial sheaves, and its mapping spaces contain all maps. Here
-the mapping spaces contain only the maps over `B`, see also `GlobalResolutions.PresheafMapping`.
+where the parameters of the family are the coordinates of the simplex. This action is constructed in
+`GlobalResolutions.SimplicialIntegration` (`integrationAction`), which proves Theorem 5.3. In the
+paper the target of the simplicial functor is the simplicial category of the simplicial sheaves, and
+its mapping spaces contain all maps. Here the mapping spaces contain only the maps over `B`, see
+also `GlobalResolutions.PresheafMapping`.
 
 Let `F` be a functor from `𝒢` to the simplicial presheaves over `B`, and let an action on the
 simplicial presheaves `F X` extend `F`, which means that the degenerate simplices at a morphism `f`
@@ -403,9 +404,9 @@ private theorem exists_relativeHomotopies (hF : A.Extends F) (hr : A.IsRelative)
 `f : X ⟶ Y` of `𝒢` has an inverse up to edges, then the pull-back along `F(f)` is a
 quasi-equivalence from the dg category of the representations up to homotopy of `F Y` to that of
 `F X`. For full smooth integration, Corollaries 8.4 and 8.5 of the paper assert this for the weak
-equivalences of geometric `L∞`-algebroids and for the morphisms of geometric resolutions. Here the
-action and the inverse of `f` up to single edges are hypotheses, and the complexes of morphisms are
-not sheafified over `M`. -/
+equivalences of geometric `L∞`-algebroids and for the morphisms of geometric resolutions; they are
+proved in `GlobalResolutions.IntegrationInvariance`. Here the action and the inverse of `f` up to
+single edges are hypotheses, and the complexes of morphisms are not sheafified over `M`. -/
 theorem isQuasiEquivalence_pullback (hF : A.Extends F) (hr : A.IsRelative)
     (hf : HasInverseEdges f) :
     (SheafRep.pullbackFunctor.{u, v} (F.map f).left).IsQuasiEquivalence := by
@@ -446,8 +447,9 @@ and from `F(g) ∘ F(f)` to the identity of `F X`, and both homotopies preserve 
 particular `F(f)` is a homotopy equivalence of simplicial sets over each open set `U`, with an
 inverse and homotopies which are natural in `U`. If `F` is full smooth integration and `f` is a weak
 equivalence of geometric `L∞`-algebroids, then this is the first assertion of Theorem 4.5 of the
-paper. There the inverse of a weak equivalence, up to finite chains of edges, comes from Theorem
-3.9. Here the action and the inverse of `f` up to single edges are hypotheses. -/
+paper, see `exists_homotopyInverse_integrationMap` in `GlobalResolutions.IntegrationInvariance`. In
+the paper the inverse of a weak equivalence, up to finite chains of edges, comes from Theorem 3.9.
+Here the action and the inverse of `f` up to single edges are hypotheses. -/
 theorem exists_homotopyInverse (hF : A.Extends F) (hr : A.IsRelative) (hf : HasInverseEdges f) :
     ∃ g : Y ⟶ X,
       (∃ h : RelativeHomotopy (F.map g ≫ F.map f).left (𝟙 (F.obj Y) : F.obj Y ⟶ F.obj Y).left,

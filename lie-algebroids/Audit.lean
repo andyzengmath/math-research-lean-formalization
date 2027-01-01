@@ -459,6 +459,24 @@ run_cmd do
 #check GlobalResolutions.coherent_geometric_resolutions
 #print axioms GlobalResolutions.coherent_geometric_resolutions
 
+#check GlobalResolutions.vectorFieldEquiv
+#print axioms GlobalResolutions.vectorFieldEquiv
+
+#check GlobalResolutions.IsBundleResolution.finite_projective_resolution
+#print axioms GlobalResolutions.IsBundleResolution.finite_projective_resolution
+
+#check GlobalResolutions.finite_projective_resolution_of_isSheafMap
+#print axioms GlobalResolutions.finite_projective_resolution_of_isSheafMap
+
+#check GlobalResolutions.IsBundleResolution.exists_geometricResolution
+#print axioms GlobalResolutions.IsBundleResolution.exists_geometricResolution
+
+#check GlobalResolutions.IsBundleResolution.coherent_geometric_resolutions
+#print axioms GlobalResolutions.IsBundleResolution.coherent_geometric_resolutions
+
+#check GlobalResolutions.SingularFoliation.isQuasiEquivalence_cePull
+#print axioms GlobalResolutions.SingularFoliation.isQuasiEquivalence_cePull
+
 #check GlobalResolutions.Relative.field_splitting
 #print axioms GlobalResolutions.Relative.field_splitting
 
@@ -12018,6 +12036,231 @@ run_cmd do
 #check GlobalResolutions.integrationIso
 #print axioms GlobalResolutions.integrationIso
 
+#check GlobalResolutions.simplicialIntegration
+#print axioms GlobalResolutions.simplicialIntegration
+
+#check GlobalResolutions.geometricIntegration
+#print axioms GlobalResolutions.geometricIntegration
+
+#check GlobalResolutions.geometricIntegration_value_map
+#print axioms GlobalResolutions.geometricIntegration_value_map
+
+#check GlobalResolutions.geometricIntegration_sheafMappingEquiv
+#print axioms GlobalResolutions.geometricIntegration_sheafMappingEquiv
+
+#check GlobalResolutions.geometricIntegration_value_constant
+#print axioms GlobalResolutions.geometricIntegration_value_constant
+
+#check GlobalResolutions.SimplicialPresheaf.sheafMappingIso
+#print axioms GlobalResolutions.SimplicialPresheaf.sheafMappingIso
+
+#check GlobalResolutions.SimplicialPresheaf.sheafMappingEquiv_compose
+#print axioms GlobalResolutions.SimplicialPresheaf.sheafMappingEquiv_compose
+
+#check GlobalResolutions.exists_homotopyInverse_integrationMap
+#print axioms GlobalResolutions.exists_homotopyInverse_integrationMap
+
+#check GlobalResolutions.isHomotopyEquivOver_integrationMap_of_isGeometricResolution
+#print axioms GlobalResolutions.isHomotopyEquivOver_integrationMap_of_isGeometricResolution
+
+#check GlobalResolutions.isQuasiEquivalence_pullback_integrationMap
+#print axioms GlobalResolutions.isQuasiEquivalence_pullback_integrationMap
+
+#check GlobalResolutions.isQuasiEquivalence_pullback_integrationMap_of_isGeometricResolution
+#print axioms GlobalResolutions.isQuasiEquivalence_pullback_integrationMap_of_isGeometricResolution
+
+#check GlobalResolutions.SingularFoliation.isQuasiEquivalence_pullback_integrationMap
+#print axioms GlobalResolutions.SingularFoliation.isQuasiEquivalence_pullback_integrationMap
+
+#check GlobalResolutions.exists_separatesTangents
+#print axioms GlobalResolutions.exists_separatesTangents
+
+#check GlobalResolutions.integrationTangentIso
+#print axioms GlobalResolutions.integrationTangentIso
+
+#check GlobalResolutions.integrationConstantIso
+#print axioms GlobalResolutions.integrationConstantIso
+
+#check GlobalResolutions.exists_strict_not_fibration
+#print axioms GlobalResolutions.exists_strict_not_fibration
+
+#check GlobalResolutions.RealLine.bijective_smul_ddx
+#print axioms GlobalResolutions.RealLine.bijective_smul_ddx
+
+#check GlobalResolutions.RealLine.exists_unpointedCylinder
+#print axioms GlobalResolutions.RealLine.exists_unpointedCylinder
+
+#check GlobalResolutions.RealLine.exists_joinedByUnpointedCylinder_and_not_homotopic
+#print axioms GlobalResolutions.RealLine.exists_joinedByUnpointedCylinder_and_not_homotopic
+
+#check GlobalResolutions.SimplicialPresheaf.isLocalFibration_iff_fibration_stalk
+#print axioms GlobalResolutions.SimplicialPresheaf.isLocalFibration_iff_fibration_stalk
+
+#check GlobalResolutions.SimplicialPresheaf.isLocalFibration_iff_isLocallySurjective
+#print axioms GlobalResolutions.SimplicialPresheaf.isLocalFibration_iff_isLocallySurjective
+
+#check GlobalResolutions.not_isLocalFibration_replacement
+#print axioms GlobalResolutions.not_isLocalFibration_replacement
+
+#check GlobalResolutions.exists_isConnectiveFibration_not_isLocalFibration
+#print axioms GlobalResolutions.exists_isConnectiveFibration_not_isLocalFibration
+
+#check GlobalResolutions.Kernel.Bar.TestOpen.isConservativeFamilyOfPoints_germPoint
+#print axioms GlobalResolutions.Kernel.Bar.TestOpen.isConservativeFamilyOfPoints_germPoint
+
+#check GlobalResolutions.Kernel.Bar.TestOpen.epi_iff_exists_local_lift
+#print axioms GlobalResolutions.Kernel.Bar.TestOpen.epi_iff_exists_local_lift
+
+#check GlobalResolutions.SimplicialSheaf.isColimitStalkCocone
+#print axioms GlobalResolutions.SimplicialSheaf.isColimitStalkCocone
+
+#check GlobalResolutions.SimplicialSheaf.isLimitMatchingCone
+#print axioms GlobalResolutions.SimplicialSheaf.isLimitMatchingCone
+
+#check GlobalResolutions.SimplicialSheaf.exists_finCategory_matching_iso_lim
+#print axioms GlobalResolutions.SimplicialSheaf.exists_finCategory_matching_iso_lim
+
+#check GlobalResolutions.SimplicialSheaf.bijective_matchingFiber
+#print axioms GlobalResolutions.SimplicialSheaf.bijective_matchingFiber
+
+#check GlobalResolutions.SimplicialSheaf.cotensorStalkIso
+#print axioms GlobalResolutions.SimplicialSheaf.cotensorStalkIso
+
+#check GlobalResolutions.SimplicialSheaf.exStalkIso
+#print axioms GlobalResolutions.SimplicialSheaf.exStalkIso
+
+#check GlobalResolutions.SimplicialSheaf.local_lifting_tfae
+#print axioms GlobalResolutions.SimplicialSheaf.local_lifting_tfae
+
+#check GlobalResolutions.SimplicialSheaf.isLocalFibration_iff_epi_relativeHornMap
+#print axioms GlobalResolutions.SimplicialSheaf.isLocalFibration_iff_epi_relativeHornMap
+
+#check GlobalResolutions.SimplicialSheaf.isLocallyKan_iff_epi_hornMap
+#print axioms GlobalResolutions.SimplicialSheaf.isLocallyKan_iff_epi_hornMap
+
+#check GlobalResolutions.SimplicialSheaf.isLocalFibration_iff_sections
+#print axioms GlobalResolutions.SimplicialSheaf.isLocalFibration_iff_sections
+
+#check GlobalResolutions.SimplicialSheaf.isPullback_iff_stalk
+#print axioms GlobalResolutions.SimplicialSheaf.isPullback_iff_stalk
+
+#check GlobalResolutions.SimplicialSheaf.isLocalFibration_pullbackObjObj_π
+#print axioms GlobalResolutions.SimplicialSheaf.isLocalFibration_pullbackObjObj_π
+
+#check GlobalResolutions.SimplicialSheaf.sectionwiseStalkIso
+#print axioms GlobalResolutions.SimplicialSheaf.sectionwiseStalkIso
+
+#check GlobalResolutions.SimplicialSheaf.productHomEquiv_apply
+#print axioms GlobalResolutions.SimplicialSheaf.productHomEquiv_apply
+
+#check GlobalResolutions.SimplicialSheaf.nonempty_homotopy_stalk
+#print axioms GlobalResolutions.SimplicialSheaf.nonempty_homotopy_stalk
+
+#check GlobalResolutions.SimplicialPresheaf.nonempty_homotopy_stalk
+#print axioms GlobalResolutions.SimplicialPresheaf.nonempty_homotopy_stalk
+
+#check GlobalResolutions.SimplicialPresheaf.bijective_toSheafProduct_comp
+#print axioms GlobalResolutions.SimplicialPresheaf.bijective_toSheafProduct_comp
+
+#check GlobalResolutions.SimplicialPresheaf.mappingIsoSheafProduct
+#print axioms GlobalResolutions.SimplicialPresheaf.mappingIsoSheafProduct
+
+#check GlobalResolutions.SimplicialPresheaf.sheafMappingIsoProduct
+#print axioms GlobalResolutions.SimplicialPresheaf.sheafMappingIsoProduct
+
+#check GlobalResolutions.CategoryOfFibrantObjects.exists_factorization
+#print axioms GlobalResolutions.CategoryOfFibrantObjects.exists_factorization
+
+#check GlobalResolutions.CategoryOfFibrantObjects.of_functors
+#print axioms GlobalResolutions.CategoryOfFibrantObjects.of_functors
+
+#check GlobalResolutions.CategoryOfFibrantObjects.weakEquivalence_of_isPullback
+#print axioms GlobalResolutions.CategoryOfFibrantObjects.weakEquivalence_of_isPullback
+
+#check GlobalResolutions.FibrantSlice.categoryOfFibrantObjects
+#print axioms GlobalResolutions.FibrantSlice.categoryOfFibrantObjects
+
+#check GlobalResolutions.PathMap.isGood_verticalPathObject
+#print axioms GlobalResolutions.PathMap.isGood_verticalPathObject
+
+#check GlobalResolutions.mappingPathFunctor.weakEquivalence_map_iff
+#print axioms GlobalResolutions.mappingPathFunctor.weakEquivalence_map_iff
+
+#check GlobalResolutions.mappingPathFunctor.le_inverseImage_comp
+#print axioms GlobalResolutions.mappingPathFunctor.le_inverseImage_comp
+
+#check GlobalResolutions.FibrantSlice.isLocalizedEquivalence
+#print axioms GlobalResolutions.FibrantSlice.isLocalizedEquivalence
+
+#check GlobalResolutions.FibrantSlice.isInfinityLocalization_comp_iff
+#print axioms GlobalResolutions.FibrantSlice.isInfinityLocalization_comp_iff
+
+#check GlobalResolutions.FibrantSlice.exists_isMarkedHomotopyEquivalence
+#print axioms GlobalResolutions.FibrantSlice.exists_isMarkedHomotopyEquivalence
+
+#check GlobalResolutions.WeakHomotopy.isWeakHomotopyEquivalence_iff_isHomotopyEquivalence
+#print axioms GlobalResolutions.WeakHomotopy.isWeakHomotopyEquivalence_iff_isHomotopyEquivalence
+
+#check GlobalResolutions.WeakHomotopy.rlp_monomorphisms_iff_of_kanComplex
+#print axioms GlobalResolutions.WeakHomotopy.rlp_monomorphisms_iff_of_kanComplex
+
+#check GlobalResolutions.WeakHomotopy.relative_cotensor_rule
+#print axioms GlobalResolutions.WeakHomotopy.relative_cotensor_rule
+
+#check GlobalResolutions.WeakHomotopy.categoryOfFibrantObjects
+#print axioms GlobalResolutions.WeakHomotopy.categoryOfFibrantObjects
+
+#check GlobalResolutions.WeakHomotopy.isGood_verticalPathObject
+#print axioms GlobalResolutions.WeakHomotopy.isGood_verticalPathObject
+
+#check GlobalResolutions.WeakHomotopy.exists_isEmpty_mappingPathFunctor_iso
+#print axioms GlobalResolutions.WeakHomotopy.exists_isEmpty_mappingPathFunctor_iso
+
+#check GlobalResolutions.WeakHomotopy.IsDetectedBy.categoryOfFibrantObjects
+#print axioms GlobalResolutions.WeakHomotopy.IsDetectedBy.categoryOfFibrantObjects
+
+#check GlobalResolutions.WeakHomotopy.IsDetectedBy.isGood_verticalPathObject
+#print axioms GlobalResolutions.WeakHomotopy.IsDetectedBy.isGood_verticalPathObject
+
+#check GlobalResolutions.KanEx.exists_horn_filler
+#print axioms GlobalResolutions.KanEx.exists_horn_filler
+
+#check GlobalResolutions.KanEx.strongAnodyneExtensions_toEx
+#print axioms GlobalResolutions.KanEx.strongAnodyneExtensions_toEx
+
+#check GlobalResolutions.KanEx.kanComplex_exInfty
+#print axioms GlobalResolutions.KanEx.kanComplex_exInfty
+
+#check GlobalResolutions.KanEx.anodyneExtensions_toExInfty
+#print axioms GlobalResolutions.KanEx.anodyneExtensions_toExInfty
+
+#check GlobalResolutions.KanEx.preservesFiniteLimits_exInfty
+#print axioms GlobalResolutions.KanEx.preservesFiniteLimits_exInfty
+
+#check GlobalResolutions.KanEx.preservesFilteredColimits_exInfty
+#print axioms GlobalResolutions.KanEx.preservesFilteredColimits_exInfty
+
+#check GlobalResolutions.KanEx.toExInfty_app_zero_bijective
+#print axioms GlobalResolutions.KanEx.toExInfty_app_zero_bijective
+
+#check GlobalResolutions.KanEx.isIso_toExInfty_of_isConstant
+#print axioms GlobalResolutions.KanEx.isIso_toExInfty_of_isConstant
+
+#check GlobalResolutions.KanEx.exInftyHomotopy
+#print axioms GlobalResolutions.KanEx.exInftyHomotopy
+
+#check GlobalResolutions.KanEx.isHomotopyEquivalence_exInfty_map
+#print axioms GlobalResolutions.KanEx.isHomotopyEquivalence_exInfty_map
+
+#check GlobalResolutions.KanEx.isWeakHomotopyEquivalence_toExInfty
+#print axioms GlobalResolutions.KanEx.isWeakHomotopyEquivalence_toExInfty
+
+#check GlobalResolutions.KanEx.isWeakHomotopyEquivalence_exInfty_map_iff
+#print axioms GlobalResolutions.KanEx.isWeakHomotopyEquivalence_exInfty_map_iff
+
+#check GlobalResolutions.KanEx.isWeakHomotopyEquivalence_iff_isHomotopyEquivalence_exInfty_map
+#print axioms GlobalResolutions.KanEx.isWeakHomotopyEquivalence_iff_isHomotopyEquivalence_exInfty_map
+
 #check GlobalResolutions.SimplicialAction.functor
 #print axioms GlobalResolutions.SimplicialAction.functor
 
@@ -12038,3 +12281,27 @@ run_cmd do
 
 #check GlobalResolutions.HigherNaturality.edge_inverse_closed
 #print axioms GlobalResolutions.HigherNaturality.edge_inverse_closed
+#check GlobalResolutions.Kernel.CE.existsUnique_homologicalBrackets_partAnchor
+#print axioms GlobalResolutions.Kernel.CE.existsUnique_homologicalBrackets_partAnchor
+#check GlobalResolutions.Kernel.CE.existsUnique_taylorMaps_eq
+#print axioms GlobalResolutions.Kernel.CE.existsUnique_taylorMaps_eq
+#check GlobalResolutions.Kernel.CE.strictHomLawEquiv
+#print axioms GlobalResolutions.Kernel.CE.strictHomLawEquiv
+#check GlobalResolutions.Kernel.CE.HomologicalAlgebroid.connectiveEquivalence
+#print axioms GlobalResolutions.Kernel.CE.HomologicalAlgebroid.connectiveEquivalence
+#check GlobalResolutions.Kernel.CE.StrictHomologicalAlgebroid.strictEquivalence
+#print axioms GlobalResolutions.Kernel.CE.StrictHomologicalAlgebroid.strictEquivalence
+#check GlobalResolutions.Kernel.CE.algebroidLaw_signedBrackets
+#print axioms GlobalResolutions.Kernel.CE.algebroidLaw_signedBrackets
+#check GlobalResolutions.Kernel.CE.suspension_signedBrackets
+#print axioms GlobalResolutions.Kernel.CE.suspension_signedBrackets
+#check GlobalResolutions.Kernel.CE.suspension_differential_signedBrackets
+#print axioms GlobalResolutions.Kernel.CE.suspension_differential_signedBrackets
+#check GlobalResolutions.Kernel.CE.algebroidHomLaw_signedTaylorMaps
+#print axioms GlobalResolutions.Kernel.CE.algebroidHomLaw_signedTaylorMaps
+#check GlobalResolutions.Kernel.CE.suspension_signedTaylorMaps
+#print axioms GlobalResolutions.Kernel.CE.suspension_signedTaylorMaps
+#check GlobalResolutions.Kernel.CE.coalgebraMap_signedTaylorMaps
+#print axioms GlobalResolutions.Kernel.CE.coalgebraMap_signedTaylorMaps
+#check GlobalResolutions.Kernel.CE.signedTaylorMaps_eq_zero_iff
+#print axioms GlobalResolutions.Kernel.CE.signedTaylorMaps_eq_zero_iff

@@ -21,7 +21,8 @@ In Section 5.3 of the paper the mapping spaces are formed for simplicial sheaves
 with `Δ[n]` is the sheafification of the product here. So there a `p`-simplex of the product over
 `U` is a pair of a `p`-simplex of `S` over `U` and a locally constant map from `U` to the
 `p`-simplices of `Δ[n]`. If `T` is a sheaf, both products give the same maps to `T`, because a map
-to a sheaf extends uniquely to the sheafification. No gluing condition is used here. The simplicial
+to a sheaf extends uniquely to the sheafification. For simplicial sheaves `S` and `T` over `M` this
+is proved in `GlobalResolutions.SheafProducts`. No gluing condition is used here. The simplicial
 sheaves of the paper have no fixed map to `M`. Here the compatibility with the maps to `M` is a part
 of the definition, so the mapping spaces are simplicial subsets of those without this condition.
 

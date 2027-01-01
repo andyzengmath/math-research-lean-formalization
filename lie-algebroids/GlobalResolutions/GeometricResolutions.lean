@@ -126,8 +126,10 @@ theorem coherent_geometric_resolutions [Nonempty (GeometricResolution 𝔣)] :
   ⟨h.1, h.2.1, h.2.2, fun X Y _ f => X.property.1.comp_augmentation Y.property.1 f⟩
 
 /-- The case of the paper: `A` is the algebra of the smooth functions on a manifold `M`, and `𝔣` is
-a module of derivations of this algebra. For a finite-dimensional Hausdorff manifold these
-derivations are the vector fields on `M`; this is not proved here. -/
+a module of derivations of this algebra. On a finite-dimensional Hausdorff manifold without boundary
+these derivations are the vector fields on `M`, by `vectorFieldEquiv` in
+`GlobalResolutions.VectorFieldDerivations`. For the module `𝔣` of a singular foliation see
+`GlobalResolutions.BundleResolutions`. -/
 example {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
     (I : ModelWithCorners ℝ E H) [TopologicalSpace M] [ChartedSpace H M]
     (𝔣 : Submodule C^∞⟮I, M; ℝ⟯ (Derivation ℝ C^∞⟮I, M; ℝ⟯ C^∞⟮I, M; ℝ⟯))

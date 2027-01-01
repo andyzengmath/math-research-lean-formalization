@@ -32,8 +32,8 @@ homotopies which are relative to the constant simplices on the vertices and pres
 Then the prism operators and the gauges commute with the restriction to open subsets. They survive
 the sheafification and the passage to global sections, because these operations are additive. So the
 pull-back along `f` is a quasi-equivalence. This is the second half of Corollary 8.4 for given
-homotopies. The homotopies which belong to a weak equivalence of `L∞`-algebroids are not constructed
-here.
+homotopies. The homotopies which belong to a weak equivalence of `L∞`-algebroids are constructed in
+`GlobalResolutions.IntegrationInvariance`, which contains Corollaries 8.4 and 8.5.
 
 ## Main definitions
 

@@ -28,9 +28,10 @@ because these values have positive degree (`BracketLaw.anchor_higher`).
 
 The suspension is bijective (`suspension_bijective`). So the operations `l_n` determine the map
 `s.q`, and `s` is determined by the operations `l_n` and the anchor
-(`eq_of_homologicalBrackets_of_partAnchor`). The construction of an `L∞`-algebroid `s` from given
-operations `l_n` and an anchor is not contained in this file. For dg Lie algebroids, where `l_n = 0`
-for `n ≥ 3`, it is the theorem `HolFol.DGLieAlgebroid.exists_toLInf`.
+(`eq_of_homologicalBrackets_of_partAnchor`). Conversely, all operations `l_n` with an anchor which
+satisfy the laws of Section 2 come from exactly one `L∞`-algebroid `s`. This is the theorem
+`existsUnique_homologicalBrackets_partAnchor` in the file
+`GlobalResolutions/HomologicalAlgebroids.lean`.
 
 Then we describe the differential on the free graded commutative algebra on the dual modules, which
 belongs to `s`, in terms of the brackets and the anchor. Let `b` be the coderivation of the words

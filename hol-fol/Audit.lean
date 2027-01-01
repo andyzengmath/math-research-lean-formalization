@@ -109,6 +109,31 @@ universe u
 #check @LInfAlgebroidCat.atWord_mapPolyIsoTensor
 #check @LInfAlgebroidCat.nonempty_edge_iff_joinedByCylinder
 #check @LInfAlgebroidCat.evalSimplex
+#check @LInfAlgebroidCat.isoOfInjectiveAnchor
+#check @LInfAlgebroidCat.cotensorConstIso
+#check @LInfAlgebroidCat.cotensorConstCoverIso
+#check @LInfAlgebroidCat.tensorHomEquivOfSubsingleton
+#check @LInfAlgebroidCat.IsStrict.epi
+#check @LInfAlgebroidCat.IsStrict.exists_comp_eq
+#check @LInfAlgebroidCat.isTrivialFibration_iff_isConnectiveFibration
+#check @LInfAlgebroidCat.constIsoMapSSet
+#check @LInfAlgebroidCat.homotopic_iff_eq
+#check @LInfAlgebroidCat.bijective_localization_map
+#check @LInfAlgebroidCat.exists_unpointedCylinder
+#check @LInfAlgebroidCat.localization_map_shear_iff
+#check @LInfAlgebroid.existsUnique_q_anchor
+#check @LInfAlgebroid.equivSymmetric
+#check @LInfHom.existsUnique_expo_eq
+#check @LInfHom.equivSymmetric
+#check @LInfAlgebroid.existsUnique_q_anchor_of_higher
+#check @LInfHom.existsUnique_expo_eq_of_higher
+#check @LInfAlgebroidCat.signedTransportEquivalence
+#check @LInfAlgebroidCat.signedTransport_comp_signedTransport
+#check @LInfAlgebroidCat.isStrict_signedTransport_iff
+#check @LInfAlgebroidCat.idIsoSignedTransport
+#check @LInfAlgebroidCat.signedTransportOverEquivalence
+#check @LInfAlgebroidCat.signedTransportOver_comp_signedTransportOver
+#check @LInfAlgebroidCat.isStrict_signedTransportOver_iff
 
 /-! ## The definitions, spelled out -/
 
@@ -281,6 +306,19 @@ example {X Y : ProjectiveAlgebroid k A} (F G : X ⟶ Y) :
 example (X : LInfAlgebroidCat (Cdga.ofComm k A)) :
     X.IsDegreewiseFinite ↔ ∀ n, (X.dg.baseGr n).FG := .rfl
 
+-- the laws of symmetric brackets `q` with an anchor `ρ` on a module over an algebra in degree zero
+section
+variable {A W : Type} [CommRing A] [Algebra ℚ A] [AddCommGroup W] [Module ℚ W] [Module A W] [IsScalarTower ℚ A W]
+  {𝓦 : GrModule (Cdga.ofComm ℚ A) W}
+example {q : GSym 𝓦.gr →ₗ[ℚ] W} {ρ : W →ₗ[A] Derivation ℚ A A} (h : SymmetricAlgebroidLaw q ρ) :
+    (∀ c, coder q (coder q c) = 0) ∧
+      (∀ x, ρ (q (ι 𝓦.gr x)) = 0) ∧
+      (∀ x y, ρ (q (ι 𝓦.gr x * ι 𝓦.gr y)) = ⁅ρ x, ρ y⁆) ∧
+      (∀ (a : A) (x y : W), q (ι 𝓦.gr x * ι 𝓦.gr (a • y)) =
+        a • q (ι 𝓦.gr x * ι 𝓦.gr y) + ρ x a • y) :=
+  ⟨h.coder_coder, h.anchor_q_ι, h.anchor_bracket, h.bracket_smul⟩
+end
+
 -- a pointed polynomial cylinder: a homomorphism from the cochains on `Y` to `Ω(Δ¹) ⊗ (cochains on X)`
 -- which is the identity on `A`, respects the values on the empty word, and has the given end points
 example {X Y : LInfAlgebroidCat (Cdga.ofComm k A)} (F G : X ⟶ Y) :
@@ -367,6 +405,15 @@ example (X : SSet.{u}) (h : IsContractibleKan X) : Nonempty (X _⦋0⦌) := by
 #print axioms LInfAlgebroidCat.mapPolyIsoTensor
 #print axioms LInfAlgebroidCat.nonempty_edge_iff_joinedByCylinder
 #print axioms LInfAlgebroidCat.evalSimplex
+#print axioms LInfAlgebroidCat.cotensorConstIso
+#print axioms LInfAlgebroidCat.constIsoMapSSet
+#print axioms LInfAlgebroidCat.bijective_localization_map
+#print axioms LInfAlgebroidCat.exists_unpointedCylinder
+#print axioms LInfAlgebroid.existsUnique_q_anchor
+#print axioms LInfHom.existsUnique_expo_eq
+#print axioms LInfAlgebroidCat.signedTransportEquivalence
+#print axioms LInfAlgebroidCat.idIsoSignedTransport
+#print axioms LInfAlgebroidCat.signedTransportOverEquivalence
 
 open Lean Elab Command in
 /- Axioms of every declaration of every module of the library. -/

@@ -4,6 +4,7 @@ public import HolFol.Adapted
 public import HolFol.AdaptedBaseChange
 public import HolFol.Algebroid
 public import HolFol.BaseChange
+public import HolFol.CentralExtension
 public import HolFol.ChevalleyEilenberg
 public import HolFol.Classical
 public import HolFol.CochainCdga
@@ -16,7 +17,9 @@ public import HolFol.Components
 public import HolFol.Composition
 public import HolFol.Concentrated
 public import HolFol.ConnectiveCover
+public import HolFol.ConstantCotensor
 public import HolFol.Contractible
+public import HolFol.Contraction
 public import HolFol.Coproduct
 public import HolFol.Correction
 public import HolFol.Cotensor
@@ -25,6 +28,7 @@ public import HolFol.Cylinder
 public import HolFol.Der
 public import HolFol.Derivations
 public import HolFol.Dictionary
+public import HolFol.DiscreteMapping
 public import HolFol.Dolbeault
 public import HolFol.Example
 public import HolFol.Existence
@@ -51,6 +55,7 @@ public import HolFol.MappingPath
 public import HolFol.MappingSpace
 public import HolFol.Morphism
 public import HolFol.Normal
+public import HolFol.OppositeDifferential
 public import HolFol.PointedCylinders
 public import HolFol.Points
 public import HolFol.PolynomialDictionary
@@ -58,10 +63,13 @@ public import HolFol.PolynomialMappings
 public import HolFol.ProjectiveReplacement
 public import HolFol.Pullback
 public import HolFol.Resolutions
+public import HolFol.SignedTransport
 public import HolFol.StrictFiber
 public import HolFol.StrictLocalization
 public import HolFol.StrictMorphisms
 public import HolFol.Symm
+public import HolFol.SymmetricBrackets
 public import HolFol.Tensor
 public import HolFol.Transfer
+public import HolFol.UnpointedCylinder
 public import HolFol.Vertices

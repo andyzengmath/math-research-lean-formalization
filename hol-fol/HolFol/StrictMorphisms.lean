@@ -11,9 +11,17 @@ commutes with all brackets and with the anchors (`HolFol.LInfAlgebroidCat.IsStri
 that its Taylor coefficients of arity at least two are zero
 (`HolFol.LInfAlgebroidCat.isStrict_iff`).
 
+A surjective strict morphism is an epimorphism (`HolFol.LInfAlgebroidCat.IsStrict.epi`), and each
+strict morphism which vanishes on its kernel factors through it
+(`HolFol.LInfAlgebroidCat.IsStrict.exists_comp_eq`).
+
 A strict morphism is called a **trivial fibration** if it is surjective and its kernel is acyclic
 (`HolFol.LInfAlgebroidCat.IsTrivialFibration`). The trivial fibrations are the strict surjective
-quasi-isomorphisms (`HolFol.LInfAlgebroidCat.isTrivialFibration_iff`).
+quasi-isomorphisms (`HolFol.LInfAlgebroidCat.isTrivialFibration_iff`). The **fibrations of the
+connective convention** are the strict morphisms which are surjective in the positive homological
+degrees (`HolFol.LInfAlgebroidCat.IsConnectiveFibration`). A morphism to a connective
+`L∞`-algebroid is a trivial fibration if and only if it is a fibration of this kind and a weak
+equivalence (`HolFol.LInfAlgebroidCat.isTrivialFibration_iff_isConnectiveFibration`).
 
 The main theorems are the following.
 
@@ -122,6 +130,49 @@ theorem IsStrict.of_comp_injective {F : X ⟶ Y} {j : Y.carrier →ₗ[A] Z.carr
     (hj' : Function.Injective j) (h : IsStrict (F ≫ (hj.toLInfHom : Y ⟶ Z))) : IsStrict F :=
   isStrict_iff.2 fun c ↦ hj' <| (LInfHom.toLInfHom_comp_F hj F c).symm.trans <|
     (isStrict_iff.1 h c).trans (LInfHom.toLInfHom_comp_F hj F _)
+
+/-- **Surjective strict morphisms are epimorphisms.** Let `r : X → Y` be a strict morphism which is
+surjective. If `F ∘ r = G ∘ r` for `L∞`-morphisms `F` and `G` from `Y` to `Z`, then `F = G`. -/
+theorem IsStrict.epi {r : X ⟶ Y} (hr : IsStrict r) (hr' : Function.Surjective r.linearPart) :
+    Epi r where
+  left_cancellation {Z} F G h := LInfHom.ext <| LinearMap.ext fun c ↦ by
+    have hm := hr.isStrictHom.map_mem
+    obtain ⟨c, rfl⟩ := GSym.map_surjective_of_gr hm (exists_mem_gr_of_surjective hm hr') c
+    have e : expo r.F c = GSym.map (r.linearPart.restrictScalars k) hm c :=
+      (congrArg (fun F : X ⟶ Y ↦ expo F.F c) hr.toLInfHom_eq).symm.trans (expo_comp_letter _ hm c)
+    rw [← e]
+    exact congrArg (fun F : X ⟶ Z ↦ F.F c) h
+
+/-- **The factorization through a surjective strict morphism.** Let `r : X → Y` and `G : X → Z` be
+strict morphisms. Let `r` be surjective, and let `G` vanish on the kernel of `r`. Then there is a
+strict morphism `F : Y → Z` with `F ∘ r = G`. By `HolFol.LInfAlgebroidCat.IsStrict.epi` there is no
+other `L∞`-morphism with this property. -/
+theorem IsStrict.exists_comp_eq {r : X ⟶ Y} (hr : IsStrict r)
+    (hr' : Function.Surjective r.linearPart) {G : X ⟶ Z} (hG : IsStrict G)
+    (h : ∀ x, r.linearPart x = 0 → G.linearPart x = 0) : ∃ F : Y ⟶ Z, IsStrict F ∧ r ≫ F = G := by
+  have hr₁ := hr.isStrictHom
+  have hG₁ := hG.isStrictHom
+  let f : Y.carrier →ₗ[A] Z.carrier := (LinearMap.ker r.linearPart).liftQ G.linearPart h ∘ₗ
+    (r.linearPart.quotKerEquivOfSurjective hr').symm.toLinearMap
+  have hf (x : X.carrier) : f (r.linearPart x) = G.linearPart x :=
+    congrArg ((LinearMap.ker r.linearPart).liftQ G.linearPart h)
+      (r.linearPart.quotKerEquivOfSurjective_symm_apply hr' x)
+  have hm (i : ℤ) (y : Y.carrier) (hy : y ∈ Y.dg.gr i) : f.restrictScalars k y ∈ Z.dg.gr i := by
+    obtain ⟨x, hx, rfl⟩ := exists_mem_gr_of_surjective hr₁.map_mem hr' i y hy
+    exact (congrArg (· ∈ Z.dg.gr i) (hf x)).mpr (hG₁.map_mem i x hx)
+  have key (c : GSym X.dg.gr) : GSym.map (f.restrictScalars k) hm
+      (GSym.map (r.linearPart.restrictScalars k) hr₁.map_mem c) =
+        GSym.map (G.linearPart.restrictScalars k) hG₁.map_mem c := GSym.map_map_of_eq _ _ _ hf c
+  have hs := GSym.map_surjective_of_gr hr₁.map_mem (exists_mem_gr_of_surjective hr₁.map_mem hr')
+  have hF : IsStrictHom Y.str.toPreLInfAlgebroid Z.str.toPreLInfAlgebroid f := by
+    refine ⟨hm, fun c ↦ ?_, fun a c ↦ ?_⟩
+    · obtain ⟨c, rfl⟩ := hs c
+      rw [key, ← hr₁.map_q, hf, hG₁.map_q]
+    · obtain ⟨c, rfl⟩ := hs c
+      rw [key, ← hr₁.map_Q, hG₁.map_Q]
+  refine ⟨hF.toLInfHom, ⟨f, hF, rfl⟩, LInfHom.ext (LinearMap.ext fun c ↦ ?_)⟩
+  refine (LInfHom.toLInfHom_comp_F hF r c).trans ?_
+  exact (congrArg f (isStrict_iff.1 hr c)).trans ((hf _).trans (isStrict_iff.1 hG c).symm)
 
 end Strict
 
@@ -241,6 +292,48 @@ theorem isTrivialFibration_iff {F : X ⟶ Y} :
   · rw [map_sub, map_sub, hd, e]
     exact sub_eq_zero.2 (add_sub_cancel_left _ _)
   · rw [map_sub, map_sub, hdz, X.dg.d_d, sub_zero, sub_zero]
+
+/-- **The fibrations of the connective convention.** A morphism `F : X ⟶ Y` of connective
+`L∞`-algebroids is a fibration in the connective convention of Nuiten if it is strict and surjective
+in the positive homological degrees. The homological degree `j` is the degree `-(j + 1)` of the
+shifted convention, so these are the degrees `i < -1`. There is no condition in the homological
+degree `0`. The notion is used for connective `X` and `Y`, but this is not a part of the
+structure. -/
+structure IsConnectiveFibration (F : X ⟶ Y) : Prop where
+  /-- The `L∞`-morphism is strict. -/
+  isStrict : IsStrict F
+  /-- The underlying linear map is surjective in the positive homological degrees. -/
+  exists_eq : ∀ i < -1, ∀ y ∈ Y.dg.gr i, ∃ x ∈ X.dg.gr i, F.linearPart x = y
+
+/-- **The trivial fibrations of the connective convention.** Let `Y` be connective. A morphism
+`F : X ⟶ Y` is a fibration in the connective convention and a weak equivalence if and only if it is
+a trivial fibration, that is, a strict quasi-isomorphism which is surjective in all degrees. In the
+homological degree `0` all elements of `Y` are cycles. So the surjectivity in this degree follows
+from the surjectivity on the homology and from the surjectivity in the homological degree `1`. -/
+theorem isTrivialFibration_iff_isConnectiveFibration (hY : Y.IsConnective) {F : X ⟶ Y} :
+    IsTrivialFibration F ↔ IsConnectiveFibration F ∧ IsWeakEquiv F := by
+  refine isTrivialFibration_iff.trans
+    ⟨fun ⟨h, hs, hw⟩ ↦ ⟨⟨h, fun i _ ↦ exists_mem_gr_of_surjective hw.map_mem hs i⟩, hw⟩,
+      fun ⟨h, hw⟩ ↦ ⟨h.isStrict, fun y ↦ ?_, hw⟩⟩
+  induction y using Decomposition.inductionOn Y.dg.gr with
+  | zero => exact ⟨0, map_zero _⟩
+  | add y y' hy hy' =>
+    obtain ⟨x, rfl⟩ := hy
+    obtain ⟨x', rfl⟩ := hy'
+    exact ⟨x + x', map_add _ _ _⟩
+  | @homogeneous i y =>
+    obtain ⟨y, hy⟩ := y
+    rcases lt_trichotomy i (-1) with hi | rfl | hi
+    · obtain ⟨x, -, hx⟩ := h.exists_eq i hi y hy
+      exact ⟨x, hx⟩
+    · have hdy : Y.dg.d y ∈ Y.dg.gr (-1 + 1) := Y.dg.d_mem hy
+      rw [hY.gr_eq_bot _ (by decide), Submodule.mem_bot] at hdy
+      obtain ⟨x, -, -, y', hy', e⟩ := hw.surjective _ y hy hdy
+      obtain ⟨x', -, rfl⟩ := h.exists_eq _ (by decide) y' hy'
+      refine ⟨x + X.dg.d x', ?_⟩
+      rw [map_add, h.isStrict.isStrictHom.map_d X.str_ι Y.str_ι]
+      exact e.symm
+    · exact ⟨0, (map_zero _).trans ((Submodule.mem_bot k).1 ((hY.gr_eq_bot i hi).le hy)).symm⟩
 
 /-- **Pullbacks of trivial fibrations.** Let `v : T → Y` be a strict morphism and let `u : T' → Y`
 be a trivial fibration, where `T` and `T'` are connective. Then there are a connective
