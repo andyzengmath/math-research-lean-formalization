@@ -57,7 +57,7 @@ lake --wfail build
 
 ## Banach rings, endpoint matrices and H-unital algebras
 
-The [Banach ring project](banach-ring-ktheory/) has three libraries. The
+The [Banach ring project](banach-ring-ktheory/) has five libraries. The
 [first](banach-ring-ktheory/BanachK/README.md) proves two theorems of
 Ko Aoki. The inclusion of the constant functions induces an isomorphism
 $K_{-1}(E)\to K_{-1}(C([0,1];E))$ of algebraic $K$-groups for every Banach
@@ -73,7 +73,18 @@ matrix lifts to an idempotent matrix exactly when its ranks at the two endpoints
 each interval agree. The
 [third library](banach-ring-ktheory/HUnital/README.md) proves criteria for H-unital
 algebras and excision for the bar complex. Ideals of flat functions and the algebra
-of rapidly decreasing matrices are H-unital. No human has reviewed the project.
+of rapidly decreasing matrices are H-unital. The
+[fourth library](banach-ring-ktheory/SmoothKernels/README.md) proves that algebras of
+smooth kernels are H-unital: the kernels with compact support on the line, the smooth
+families of kernels over a circle with a common bound for the supports, the ideal of
+the families which are flat over a given closed subset of the circle, and the quotient
+by this ideal. The
+[fifth library](banach-ring-ktheory/KernelJets/README.md) proves Borel's lemma with
+parameters and common support. For a given finite set of points of a circle, it
+identifies the algebra of smooth families of kernels with a common bound for the
+supports, modulo the families which are flat at these points, with a product of
+algebras of formal power series of kernels with a common bound for the supports.
+No human has reviewed the project.
 [Aoki's preprint](https://arxiv.org/abs/2409.09651v1) ·
 [Results and verification](banach-ring-ktheory/README.md#results-and-verification)
 

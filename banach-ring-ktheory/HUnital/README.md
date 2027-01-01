@@ -129,6 +129,7 @@ multiplication by $\rho$. Lie groupoids are not formalized here.
 
 ## Scope
 
-The library contains no algebraic K-theory. The theorem of Suslin and Wodzicki, convolution algebras of groupoids
-and algebras of smooth kernels are not formalized. For a technical reason, the algebras $J$, $E$ and $E/J$ in the
+The library contains no algebraic K-theory. The theorem of Suslin and Wodzicki and convolution algebras of groupoids
+are not formalized. Algebras of smooth kernels are in the library [SmoothKernels](../SmoothKernels/README.md). For a
+technical reason, the algebras $J$, $E$ and $E/J$ in the
 results on excision must belong to the same universe of types.
