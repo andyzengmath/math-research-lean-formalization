@@ -1,6 +1,6 @@
 # Banach rings, endpoint matrices and H-unital algebras in Lean 4
 
-This project has five libraries.
+This project has six libraries.
 
 | Library | Content |
 | --- | --- |
@@ -9,24 +9,26 @@ This project has five libraries.
 | [HUnital](HUnital/README.md) | Criteria for H-unital algebras and excision for the bar complex. Ideals of flat functions and the algebra of rapidly decreasing matrices are H-unital. |
 | [SmoothKernels](SmoothKernels/README.md) | H-unital algebras of smooth kernels: the kernels with compact support on the line, the smooth families of kernels over a circle with a common bound for the supports, the ideal of the families which are flat over a given closed subset of the circle, the quotient by this ideal, and the formal power series of kernels with a common bound for the supports. |
 | [KernelJets](KernelJets/README.md) | Borel's lemma with parameters and common support. For a given finite set of points of a circle, the Taylor series at these points identify the algebra of smooth families of kernels with a common bound for the supports, modulo the families which are flat at these points, with a product of algebras of formal power series of kernels with a common bound for the supports. The evaluation at these points, with values in a product of algebras of kernels on the line, induces an isomorphism of the groups $K_0$ relative to the scalars. |
+| [KernelKZero](KernelKZero/README.md) | The groups $K_0$, relative to the scalars, of the algebra of the smooth kernels with compact support on the line and of the algebra of the smooth kernels on a circle. They are infinite cyclic, and the map from kernels to compact operators induces isomorphisms of these groups. For a closed arc of a circle, the group $K_0$ of the smooth functions on the arc and the relative group $K_0$ of the smooth families over the arc of kernels on the line with a common bound for their supports, and the same groups for the Taylor series of such functions and families at the two endpoints. |
 
 `EndpointMatrices` uses the group $K_0$ defined in `BanachK`, `HUnital` uses the Taylor map of
 `EndpointMatrices`, and `SmoothKernels` uses the criteria and the division of flat functions in `HUnital`.
-`KernelJets` uses all four other libraries.
+`KernelJets` uses these four libraries, and `KernelKZero` uses all five.
 
 ## Results and verification
 
 The page of each library lists its main theorems with links to the Lean statements, explains the
 definitions and the proofs, and says what is not covered: [BanachK](BanachK/README.md#results),
 [EndpointMatrices](EndpointMatrices/README.md#results), [HUnital](HUnital/README.md#results),
-[SmoothKernels](SmoothKernels/README.md#results), [KernelJets](KernelJets/README.md#results).
+[SmoothKernels](SmoothKernels/README.md#results), [KernelJets](KernelJets/README.md#results),
+[KernelKZero](KernelKZero/README.md#results).
 
-| Check | BanachK | EndpointMatrices | HUnital | SmoothKernels | KernelJets |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Lean files | 17 | 12 | 15 | 9 | 10 |
-| Lines | 3,810 | 1,995 | 3,324 | 1,539 | 1,486 |
-| Declarations, which use no axioms other than `propext`, `Classical.choice` and `Quot.sound` | 618 | 226 | 336 | 160 | 158 |
-| Declarations checked again by Lean's kernel | 28,041 | 52,954 | 53,511 | 58,313 | 49,921 |
+| Check | BanachK | EndpointMatrices | HUnital | SmoothKernels | KernelJets | KernelKZero |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lean files | 17 | 12 | 15 | 9 | 10 | 24 |
+| Lines | 3,810 | 1,995 | 3,324 | 1,539 | 1,486 | 5,520 |
+| Declarations, which use no axioms other than `propext`, `Classical.choice` and `Quot.sound` | 618 | 226 | 336 | 160 | 158 | 785 |
+| Declarations checked again by Lean's kernel | 28,041 | 52,954 | 53,511 | 58,313 | 49,921 | 55,808 |
 
 - The project builds with Lean 4.37.1 and Mathlib v4.37.1, with warnings treated as errors.
 - For the last row of the table, Lean's kernel started from an empty environment. It checked the main theorems of
@@ -39,16 +41,16 @@ reviewed the project.
 
 ## Source of the statements
 
-The two theorems on Banach rings are due to Aoki. The statements of the five libraries are taken from
+The two theorems on Banach rings are due to Aoki. The statements of the six libraries are taken from
 three manuscripts, which are not published:
 
 - I, *Finite factorization and excision for singular foliation algebras*,
 - II, *Negative algebraic K-theory of smooth kernel algebras*,
 - III, *Coarse stabilization and negative classes for singular foliations*.
 
-`BanachK`, `EndpointMatrices`, `SmoothKernels` and `KernelJets` are about results of II, `HUnital` about results of all three. The
+`HUnital` is about results of all three, and the other libraries are about results of II. The
 comments in the Lean files give the numbers of the results in these manuscripts, and in some places the names of
-the statements in the LaTeX sources. In the four libraries about II "the paper" is II, and the files of `HUnital`
+the statements in the LaTeX sources. In the five libraries about II "the paper" is II, and the files of `HUnital`
 name the manuscript. All definitions are in the Lean files, so the statements can be read without the manuscripts. Many
 proofs differ from those in the manuscripts.
 
@@ -63,7 +65,7 @@ lake exe cache get
 lake --wfail build
 ```
 
-The second command builds all five libraries. To build one of them, add its name.
+The second command builds all six libraries. To build one of them, add its name.
 
 To inspect statements and their axioms, put this in a Lean file in this
 directory and run it with `lake env lean`.
@@ -74,6 +76,7 @@ import EndpointMatrices
 import HUnital
 import SmoothKernels
 import KernelJets
+import KernelKZero
 
 #check @BanachK.isIso_kNegOne_map_const
 #check @BanachK.mono_colimit_post_kNegOne
@@ -85,6 +88,8 @@ import KernelJets
 #check @SmoothKernels.isHUnital_formalKernels
 #check @KernelJets.exists_contDiff_taylor_eq
 #check @KernelJets.quotientJets_bijective
+#check @KernelKZero.zsmul_rankOneKernel_bijective
+#check @KernelKZero.kZero_arc_kernels
 #print axioms BanachK.isIso_kNegOne_map_const
 #print axioms BanachK.mono_colimit_post_kNegOne
 #print axioms EndpointMatrices.generalLinearGroup_map_endpointTaylor_surjective
@@ -95,6 +100,8 @@ import KernelJets
 #print axioms SmoothKernels.isHUnital_formalKernels
 #print axioms KernelJets.exists_contDiff_taylor_eq
 #print axioms KernelJets.quotientJets_bijective
+#print axioms KernelKZero.zsmul_rankOneKernel_bijective
+#print axioms KernelKZero.kZero_arc_kernels
 ```
 
 ## Citation and license

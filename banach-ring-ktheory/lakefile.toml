@@ -1,6 +1,6 @@
 name = "banachK"
 version = "0.1.0"
-defaultTargets = ["BanachK", "EndpointMatrices", "HUnital", "SmoothKernels", "KernelJets"]
+defaultTargets = ["BanachK", "EndpointMatrices", "HUnital", "SmoothKernels", "KernelJets", "KernelKZero"]
 
 [[require]]
 name = "mathlib"
@@ -21,3 +21,6 @@ name = "SmoothKernels"
 
 [[lean_lib]]
 name = "KernelJets"
+
+[[lean_lib]]
+name = "KernelKZero"

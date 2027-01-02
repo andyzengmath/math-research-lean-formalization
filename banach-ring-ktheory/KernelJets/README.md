@@ -109,7 +109,7 @@ taken (see the [overview](../README.md#source-of-the-statements)).
 
 ## Scope
 
-The groups $K_{\mathbb{C},0}(\mathcal B)$ and $K_{\mathbb{C},0}(\mathcal B^m)$ are not computed here, and the
-negative K-groups of these algebras are not formalized. Smooth functions on a circle are defined as smooth periodic
-functions on the line, and the library does not compare them with the smooth functions on the circle as a manifold
-in Mathlib.
+The groups $K_{\mathbb{C},0}(\mathcal B)$ and $K_{\mathbb{C},0}(\mathcal B^m)$ are computed in the library
+[KernelKZero](../KernelKZero/README.md). The negative K-groups of these algebras are not formalized. Smooth functions
+on a circle are defined as smooth periodic functions on the line, and the library does not compare them with the
+smooth functions on the circle as a manifold in Mathlib.

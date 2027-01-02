@@ -58,7 +58,7 @@ lake --wfail build
 
 ## Banach rings, endpoint matrices and H-unital algebras
 
-The [Banach ring project](banach-ring-ktheory/) has five libraries. The
+The [Banach ring project](banach-ring-ktheory/) has six libraries. The
 [first](banach-ring-ktheory/BanachK/README.md) proves two theorems of
 Ko Aoki. The inclusion of the constant functions induces an isomorphism
 $K_{-1}(E)\to K_{-1}(C([0,1];E))$ of algebraic $K$-groups for every Banach
@@ -84,7 +84,13 @@ by this ideal. The
 parameters and common support. For a given finite set of points of a circle, it
 identifies the algebra of smooth families of kernels with a common bound for the
 supports, modulo the families which are flat at these points, with a product of
-algebras of formal power series of kernels with a common bound for the supports.
+algebras of formal power series of kernels with a common bound for the supports. The
+[sixth library](banach-ring-ktheory/KernelKZero/README.md) computes the groups $K_0$,
+relative to the scalars, of four algebras: the smooth kernels with compact support on
+the line, the smooth kernels on a circle, the smooth families over a closed arc of a
+circle of kernels on the line with a common bound for their supports, and the Taylor
+series of such families at the two endpoints of the arc.
+The first three groups are infinite cyclic, and the last one is free abelian of rank two.
 No human has reviewed the project.
 [Aoki's preprint](https://arxiv.org/abs/2409.09651v1) ·
 [Results and verification](banach-ring-ktheory/README.md#results-and-verification)
