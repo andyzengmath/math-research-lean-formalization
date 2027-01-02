@@ -21,7 +21,7 @@ open scoped ContDiff Matrix TensorProduct
 
 namespace Resolution
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {c m n q : ℕ} {V V' V'' : Opens E}
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {c m n q : ℕ} {V V' : Opens E}
   {w₀ : Fin m → ℤ} {w₁ : Fin n → ℤ}
 
 /-- Two successive differentials of a fibrewise exact complex have product zero. -/
@@ -75,14 +75,6 @@ theorem relative_graded_resolution (hc : 1 ≤ c) (A : Matrix (Fin m) (Fin n) (P
         ∀ s, K.FibreExact s := by
   obtain ⟨V', le, hs, K, st, len, ex⟩ := exists_relative_resolution hc hA h s₀
   exact ⟨V', le, hs, K, st, by lia, K.polynomialExact ex, ex⟩
-
-/-- Restriction to smaller parameter sets is transitive. -/
-theorem map_shrink_shrink (le : V' ≤ V) (le' : V'' ≤ V') (A : Matrix (Fin m) (Fin n) (Poly V c)) :
-    (A.map (shrink le)).map (shrink le') = A.map (shrink (le'.trans le)) := by
-  ext1 a b
-  refine MvPolynomial.ext _ _ fun k ↦ ?_
-  simp only [Matrix.map_apply, coeff_shrink]
-  rfl
 
 /-- The restriction of a homogeneous matrix to a smaller parameter set is homogeneous. -/
 theorem Homogeneous.shrink {A : Matrix (Fin m) (Fin n) (Poly V c)} (hA : Homogeneous w₀ w₁ A)

@@ -153,14 +153,6 @@ theorem exists_kernel_family {A : Matrix (Fin m) (Fin n) (Poly V c)} (hA : Homog
     ((exact_iff_slotMatrix (hA.of_map Subtype.val_injective) hB).mp ex D) s
   simpa only [values] using (hreal_iff hA).mp h D s s'
 
-/-- A smooth function without zeros is invertible. -/
-private theorem isUnit_of_forall_ne_zero {f : smoothOn V} (h : ∀ s : V, f.1 s ≠ 0) : IsUnit f := by
-  obtain ⟨g, hg, e⟩ := f.2
-  have ne : ∀ x ∈ V, g x ≠ 0 := fun x hx ↦ by simpa only [← e] using h ⟨x, hx⟩
-  let inverse : smoothOn V := ⟨fun s ↦ (f.1 s)⁻¹, fun x ↦ (g x)⁻¹, hg.inv ne,
-    fun s ↦ congrArg (·⁻¹) (e s)⟩
-  exact .of_mul_eq_one inverse (Subtype.ext (funext fun s ↦ mul_inv_cancel₀ (h s)))
-
 /-- A matrix of smooth functions whose rank is the same at all points has a generalized inverse. -/
 private theorem exists_mul_mul_eq_self {m n : Type} [Fintype m] [Fintype n]
     (M : Matrix m n (smoothOn V))
@@ -178,7 +170,7 @@ private theorem exists_mul_mul_eq_self {m n : Type} [Fintype m] [Fintype n]
     Subtype.ext (funext fun s ↦ (value s I J).trans
       (minor_eq_zero_of_rank_lt ((hr s).trans_lt r.lt_succ_self) I J))
   obtain ⟨u, hu⟩ : IsUnit (∑ I : Fin r → m, ∑ J : Fin r → n, minor M I J ^ 2) := by
-    refine isUnit_of_forall_ne_zero fun s ↦ ?_
+    refine isUnit_smoothOn fun s ↦ ?_
     rw [← evalAt_apply]
     simpa only [map_sum, map_pow, evalAt_apply, value] using sum_minor_sq_ne_zero (hr s)
   refine ⟨(↑u⁻¹ : smoothOn V) • ∑ I : Fin r → m, ∑ J : Fin r → n,

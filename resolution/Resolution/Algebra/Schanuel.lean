@@ -12,9 +12,10 @@ Let `R` be a commutative local ring, and let `M` be a module with a resolution o
 finitely generated free modules. Then the kernel of every surjection from a finitely generated free
 module onto `M` has such a resolution of length at most `max (m - 1) 0`. This is Lemma 2.2 of the
 paper for modules over a local ring. For sheaves of modules it applies to the stalks at one point,
-but it does not give a resolution on a neighborhood of this point. For smooth functions the latter
-is proved in `Perfection/Syzygies.lean`. The result is a form of Schanuel's lemma. For projective
-modules instead of free modules the ring need not be local.
+but it does not give a resolution on a neighborhood of this point. The latter is proved in
+`Stalks/SheafOfModules.lean` for sheaves of modules and in `Perfection/Syzygies.lean` for matrices
+of smooth functions. The result is a form of Schanuel's lemma. For projective modules instead of
+free modules the ring need not be local.
 
 Let `P₁ → P₀ → M → 0` be the end of the given resolution. The surjection `q : F₀ → M` lifts to a map
 `a : F₀ → P₀`. The map `(x, y) ↦ ∂ x + a y` from `P₁ × F₀` to `P₀` is surjective, and hence its

@@ -1,5 +1,6 @@
 module
 
+public import Resolution.Euler.Derivative
 public import Resolution.Examples.Radial
 public import Resolution.Monics.Separated
 public import Resolution.Realization
@@ -148,7 +149,7 @@ theorem homogeneousField_resonanceField (i : Fin 3) :
 theorem lieBracket_euler_resonanceField (i : Fin 3) (p : E × Coord 4) :
     lieBracket ℝ euler (resonanceField i) p = (resonanceWeight i : ℝ) • resonanceField i p :=
   (homogeneousField_resonanceField i).lieBracket_euler
-    ((smoothNear_resonanceField i p).contDiffAt.differentiableAt (by simp))
+    (smoothNear_resonanceField i p).differentiableAt
 
 /-- A vertical field with linear components is its own derivative. -/
 private theorem resonance_fderiv_linear (M : Matrix (Fin 4) (Fin 4) ℝ)
@@ -438,11 +439,6 @@ def resonanceDefect (η : E → ℝ) (x : E × Coord 4) : Matrix (Fin 3) (Fin 3)
 /-- The row `h = (0, 0, -η)`. -/
 def resonanceHomotopy (η : E → ℝ) (x : E × Coord 4) : Matrix (Fin 1) (Fin 3) ℝ :=
   !![0, 0, -η x.1]
-
-/-- The derivative of a matrix of functions along the Euler field. -/
-def eulerDerivative {k l c : ℕ} (G : E × Coord c → Matrix (Fin k) (Fin l) ℝ) (x : E × Coord c) :
-    Matrix (Fin k) (Fin l) ℝ :=
-  Matrix.of fun i j ↦ fderiv ℝ (fun z ↦ G z i j) x (euler x)
 
 /-- The identities `N² = 0`, `[W, N] = N`, `N Y = 0`, `Nᵀ = d h` and `h d = 0`, where `d` is the
 column `(-y, x, 0)`. -/

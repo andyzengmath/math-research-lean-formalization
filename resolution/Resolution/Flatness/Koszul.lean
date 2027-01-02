@@ -27,8 +27,11 @@ variable {X ι : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [Fintype ι]
 /-- Smooth functions `eqs · i` on `X` that are affine in the directions `dir a`, all with the slope
 `slope`, which is constant in these directions. -/
 structure AffineEquations (X ι : Type) [NormedAddCommGroup X] [NormedSpace ℝ X] [Fintype ι] where
+  /-- The common slope of the functions. -/
   slope : X → ℝ
+  /-- The functions, written as one function with values in `ι → ℝ`. -/
   eqs : X → ι → ℝ
+  /-- The linear map that gives the directions in which the functions are affine. -/
   dir : (ι → ℝ) →L[ℝ] X
   contDiff_slope : ContDiff ℝ ∞ slope
   contDiff_eqs : ContDiff ℝ ∞ eqs

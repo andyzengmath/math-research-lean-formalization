@@ -87,7 +87,7 @@ theorem Homogeneous.fderiv_value_euler {A : Matrix (Fin m) (Fin n) (Poly V c)}
     (hA : Homogeneous w₀ w₁ A) (i : Fin m) (j : Fin n) {x : E × Coord c} (hx : x.1 ∈ V) :
     fderiv ℝ (value (A i j)) x (euler x) = ((w₁ j - w₀ i : ℤ) : ℝ) * value (A i j) x := by
   have left := hasDerivAt_dilation
-    ((smoothNear_value (A i j) ⟨x.1, hx⟩ x.2).contDiffAt.differentiableAt (by simp))
+    (smoothNear_value (A i j) ⟨x.1, hx⟩ x.2).differentiableAt
   have right := ((hasDerivAt_zpow (w₁ j - w₀ i) (1 : ℝ) (.inl one_ne_zero)).mul_const
     (value (A i j) x)).congr_of_eventuallyEq
       (.of_forall fun r ↦ valueMatrix_dilate hA r x.1 x.2 i j)
@@ -111,7 +111,7 @@ theorem mulVec_weightedEuler {A : Matrix (Fin m) (Fin n) (Poly V c)} (hA : Homog
       weightedEuler w₀ (fun z ↦ valueMatrix A z *ᵥ u z) x := by
   funext i
   have dA (j : Fin n) : DifferentiableAt ℝ (value (A i j)) x :=
-    (smoothNear_value (A i j) ⟨x.1, hx⟩ x.2).contDiffAt.differentiableAt (by simp)
+    (smoothNear_value (A i j) ⟨x.1, hx⟩ x.2).differentiableAt
   have du (j : Fin n) : DifferentiableAt ℝ (fun z ↦ u z j) x := differentiableAt_pi.mp hu j
   change ∑ j, value (A i j) x * (fderiv ℝ (fun z ↦ u z j) x (euler x) + (w₁ j : ℝ) * u x j) =
     fderiv ℝ (fun z ↦ ∑ j, value (A i j) z * u z j) x (euler x) +
@@ -154,20 +154,18 @@ theorem exists_homogeneous_matrix [FiniteDimensional ℝ E] (v : Fin b → ℤ) 
   have good : ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), ∀ i,
       ContDiffAt ℝ ∞ (H i) x ∧ weightedEuler v (H i) x = (w i : ℝ) • H i x :=
     eventually_all.mpr fun i ↦ (sH i).and (eH i)
-  obtain ⟨A, hA, B, hB, sub⟩ := mem_nhds_prod_iff.mp good
-  obtain ⟨V, hV, op, hs⟩ := mem_nhds_iff.mp hA
-  obtain ⟨ε, pos, hε⟩ := Metric.mem_nhds_iff.mp hB
+  obtain ⟨V, ε, hs, pos, sub⟩ := exists_tube_of_eventually good
   choose P hP eP using fun (a : Fin b) (i : Fin n) ↦
-    exists_polynomial_of_int (V := ⟨V, op⟩) pos (w i - v a) (h := fun x ↦ H i x a)
-      (fun x hx ↦ (contDiffAt_pi.mp (sub (Set.prod_mono hV hε hx) i).1 a).contDiffWithinAt)
+    exists_polynomial_of_int (V := V) pos (w i - v a) (h := fun x ↦ H i x a)
+      (fun x hx ↦ (contDiffAt_pi.mp (sub x hx i).1 a).contDiffWithinAt)
       fun x hx ↦ by
-        have entry := congrFun (sub (Set.prod_mono hV hε hx) i).2 a
+        have entry := congrFun (sub x hx i).2 a
         simp only [weightedEuler, Pi.smul_apply, smul_eq_mul] at entry
         push_cast
         linear_combination entry
-  have tube : ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), x ∈ V ×ˢ Metric.ball (0 : Coord c) ε :=
-    (op.prod Metric.isOpen_ball).mem_nhds ⟨hs, Metric.mem_ball_self pos⟩
-  refine ⟨⟨V, op⟩, n, w, Matrix.of P, fun x ↦ Matrix.of fun j i ↦ f i (e j) x,
+  have tube : ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), x ∈ (V : Set E) ×ˢ Metric.ball (0 : Coord c) ε :=
+    (V.isOpen.prod Metric.isOpen_ball).mem_nhds ⟨hs, Metric.mem_ball_self pos⟩
+  refine ⟨V, n, w, Matrix.of P, fun x ↦ Matrix.of fun j i ↦ f i (e j) x,
     fun x ↦ Matrix.of fun i j ↦ g (e j) i x, hs, hP, fun j i ↦ sf i (e j), fun i j ↦ sg (e j) i,
     ?_, ?_⟩
   · filter_upwards [tube, eventually_all.mpr ef] with x hx h
@@ -273,18 +271,15 @@ theorem weighted_euler_homogenization [FiniteDimensional ℝ E] (v : Fin b → �
     have sY := smoothMatrix_valueMatrix Y ⟨q.1, hV⟩ q.2
     exact ⟨hV, (range q hU).trans
       (le_antisymm (weighted_range_le sY sG sT eT) (weighted_range_le sG sY sS eS))⟩
-  obtain ⟨A, hA, B, hB, sub⟩ := mem_nhds_prod_iff.mp near
-  obtain ⟨V, hV, op, hs⟩ := mem_nhds_iff.mp hA
-  obtain ⟨ε, pos, hε⟩ := Metric.mem_nhds_iff.mp hB
-  have le : (⟨V, op⟩ : Opens E) ≤ V₁ := fun s hs ↦
-    (sub (Set.mk_mem_prod (hV hs) (mem_of_mem_nhds hB))).1
-  refine ⟨⟨V, op⟩, ε, n, w, Y.map (shrink le), hs, pos, hY.shrink le,
+  obtain ⟨V, ε, hs, pos, sub⟩ := exists_tube_of_eventually near
+  have le : V ≤ V₁ := fun s hs ↦ (sub (s, 0) ⟨hs, Metric.mem_ball_self pos⟩).1
+  refine ⟨V, ε, n, w, Y.map (shrink le), hs, pos, hY.shrink le,
     fun i x hx ↦ weightedEuler_column (hY.shrink le) i hx, fun i ⟨a, ne⟩ ↦ ⟨a, ?_⟩,
     fun s y hy ↦ ?_⟩
   · obtain ⟨k, hk⟩ := exists_coeff_ne_zero ne
     have degree := hY.shrink le a i k hk
     lia
-  · obtain ⟨h, eq⟩ := sub (Set.mk_mem_prod (hV s.2) (hε hy))
+  · obtain ⟨h, eq⟩ := sub (s, y) ⟨s.2, hy⟩
     rw [eq, imageAt, imageAt, map_toGerm_shrink]
 
 end Resolution

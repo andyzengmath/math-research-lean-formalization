@@ -115,12 +115,9 @@ theorem euler_homogenization [FiniteDimensional ℝ E]
   constructor
   · intro inv
     obtain ⟨k, w, Y, sY, hom, gen⟩ := exists_homogeneous_generators fg tan inv.self_of_nhds
-    obtain ⟨U, hU, W, hW, sub⟩ := mem_nhds_prod_iff.mp gen
-    obtain ⟨V, hV, op, hs⟩ := mem_nhds_iff.mp hU
-    obtain ⟨ε, pos, hε⟩ := Metric.mem_nhds_iff.mp hW
-    refine ⟨⟨V, op⟩, ε, k, w, Y, hs, pos, fun i ↦ (sY i).contDiffOn, fun i x _ ↦ ?_, fun q hq ↦ ?_⟩
-    · exact (hom i).lieBracket_euler ((sY i).differentiable (by simp) x)
-    · exact sub (Set.prod_mono hV hε hq)
+    obtain ⟨V, ε, hs, pos, sub⟩ := exists_tube_of_eventually gen
+    exact ⟨V, ε, k, w, Y, hs, pos, fun i ↦ (sY i).contDiffOn, fun i x _ ↦
+      (hom i).lieBracket_euler ((sY i).differentiable (by simp) x), sub⟩
   · rintro ⟨V, ε, k, w, Y, hs, pos, sY, bracket, gen⟩
     have op : IsOpen ((V : Set E) ×ˢ Metric.ball (0 : Coord c) ε) :=
       V.isOpen.prod Metric.isOpen_ball

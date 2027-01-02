@@ -83,8 +83,7 @@ private theorem suspension_weightedEuler_comp {E' : Type} [NormedAddCommGroup E'
     (hu : SmoothNear u (L x)) :
     weightedEuler v (fun z ↦ u (L z)) x = weightedEuler v u (L x) := by
   funext a
-  have chain := ((SmoothNear.pi_iff.mp hu a).contDiffAt.differentiableAt
-    (by simp)).hasFDerivAt.comp x L.hasFDerivAt
+  have chain := (SmoothNear.pi_iff.mp hu a).differentiableAt.hasFDerivAt.comp x L.hasFDerivAt
   have eq : fderiv ℝ (fun z ↦ u (L z) a) x = _ := chain.fderiv
   rw [weightedEuler, weightedEuler, eq, ContinuousLinearMap.comp_apply, hL]
 
@@ -136,7 +135,7 @@ private theorem suspension_lieBracket {k : Fin b → ℕ} {v : Fin b → ℤ} {N
     lieBracket ℝ euler (suspensionField k u) x =
       suspensionField k (weightedEuler v u) x + (N : ℝ) • suspensionField k u x := by
   have left := hasDerivAt_dilation
-    ((suspension_smoothNear_field k hu).contDiffAt.differentiableAt (by simp))
+    (suspension_smoothNear_field k hu).differentiableAt
   have right : HasDerivAt (fun r : ℝ ↦ suspensionField k u (x.1, r • x.2))
       ((0, fun a ↦ k a * x.2 0 ^ k a * u x a +
         x.2 0 ^ k a * fderiv ℝ (fun z ↦ u z a) x (euler x)), 0) 1 := by
@@ -145,7 +144,7 @@ private theorem suspension_lieBracket {k : Fin b → ℕ} {v : Fin b → ℤ} {N
     have first : HasDerivAt (fun r : ℝ ↦ (r • x.2) 0 ^ k a) (k a * x.2 0 ^ k a) 1 := by
       simpa [mul_pow] using (hasDerivAt_pow (k a) (1 : ℝ)).mul_const (x.2 0 ^ k a)
     have second := hasDerivAt_dilation
-      ((SmoothNear.pi_iff.mp hu a).contDiffAt.differentiableAt (by simp))
+      (SmoothNear.pi_iff.mp hu a).differentiableAt
     simpa using first.fun_mul second
   rw [lieBracket_euler, left.unique right]
   refine Prod.ext (Prod.ext ?_ (funext fun a ↦ ?_)) ?_

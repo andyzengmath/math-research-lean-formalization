@@ -29,8 +29,8 @@ fields given by the adjugate matrix does not. In particular the two modules diff
 family with a degenerate value `B(s)`, also if they agree for `B`.
 
 These are the statements of Remark 9.2 of the paper, except that the remark does not mention the
-necessity of the density. Its formula for the first homology in terms of the Schur complement of `B`
-is not proved here.
+necessity of the density. The formula of this remark for the first homology in terms of the Schur
+complement of `B` is proved in `Resolution.Quadratic.Schur`.
 -/
 
 @[expose] public section
@@ -381,7 +381,7 @@ theorem germ_contract_exact_one [FiniteDimensional ℝ E] (hB : CorankLEOne B)
     Function.Exact (contract (germCovector B s y) 1) (contract (germCovector B s y) 0) := by
   obtain _ | n := n
   · exact contract_exact_zero _ 0
-  obtain ⟨B', indep, nondeg, adapted⟩ := exists_adapted_basis hB s
+  obtain ⟨B', indep, nondeg, adapted⟩ := exists_adapted_basis (Nat.le_of_succ_le_succ (hB s))
   obtain ⟨b, hb⟩ := adapted (toGerm s y)
   by_cases h : ∃ i : Fin n, value (gradient B' i.castSucc) ((s : E), y) ≠ 0
   · obtain ⟨i, hi⟩ := h
@@ -484,12 +484,7 @@ theorem nontrivial_contractHomology_iff (sym : B.IsSymm) (hB : CorankLEOne B) {s
   refine ⟨fun h ↦ ?_, fun hy ↦ ?_⟩
   · rw [Submodule.Quotient.nontrivial_iff, ne_eq, Submodule.submoduleOf_eq_top] at h
     by_contra ne
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
-    refine h fun z hz ↦ (contract_exact_of_isUnit _ (v := Pi.single i 1) ?_ 0 z).mp hz
-    have component : germCovector B s y (Pi.single i 1) = toGerm s y (gradient B i) := by
-      simp [germCovector, Pi.single_apply]
-    rw [component]
-    exact isUnit_toGerm (by rwa [kernel_value_gradient])
+    exact h fun z hz ↦ (germ_contract_exact_of_mulVec_ne_zero ne 0 z).mp hz
   · rw [(quadraticHomologyEquiv sym s y).toEquiv.nontrivial_congr,
       Submodule.Quotient.nontrivial_iff, ne_eq, Submodule.submoduleOf_eq_top]
     obtain ⟨Y, sY, tangent, notMem⟩ := exists_tangent_notMem_quadraticModule sym hB zero hy

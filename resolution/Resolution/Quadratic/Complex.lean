@@ -57,6 +57,11 @@ def germCovector (B : Matrix (Fin n) (Fin n) (smoothOn V)) (s : V) (y : Coord n)
     Module.Dual (SmoothGerm ((s : E), y)) (Fin n → SmoothGerm ((s : E), y)) :=
   covector fun i ↦ toGerm s y (gradient B i)
 
+/-- The values of the covector on the standard basis vectors are the germs of its components. -/
+theorem germCovector_single (B : Matrix (Fin n) (Fin n) (smoothOn V)) (s : V) (y : Coord n)
+    (i : Fin n) : germCovector B s y (Pi.single i 1) = toGerm s y (gradient B i) := by
+  simp [germCovector, Pi.single_apply]
+
 /-- A numbering of the subsets of `Fin n` with `k` elements. -/
 def enumerate (n k : ℕ) : Fin (n.choose k) ≃ Set.powersetCard (Fin n) k :=
   (Fintype.equivFinOfCardEq (by
@@ -160,12 +165,13 @@ private theorem gradient_mul (P B : Matrix (Fin n) (Fin n) (smoothOn V)) (i : Fi
     mul_assoc]
   exact Finset.sum_comm
 
-/-- In corank at most one there are linear forms `f'ᵢ` with the following properties: all of them
-except the last one have linearly independent coefficients at `s`, they are linearly independent at
-every parameter at which `B` is nondegenerate, and for every ring homomorphism `φ` their images
-`φ f'ᵢ` are the values of the covector with the components `φ fᵢ` on some basis. -/
-theorem exists_adapted_basis {B : Matrix (Fin (n + 1)) (Fin (n + 1)) (smoothOn V)}
-    (hB : CorankLEOne B) (s : V) :
+/-- Let the corank of `B(s)` be at most one. Then there are linear forms `f'ᵢ` with the following
+properties: all of them except the last one have linearly independent coefficients at `s`, they are
+linearly independent at every parameter at which `B` is nondegenerate, and for every ring
+homomorphism `φ` their images `φ f'ᵢ` are the values of the covector with the components `φ fᵢ` on
+some basis. -/
+theorem exists_adapted_basis {B : Matrix (Fin (n + 1)) (Fin (n + 1)) (smoothOn V)} {s : V}
+    (hB : n ≤ (B.map (evalAt s)).rank) :
     ∃ B' : Matrix (Fin (n + 1)) (Fin (n + 1)) (smoothOn V),
       (LinearIndependent ℝ fun (i : Fin n) j ↦ (B' i.castSucc j).1 s) ∧
       (∀ t : V, (B.map (evalAt t)).det ≠ 0 → (B'.map (evalAt t)).det ≠ 0) ∧
@@ -174,7 +180,7 @@ theorem exists_adapted_basis {B : Matrix (Fin (n + 1)) (Fin (n + 1)) (smoothOn V
           ∀ i, covector (fun a ↦ φ (gradient B a)) (b i) = φ (gradient B' i) := by
   obtain ⟨b, hb⟩ := exists_basis_of_corank (A := (B.map (evalAt s))ᵀ) (by
     rw [Matrix.rank_transpose]
-    exact hB s)
+    exact Nat.succ_le_succ hB)
   let P : Matrix (Fin (n + 1)) (Fin (n + 1)) (smoothOn V) :=
     fun i a ↦ algebraMap ℝ (smoothOn V) (b i a)
   refine ⟨P * B, ?_, fun t ht ↦ ?_, fun φ ↦ ?_⟩
@@ -213,7 +219,7 @@ theorem fderiv_value_gradient (B : Matrix (Fin n) (Fin n) (smoothOn V)) (i : Fin
     (s : V) (y η : Coord n) :
     fderiv ℝ (value (gradient B i)) ((s : E), y) (0, η) = ∑ j, (B i j).1 s * η j := by
   have diff : DifferentiableAt ℝ (value (gradient B i)) ((s : E), y) :=
-    (smoothNear_value _ s y).contDiffAt.differentiableAt (by simp)
+    (smoothNear_value _ s y).differentiableAt
   have left := diff.hasFDerivAt.comp y (hasFDerivAt_prodMk_right (𝕜 := ℝ) (s : E) y)
   let L : Coord n →L[ℝ] ℝ := ∑ j, (B i j).1 s • ContinuousLinearMap.proj j
   have right : HasFDerivAt (value (gradient B i) ∘ fun z ↦ ((s : E), z)) L y := by
@@ -238,6 +244,17 @@ theorem isUnit_toGerm {P : Poly V n} {s : V} {y : Coord n}
     (h : value P ((s : E), y) ≠ 0) : IsUnit (toGerm s y P) :=
   isUnit_germAt (hf := smoothNear_value P s y) h
 
+/-- At the points `(s, y)` for which `y` does not belong to the radical of `B(s)` the contraction
+with `B(ξ, ·)` is exact over smooth germs in all exterior degrees. No condition on the corank is
+necessary. -/
+theorem germ_contract_exact_of_mulVec_ne_zero {s : V} {y : Coord n}
+    (ne : B.map (evalAt s) *ᵥ y ≠ 0) (k : ℕ) :
+    Function.Exact (contract (germCovector B s y) (k + 1)) (contract (germCovector B s y) k) := by
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
+  refine contract_exact_of_isUnit _ (v := Pi.single i 1) ?_ k
+  rw [germCovector_single]
+  exact isUnit_toGerm (by rwa [value_gradient B i (x := ((s : E), y)) s.2])
+
 /-- In corank at most one, the contraction with `B(ξ, ·)` is exact over smooth germs in every
 exterior degree at least two, at every point of the tube. -/
 theorem germ_contract_exact [FiniteDimensional ℝ E] (hB : CorankLEOne B) (s : V) (y : Coord n)
@@ -245,7 +262,7 @@ theorem germ_contract_exact [FiniteDimensional ℝ E] (hB : CorankLEOne B) (s : 
       (contract (germCovector B s y) (k + 1)) := by
   obtain _ | n := n
   · exact contract_exact_zero _ (k + 1)
-  obtain ⟨B', indep, -, adapted⟩ := exists_adapted_basis hB s
+  obtain ⟨B', indep, -, adapted⟩ := exists_adapted_basis (Nat.le_of_succ_le_succ (hB s))
   obtain ⟨b, hb⟩ := adapted (toGerm s y)
   by_cases h : ∃ i : Fin n, value (gradient B' i.castSucc) ((s : E), y) ≠ 0
   · obtain ⟨i, hi⟩ := h
@@ -259,20 +276,26 @@ theorem germ_contract_exact [FiniteDimensional ℝ E] (hB : CorankLEOne B) (s : 
     simp only [germCovector, hb]
     exact isRegularFamily_germ (fun i ↦ smoothNear_value _ s y) h (linearIndependent_fderiv indep y)
 
-/-- In corank at most one, the exterior complex is exact over polynomials in every real fibre, at
-every term after `F₀`. -/
-theorem quadraticComplex_fibreExact (hB : CorankLEOne B) (s : V) :
+/-- If the corank of `B(s)` is at most one, the exterior complex is exact over polynomials in the
+real fibre over `s`, at every term after `F₀`. No condition on the other parameters is necessary. -/
+theorem quadraticComplex_fibreExact_of_rank {s : V} (hB : n ≤ (B.map (evalAt s)).rank + 1) :
     (quadraticComplex B).FibreExact s := by
   intro i
   rw [exact_quadraticComplex_iff]
   obtain _ | n := n
   · exact contract_exact_zero _ (i + 1)
-  obtain ⟨B', indep, -, adapted⟩ := exists_adapted_basis hB s
+  obtain ⟨B', indep, -, adapted⟩ := exists_adapted_basis (Nat.le_of_succ_le_succ hB)
   obtain ⟨b, hb⟩ := adapted (fibre s)
   refine contract_exact_of_isRegularFamily b _ ?_ i
   simp only [hb]
   convert isRegularFamily_linear indep using 2 with j
   simp [gradient, fibre]
+
+/-- In corank at most one, the exterior complex is exact over polynomials in every real fibre, at
+every term after `F₀`. -/
+theorem quadraticComplex_fibreExact (hB : CorankLEOne B) (s : V) :
+    (quadraticComplex B).FibreExact s :=
+  quadraticComplex_fibreExact_of_rank (hB s)
 
 /-- In corank at most one, the exterior complex is exact over smooth germs at every point of the
 tube, at every term after `F₀`. -/

@@ -1,6 +1,7 @@
 module
 
 public import Resolution.Euler.Basic
+import Resolution.Euler.Derivative
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Vandermonde
 
@@ -23,14 +24,6 @@ namespace Resolution
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {c m n : ℕ}
 
-/-- Combining a family of vectors with the rows of `N` and then with those of `M` combines it with
-the rows of `M * N`. -/
-private theorem sum_smul_sum_smul {l ι κ V : Type} [Fintype ι] [Fintype κ] [AddCommGroup V]
-    [Module ℝ V] (M : Matrix l ι ℝ) (N : Matrix ι κ ℝ) (v : κ → V) (a : l) :
-    ∑ i, M a i • ∑ j, N i j • v j = ∑ j, (M * N) a j • v j := by
-  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
-  exact Finset.sum_comm
-
 /-- Let the bracket with the Euler field act on the fields `Zᵢ` by a matrix `D`. Near a point of the
 zero section it maps the combinations of the `Zᵢ` with a coefficient matrix `M` to combinations of
 the `Zᵢ`, whose coefficient matrix at the point itself is `M * D`. -/
@@ -43,16 +36,13 @@ private theorem exists_lieBracket_euler {l ι : Type} [Fintype ι] {s₀ : E}
       N (s₀, 0) = M (s₀, 0) * D (s₀, 0) ∧
         ∀ a, lieBracket ℝ euler (fun x ↦ ∑ i, M x a i • Z i x) =ᶠ[𝓝 (s₀, 0)]
           fun x ↦ ∑ i, N x a i • Z i x := by
-  refine ⟨fun x ↦ Matrix.of (fun a i ↦ fderiv ℝ (fun z ↦ M z a i) x (euler x)) + M x * D x,
+  refine ⟨fun x ↦ eulerDerivative M x + M x * D x,
     SmoothMatrix.add (fun a i ↦ (hM a i).fderiv_euler) (hM.mul hD), ?_, fun a ↦ ?_⟩
-  · ext a i
-    simp [euler_zero]
+  · simp only [eulerDerivative_zero, zero_add]
   · filter_upwards [eventually_all.mpr (hM a), eventually_all.mpr hZ, eventually_all.mpr act]
       with x h₁ h₂ h₃
-    rw [lieBracket_sum_right _ (fun i ↦ (h₁ i).differentiableAt (by simp))
-      fun i ↦ (h₂ i).differentiableAt (by simp)]
-    simp only [h₃, Finset.sum_add_distrib, Matrix.add_apply, Matrix.of_apply, add_smul,
-      sum_smul_sum_smul]
+    exact lieBracket_euler_sum_smul (fun i ↦ (h₂ i).differentiableAt (by simp))
+      (fun i ↦ (h₁ i).differentiableAt (by simp)) h₃
 
 /-- Let the bracket with the Euler field act on the fields `Zᵢ` and `Gⱼ` by matrices `D` and `C`,
 and let combinations of the `Zᵢ` and of the `Gⱼ` with coefficient matrices `M` and `B` agree near a
@@ -91,18 +81,10 @@ private theorem exists_solution {X ι κ V : Type} [NormedAddCommGroup X] [Norme
     (hQ : SmoothMatrix Q p) (hA : SmoothMatrix A p) (det : (Q p).det ≠ 0)
     (eq : ∀ k, (fun x ↦ ∑ i, Q x k i • Z i x) =ᶠ[𝓝 p] fun x ↦ ∑ b, A x k b • G b x) (i : ι) :
     ∃ r : κ → X → ℝ, (∀ b, SmoothNear (r b) p) ∧ Z i =ᶠ[𝓝 p] fun x ↦ ∑ b, r b x • G b x := by
-  refine ⟨fun b x ↦ ((Q x).det⁻¹ • ((Q x).adjugate * A x)) i b,
-    fun b ↦ SmoothMatrix.smul (hQ.det.inv det) (hQ.adjugate.mul hA) i b, ?_⟩
+  refine ⟨fun b x ↦ ((Q x)⁻¹ * A x) i b, fun b ↦ ((hQ.inv det).mul hA) i b, ?_⟩
   filter_upwards [hQ.det.continuousAt.eventually_ne det, eventually_all.mpr eq] with x ne h
-  calc
-    Z i x = (Q x).det⁻¹ • ∑ j, ((Q x).adjugate * Q x) i j • Z j x := by
-      rw [Matrix.adjugate_mul]
-      simp [Matrix.one_apply, smul_smul, ne]
-    _ = (Q x).det⁻¹ • ∑ b, ((Q x).adjugate * A x) i b • G b x := by
-      rw [← sum_smul_sum_smul, ← sum_smul_sum_smul]
-      simp only [h]
-    _ = ∑ b, ((Q x).det⁻¹ • ((Q x).adjugate * A x)) i b • G b x := by
-      simp only [Finset.smul_sum, smul_smul, Matrix.smul_apply, smul_eq_mul]
+  rw [eq_sum_inv_smul ne (fun j ↦ Z j x) i]
+  simp only [h, sum_smul_sum_smul]
 
 open scoped Kronecker in
 /-- The matrix with the entry `δ_ab * j ^ k` at the place `((k, a), (j, b))` is invertible, because

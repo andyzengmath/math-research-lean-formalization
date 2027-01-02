@@ -58,9 +58,10 @@ private theorem upper_isZero_tor [FiniteDimensional ℝ E] (K : GradedComplex V 
   let cokernel := Submodule.Quotient.equiv _ _ _ (map_range_mulVecLin_submatrix (K.d 0) e₀ e₁)
   let image := rangeSubmatrixEquiv (K.d 0) e₀ e₁
   refine ⟨fun i h1 hi ↦ ?_, fun i h1 hi ↦ ?_⟩ <;> obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' h1
-  · exact (isZero_tor_of_presentation K.d exP (Submodule.mkQ_surjective _)
-      (LinearMap.exact_map_mkQ_range _) _ (K.smoothExact_upper ex (by lia) s y)).of_iso
-        (((Tor _ _).obj _).mapIso cokernel.toModuleIso).symm
+  · exact ((isZero_tor_iff_of_presentation K.d exP (Submodule.mkQ_surjective _)
+      (LinearMap.exact_map_mkQ_range _) (SmoothGerm ((s : E), y))).mpr
+        (K.smoothExact_upper ex (by lia) s y)).of_iso
+          (((Tor _ _).obj _).mapIso cokernel.toModuleIso).symm
   · exact (isZero_tor_of_exact K.d exP _ (K.smoothExact_upper ex (by lia) s y)).of_iso
       (((Tor _ _).obj _).mapIso image.toModuleIso).symm
 

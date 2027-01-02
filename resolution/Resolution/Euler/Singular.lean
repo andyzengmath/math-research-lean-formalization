@@ -136,6 +136,18 @@ private theorem norm_average_comp_multiply_lt_one {A : C(I, F →L[ℝ] F)} {n :
         mul_le_mul (opNorm_average_le n) (opNorm_multiply_le A) (norm_nonneg _) (by positivity)
     _ < 1 := by rwa [one_div_mul_eq_div, div_lt_one pos]
 
+/-- The inverse of `1 - average n ∘ A` depends smoothly on `A` where `n` is large compared with
+`A`. -/
+private theorem contDiffAt_inverse_average [CompleteSpace F] {A : X → C(I, F →L[ℝ] F)} {n : ℕ}
+    {x : X} (hA : ContDiffAt ℝ ∞ A x) (h : ‖A x‖ < n + 1) :
+    ContDiffAt ℝ ∞ (fun x ↦ Ring.inverse (1 - (average n).comp (multiply (A x)))) x := by
+  have left : ContDiffAt ℝ ∞ (fun x ↦ multiply (A x)) x :=
+    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := C(I, F →L[ℝ] F))
+      (F := C(I, F) →L[ℝ] C(I, F)) multiply).contDiffAt.comp x hA
+  have outer := contDiffAt_ringInverse ℝ (n := ∞)
+    (Units.oneSub _ (norm_average_comp_multiply_lt_one h))
+  exact outer.comp x (contDiffAt_const.sub (contDiffAt_const.clm_comp left))
+
 /-- The linear map that sends `v` to the value at `1` of the fixed point of
 `f ↦ average n (A f + B v)`. -/
 private def endpoint (n : ℕ) (A B : C(I, F →L[ℝ] F)) : F →L[ℝ] F :=
@@ -148,21 +160,11 @@ with `A x`. -/
 private theorem contDiffAt_endpoint [CompleteSpace F] {A B : X → C(I, F →L[ℝ] F)}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) {n : ℕ} {x : X} (h : ‖A x‖ < n + 1) :
     ContDiffAt ℝ ∞ (fun x ↦ endpoint n (A x) (B x)) x := by
-  have left : ContDiff ℝ ∞ fun x ↦ multiply (A x) :=
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := C(I, F →L[ℝ] F))
-      (F := C(I, F) →L[ℝ] C(I, F)) multiply).comp hA
   have right : ContDiff ℝ ∞ fun x ↦ Submersion.Interval.applyFamily (B x) :=
     (ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := C(I, F →L[ℝ] F))
       (F := F →L[ℝ] C(I, F)) Submersion.Interval.applyFamily).comp hB
-  have operator : ContDiffAt ℝ ∞ (fun x ↦ 1 - (average n).comp (multiply (A x))) x :=
-    contDiffAt_const.sub (contDiffAt_const.clm_comp left.contDiffAt)
-  have inverse : ContDiffAt ℝ ∞
-      (fun x ↦ Ring.inverse (1 - (average n).comp (multiply (A x)))) x := by
-    have outer := contDiffAt_ringInverse ℝ (n := ∞)
-      (Units.oneSub _ (norm_average_comp_multiply_lt_one h))
-    exact outer.comp x operator
-  exact contDiffAt_const.clm_comp
-    (inverse.clm_comp (contDiffAt_const.clm_comp right.contDiffAt))
+  exact contDiffAt_const.clm_comp ((contDiffAt_inverse_average hA.contDiffAt h).clm_comp
+    (contDiffAt_const.clm_comp right.contDiffAt))
 
 /-- A solution of `t Δ' + (n + 1) Δ = A Δ + ∑ₗ Bₗ gₗ` on `[0, 1]` is a fixed point, and its value at
 `1` is the sum of the images of the `gₗ` under the maps `endpoint n A Bₗ`. -/

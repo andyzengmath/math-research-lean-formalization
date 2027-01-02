@@ -36,7 +36,8 @@ the points `(s, 0)` with `s ∈ V`. The main example is a tube `V × W` around t
 This is Lemma 2.3 of the paper over a chart. The paper states the last part for graded locally free
 modules on `V`. Here the terms of a `GradedComplex` are graded free modules, and
 `GradedComplex.exact_completion_of_summands` treats complexes whose terms are graded direct summands
-of graded free modules of finite rank.
+of graded free modules of finite rank. The theorem for graded locally free modules over a manifold
+is `GradedSheaf.exact_completion_of_complex` in `Resolution/Analysis/GradedBundles.lean`.
 -/
 
 @[expose] public section

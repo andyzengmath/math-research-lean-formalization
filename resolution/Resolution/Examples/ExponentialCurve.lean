@@ -516,7 +516,8 @@ theorem isZero_tor_curveIdeal (i : ℕ) :
       ((exponentialCurve_matrix i).map curveHom).mulVec
     | 0 => exact_of_injective exponentialCurve_relation_injective _
     | _ + 1 => exact_of_injective (b := 0) (Function.injective_of_subsingleton _) _
-  exact isZero_tor_of_presentation exponentialCurve_matrix ex exponentialCurve_generate_surjective
-    exponentialCurve_generate_exact (SmoothGerm (0 : ℝ)) (exS i)
+  exact (isZero_tor_iff_of_presentation exponentialCurve_matrix ex
+    exponentialCurve_generate_surjective exponentialCurve_generate_exact
+    (SmoothGerm (0 : ℝ))).mpr (exS i)
 
 end Resolution

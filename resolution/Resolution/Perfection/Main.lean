@@ -1,6 +1,6 @@
 module
 
-public import Resolution.Analysis.Dilation
+public import Resolution.Analysis.Openness
 public import Resolution.Perfection.Basic
 public import Resolution.Perfection.Cycles
 public import Resolution.Perfection.Representatives
@@ -11,8 +11,9 @@ public import Resolution.Perfection.Tor
 
 Let a complex of graded free modules over the polynomials with smooth coefficients be exact. Near a
 point of the zero section the smooth image of its first matrix is locally perfect if and only if the
-complex is exact over the smooth germs, with unchanged matrices (Theorem 5.3 of the paper). Then the
-smooth germs are Tor-independent of the polynomial image.
+complex is exact over the smooth germs, with unchanged matrices (Theorem 5.3 of the paper).
+Exactness over the germs at this one point is enough. Then the smooth germs are Tor-independent of
+the polynomial image.
 -/
 
 @[expose] public section
@@ -90,36 +91,18 @@ private theorem exists_smoothExact_of_locallyPerfect [FiniteDimensional ℝ E] {
   have all : ∀ᶠ q in 𝓝 ((s₀ : E), (0 : Coord c)), ∀ i ∈ Finset.range K.length,
       ExactNear (valueMatrix (K.d i)) (valueMatrix (K.d (i + 1))) q :=
     (Finset.eventually_all _).mpr fun i _ ↦ (resolvable_succ ex s₀ (res i)).2
-  obtain ⟨S, hS, T, hT, sub⟩ := mem_nhds_prod_iff.mp all
-  obtain ⟨ε, pos, ball⟩ := Metric.mem_nhds_iff.mp hT
-  refine ⟨⟨interior S, isOpen_interior⟩, ε, mem_interior_iff_mem_nhds.mpr hS, pos,
-    fun s y hs hy i ↦ ?_⟩
+  obtain ⟨V', ε, hs₀, pos, sub⟩ := exists_tube_of_eventually all
+  refine ⟨V', ε, hs₀, pos, fun s y hs hy i ↦ ?_⟩
   by_cases hi : i < K.length
   · refine exact_toGerm_of_exactNear
       (mul_eq_zero_of_exact_mulVec (exact_of_polynomialExact ex i)) ?_
-    exact sub (Set.mk_mem_prod (interior_subset hs) (ball (mem_ball_zero_iff.mpr hy))) i
-      (Finset.mem_range.mpr hi)
+    exact sub _ ⟨hs, mem_ball_zero_iff.mpr hy⟩ i (Finset.mem_range.mpr hi)
   · have : IsEmpty (Fin (K.rank (i + 1))) := by
       rw [K.rank_eq_zero (i + 1) (by lia)]
       infer_instance
     intro z
     rw [Subsingleton.elim z 0, Matrix.mulVec_zero]
     exact iff_of_true rfl ⟨0, Subsingleton.elim _ _⟩
-
-/-- Exactness over the smooth germs on a product neighborhood extends to the whole tube over its
-base by the dilations of the normal space. -/
-private theorem smoothExact_of_forall_norm_lt {K : GradedComplex V c} (ex : K.PolynomialExact)
-    {ε : ℝ} (pos : 0 < ε) {s : V} (h : ∀ y : Coord c, ‖y‖ < ε → K.SmoothExact s y) (y : Coord c) :
-    K.SmoothExact s y := by
-  obtain ⟨t, ht, small⟩ : ∃ t : ℝ, t ≠ 0 ∧ ‖t • y‖ < ε := by
-    have pos' : 0 < ‖y‖ + 1 := by positivity
-    refine ⟨ε / (‖y‖ + 1), (div_pos pos pos').ne', ?_⟩
-    rw [norm_smul, Real.norm_of_nonneg (div_pos pos pos').le, div_mul_eq_mul_div, div_lt_iff₀ pos']
-    exact mul_lt_mul_of_pos_left (lt_add_one _) pos
-  exact fun i ↦ exact_toGerm_of_exactNear
-    (mul_eq_zero_of_exact_mulVec (exact_of_polynomialExact ex i)) <|
-    ExactNear.of_smul (K.homogeneous i) (K.homogeneous (i + 1)) ht
-      (exact_toGerm_iff.mp (h _ small i)).2
 
 /-- If the complex is exact over the smooth germs at all points of a neighborhood, then its values
 are a finite free resolution, so the smooth image is locally perfect. -/
@@ -144,17 +127,19 @@ polynomials with smooth coefficients, and let `s₀` be a parameter. The followi
 
 * the smooth image of the first matrix is locally perfect at the point `(s₀, 0)`;
 * over the smooth germs `K` is exact at all points of a product neighborhood of `(s₀, 0)`;
-* over the smooth germs `K` is exact at all points of the tube over a neighborhood of `s₀`. -/
+* over the smooth germs `K` is exact at all points of the tube over a neighborhood of `s₀`;
+* over the smooth germs `K` is exact at the point `(s₀, 0)`. -/
 theorem GradedComplex.locallyPerfect_tfae [FiniteDimensional ℝ E] (K : GradedComplex V c)
     (ex : K.PolynomialExact) (s₀ : V) :
     [LocallyPerfect (K.d 0) s₀ 0,
       ∃ (V' : Opens E) (ε : ℝ), (s₀ : E) ∈ V' ∧ 0 < ε ∧
         ∀ (s : V) (y : Coord c), (s : E) ∈ V' → ‖y‖ < ε → K.SmoothExact s y,
       ∃ V' : Opens E, (s₀ : E) ∈ V' ∧
-        ∀ (s : V) (y : Coord c), (s : E) ∈ V' → K.SmoothExact s y].TFAE := by
+        ∀ (s : V) (y : Coord c), (s : E) ∈ V' → K.SmoothExact s y,
+      K.SmoothExact s₀ 0].TFAE := by
   tfae_have 1 → 2 := exists_smoothExact_of_locallyPerfect ex
-  tfae_have 2 → 3 := fun ⟨V', _, hs, pos, h⟩ ↦
-    ⟨V', hs, fun s y hy ↦ smoothExact_of_forall_norm_lt ex pos (fun y ↦ h s y hy) y⟩
+  tfae_have 2 → 4 := fun ⟨_, _, hs, pos, h⟩ ↦ h s₀ 0 hs (norm_zero.trans_lt pos)
+  tfae_have 4 → 3 := fun h ↦ GradedComplex.exists_smoothExact_of_zero h
   tfae_have 3 → 1 := fun ⟨_, hs, h⟩ ↦ locallyPerfect_of_smoothExact hs h
   tfae_finish
 

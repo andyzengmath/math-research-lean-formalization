@@ -1,6 +1,6 @@
 module
 
-public import Resolution.Algebra.FreeResolution
+public import Resolution.Projective
 public import Resolution.Algebra.Splice
 public import Resolution.Analysis.Local
 public import Resolution.Quadratic.Foliation

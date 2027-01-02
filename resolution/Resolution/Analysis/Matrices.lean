@@ -2,13 +2,15 @@ module
 
 public import Resolution.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Smooth matrix-valued functions
 
 Sums, products, determinants and adjugates of matrices whose entries are smooth near a point have
-entries that are smooth near this point. Two functions that are continuous near a point and agree on
-a set that is dense near it agree near this point.
+entries that are smooth near this point. The same holds for the inverse of a matrix that is
+invertible at the point (`SmoothMatrix.inv`). Two functions that are continuous near a point and
+agree on a set that is dense near it agree near this point.
 -/
 
 @[expose] public section
@@ -70,6 +72,13 @@ theorem adjugate [Fintype n] [DecidableEq n] {M : X → Matrix n n ℝ} (hM : Sm
   · subst h
     simpa using SmoothNear.const _
   · simpa [Matrix.updateRow_ne h] using hM a b
+
+/-- Let the entries of a square matrix be smooth near a point, and let the matrix be invertible at
+this point. Then the entries of the inverse matrix are smooth near this point. -/
+theorem inv [Fintype n] [DecidableEq n] {M : X → Matrix n n ℝ} (hM : SmoothMatrix M p)
+    (ne : (M p).det ≠ 0) : SmoothMatrix (fun x ↦ (M x)⁻¹) p := by
+  simp only [Matrix.inv_def, Ring.inverse_eq_inv']
+  exact .smul (hM.det.inv ne) hM.adjugate
 
 /-- A matrix that is smooth near `p` is smooth near all points near `p`. -/
 theorem eventually [Finite m] [Finite n] {M : X → Matrix m n ℝ} (h : SmoothMatrix M p) :

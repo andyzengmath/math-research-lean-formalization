@@ -40,14 +40,14 @@ theorem continuous_radius : Continuous (radius (c := c)) := by
   unfold radius
   fun_prop
 
-private theorem radius_nonneg (y : Coord c) : 0 ≤ radius y := Real.sqrt_nonneg _
+theorem radius_nonneg (y : Coord c) : 0 ≤ radius y := Real.sqrt_nonneg _
 
 /-- A nonzero normal vector divided by its radius has radius one. -/
 theorem radius_inv_smul {y : Coord c} (hy : y ≠ 0) : radius ((radius y)⁻¹ • y) = 1 := by
   rw [radius_smul (inv_nonneg.mpr (radius_nonneg y)), inv_mul_cancel₀ (mt radius_eq_zero.mp hy)]
 
 /-- Every coordinate is at most the radius in absolute value. -/
-private theorem abs_le_radius (y : Coord c) (i : Fin c) : |y i| ≤ radius y :=
+theorem abs_le_radius (y : Coord c) (i : Fin c) : |y i| ≤ radius y :=
   Real.abs_le_sqrt <|
     Finset.single_le_sum (f := fun j ↦ y j ^ 2) (fun j _ ↦ sq_nonneg (y j)) (Finset.mem_univ i)
 

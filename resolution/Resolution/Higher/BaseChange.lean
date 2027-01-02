@@ -132,10 +132,9 @@ variable {F φ} {D : Fin (F.rank 0) → Derivation k R R} {D' : Fin (F.rank 0) �
   {s : LInfAlgebroid (F.gradedModule k)}
 
 /-- The map that applies `φ` to the coefficients commutes with the differentials. -/
-private theorem baseChange_totalMap_differential (x : F.Total) :
+theorem totalMap_differential (φ : R →ₐ[k] R') (x : F.Total) :
     F.totalMap φ (F.differential x) = (F.baseChange φ).differential (F.totalMap φ x) :=
-  funext fun i ↦ funext fun b ↦
-    RingHom.map_mulVec (φ : R →+* R') (F.d (i + 1)) (x (i + 1)) b
+  funext fun i ↦ funext fun b ↦ RingHom.map_mulVec (φ : R →+* R') (F.d (i + 1)) (x (i + 1)) b
 
 /-- The anchor for `D'` has the images of the coefficients of the anchor for `D`. -/
 private theorem baseChange_anchor_totalMap (x : F.Total) :
@@ -188,7 +187,7 @@ private theorem baseChange_q_ι (hs : F.IsAlgebroid D s)
     · have h := s'.leibniz ha (hj.map_mem l x hx) 1
       rw [mul_one, mul_one, sg_one, s'.Q_one, Int.negOnePow_zero, one_smul,
         ← GSym.map_ι (F.totalMap φ) hj.map_mem, ← hs'.map_q, hs.differential,
-        baseChange_totalMap_differential] at h
+        totalMap_differential] at h
       rw [h, map_smul]
       exact add_eq_left.2 (zero_smul R' _)
     · simp only [zero_smul, map_zero]

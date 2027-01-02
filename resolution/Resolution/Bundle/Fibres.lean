@@ -23,11 +23,11 @@ namespace Resolution
 /-- The trivial bundle of rank `n` over a point. -/
 abbrev fibreTube (n : ℕ) : Opens (Coord 0 × Coord n) := tube (⊤ : Opens (Coord 0)) n
 
-theorem fst_mem_of_mem_tube {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {V : Opens E'}
-    {n : ℕ} : ∀ p ∈ tube V n, p.1 ∈ V := fun _ hp ↦ hp
+theorem fst_mem_of_mem_tube {E' : Type} [NormedAddCommGroup E'] {V : Opens E'} {n : ℕ} :
+    ∀ p ∈ tube V n, p.1 ∈ V := fun _ hp ↦ hp
 
-theorem tube_fst_mem {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {V : Opens E'} {n : ℕ}
-    (p : tube V n) : p.1.1 ∈ V := fst_mem_of_mem_tube p.1 p.2
+theorem tube_fst_mem {E' : Type} [NormedAddCommGroup E'] {V : Opens E'} {n : ℕ} (p : tube V n) :
+    p.1.1 ∈ V := fst_mem_of_mem_tube p.1 p.2
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {S : Type} [TopologicalSpace S]
   [ChartedSpace E S] {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {W : S → Type}

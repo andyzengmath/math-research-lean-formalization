@@ -137,7 +137,7 @@ theorem smoothNear_radius {x : E × Coord c} (hx : x.2 ≠ 0) :
   rw [radius, h, Real.sqrt_zero]
 
 /-- Integral powers of a smooth function without zeros are smooth. -/
-private theorem SmoothNear.zpow {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
+theorem SmoothNear.zpow {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {f : X → ℝ} {p : X} (hf : SmoothNear f p) (ne : f p ≠ 0) (n : ℤ) :
     SmoothNear (fun x ↦ f x ^ n) p := by
   filter_upwards [hf, hf.contDiffAt.continuousAt.eventually_ne ne] with x hx hne

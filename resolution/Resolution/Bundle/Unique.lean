@@ -30,11 +30,12 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {S : Type} [Topol
 
 variable (F W) in
 /-- A smooth function on the base as a function on the total space. -/
-def pullBase [ContMDiffVectorBundle ∞ F W 𝓘(ℝ, E)] (θ : C^∞⟮𝓘(ℝ, E), S; ℝ⟯) : TotalFunction E F W :=
+def pullBase (θ : C^∞⟮𝓘(ℝ, E), S; ℝ⟯) : TotalFunction E F W :=
   θ.comp ⟨π F W, Bundle.contMDiff_proj W⟩
 
-@[simp] theorem pullBase_apply [ContMDiffVectorBundle ∞ F W 𝓘(ℝ, E)] (θ : C^∞⟮𝓘(ℝ, E), S; ℝ⟯)
-    (x : TotalSpace F W) : pullBase F W θ x = θ x.proj := rfl
+omit [∀ s, AddCommGroup (W s)] [∀ s, Module ℝ (W s)] [VectorBundle ℝ F W] in
+@[simp] theorem pullBase_apply (θ : C^∞⟮𝓘(ℝ, E), S; ℝ⟯) (x : TotalSpace F W) :
+    pullBase F W θ x = θ x.proj := rfl
 
 omit [NormedSpace ℝ F] [∀ s, AddCommGroup (W s)] [∀ s, Module ℝ (W s)] [VectorBundle ℝ F W] in
 /-- If a function on the total space vanishes at all points over the zeros of a function `χ` on the
@@ -156,7 +157,8 @@ theorem smul_mem_span_basicWedge (χ : C^∞⟮𝓘(ℝ, E), S; ℝ⟯) (hχ : t
 
 variable [FiniteDimensional ℝ E] [T2Space S] [IsManifold 𝓘(ℝ, E) ∞ S]
 
-omit [FiniteDimensional ℝ F] in
+omit [FiniteDimensional ℝ F] [∀ s, AddCommGroup (W s)] [∀ s, Module ℝ (W s)]
+  [VectorBundle ℝ F W] [ContMDiffVectorBundle ∞ F W 𝓘(ℝ, E)] in
 /-- Functions on the total space are determined by their products with powers of bump functions on
 the base. -/
 theorem eq_of_forall_pullBase_mul {r r' : TotalFunction E F W} (k : ℕ)
@@ -168,7 +170,7 @@ theorem eq_of_forall_pullBase_mul {r r' : TotalFunction E F W} (k : ℕ)
   have value : χ x.proj ^ k * r x = χ x.proj ^ k * r' x := DFunLike.congr_fun (h x.proj χ hχ) x
   rwa [one.self_of_nhds, one_pow, one_mul, one_mul] at value
 
-omit [FiniteDimensional ℝ F] in
+omit [FiniteDimensional ℝ F] [ContMDiffVectorBundle ∞ F W 𝓘(ℝ, E)] in
 /-- Sections over the total space are determined by their products with powers of bump functions on
 the base. -/
 theorem eq_of_forall_pullBase_smul {a b : exteriorSections E F W} (k : ℕ)

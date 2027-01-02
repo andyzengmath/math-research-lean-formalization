@@ -253,9 +253,9 @@ elements of degree zero with zero anchor and the cycles of negative degree are b
 `L∞`-algebroid `ℓ` that `A` defines on the shifted module is a geometric resolution of `F`. So it is
 universal among the `L∞`-algebroids on graded projective modules in negative degrees whose anchor
 takes values in `F` (`HolFol.LInfAlgebroidCat.IsResolution.isContractibleKan_mapSSet`). -/
-theorem StrictDGLieAlgebroid.isResolution {k R L : Type} [Field k] [CharZero k] [CommRing R]
-    [Algebra k R] [AddCommGroup L] [Module R L] [Module k L] [IsScalarTower k R L]
-    [Module.Projective R L] (A : StrictDGLieAlgebroid k R L)
+theorem StrictDGLieAlgebroid.isResolution {k R L : Type} [Field k] [CommRing R] [Algebra k R]
+    [AddCommGroup L] [Module R L] [Module k L] [IsScalarTower k R L] [Module.Projective R L]
+    (A : StrictDGLieAlgebroid k R L)
     (exact_zero : ∀ a ∈ A.part 0, A.anchor a = 0 → ∃ b ∈ A.part 1, A.d b = a)
     (exact_succ : ∀ i, ∀ a ∈ A.part (i + 1), A.d a = 0 → ∃ b ∈ A.part (i + 2), A.d b = a)
     {ℓ : LInfAlgebroid A.dgModule.shift.toGrModule} (hℓ : A.toDGLie.IsShift ℓ) :

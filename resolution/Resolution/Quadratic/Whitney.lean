@@ -26,7 +26,8 @@ namespace Resolution
 
 /-- The strata of `ℝ × ℝ³` with the coordinates `(s, (x, y, z))`: the complement of the set
 `{x = 0, s ≤ 0} ∪ {x = y = 0}`, and the parts `{x = 0, s < 0}`, `{x = s = 0, y ≠ 0}`,
-`{x = y = 0, s > 0}` and `{x = y = s = 0}` of this set. -/
+`{x = y = 0, s > 0}` and `{x = y = s = 0}` of this set. The strata need not be connected: the
+stratum `{x = s = 0, y ≠ 0}` has two components. -/
 def degenerateStratum : Fin 5 → Set (ℝ × Coord 3) :=
   ![{p : ℝ × Coord 3 | p.2 0 ≠ 0 ∨ 0 < p.1 ∧ p.2 1 ≠ 0},
     {p : ℝ × Coord 3 | p.2 0 = 0 ∧ p.1 < 0},
@@ -101,7 +102,7 @@ theorem degenerateStratum_eq_inter (i : Fin 5) :
     exact ⟨fun h ↦ ⟨trivial, and_assoc.mpr h⟩, fun h ↦ and_assoc.mp h.2⟩
 
 /-- Membership in the strata. -/
-private theorem whitney_mem (p : ℝ × Coord 3) :
+theorem mem_degenerateStratum (p : ℝ × Coord 3) :
     (p ∈ degenerateStratum 0 ↔ p.2 0 ≠ 0 ∨ 0 < p.1 ∧ p.2 1 ≠ 0) ∧
       (p ∈ degenerateStratum 1 ↔ p.2 0 = 0 ∧ p.1 < 0) ∧
       (p ∈ degenerateStratum 2 ↔ p.2 0 = 0 ∧ p.1 = 0 ∧ p.2 1 ≠ 0) ∧
@@ -120,14 +121,14 @@ theorem degenerateStratum_partition :
       (![![1, 0, 0], 0, ![0, 1, 0], 0, 0] : Fin 5 → Coord 3) i), ?_⟩
     fin_cases i <;> simp [degenerateStratum]
   · fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one,
-      Fin.reduceFinMk, ne_eq, not_true_eq_false] at ne hi hj <;> grind [whitney_mem p]
+      Fin.reduceFinMk, ne_eq, not_true_eq_false] at ne hi hj <;> grind [mem_degenerateStratum p]
   · by_contra! h
     have := h 0
     have := h 1
     have := h 2
     have := h 3
     have := h 4
-    grind [whitney_mem p]
+    grind [mem_degenerateStratum p]
 
 /-- A point is in the closure of a set that contains a segment starting at the point, without the
 point itself. -/
@@ -137,7 +138,7 @@ private theorem whitney_mem_closure {S : Set (ℝ × Coord 3)} {p : ℝ × Coord
     (by simp)).mono_left nhdsWithin_le_nhds) h
 
 /-- The closures of the strata. -/
-private theorem whitney_closure (i : Fin 5) : closure (degenerateStratum i) =
+theorem closure_degenerateStratum (i : Fin 5) : closure (degenerateStratum i) =
     (![Set.univ, {p | p.2 0 = 0 ∧ p.1 ≤ 0}, {p | p.2 0 = 0 ∧ p.1 = 0},
       {p | p.2 0 = 0 ∧ p.2 1 = 0 ∧ 0 ≤ p.1}, {p | p.2 0 = 0 ∧ p.2 1 = 0 ∧ p.1 = 0}] :
         Fin 5 → Set (ℝ × Coord 3)) i := by
@@ -165,7 +166,7 @@ private theorem whitney_closure (i : Fin 5) : closure (degenerateStratum i) =
 theorem degenerateStratum_subset_closure (i j : Fin 5)
     (h : (degenerateStratum i ∩ closure (degenerateStratum j)).Nonempty) :
     degenerateStratum i ⊆ closure (degenerateStratum j) := by
-  rw [whitney_closure] at h ⊢
+  rw [closure_degenerateStratum] at h ⊢
   obtain ⟨q, hi, hj⟩ := h
   intro p hp
   fin_cases i <;> fin_cases j <;> simp [degenerateStratum] at hi hj hp ⊢ <;> grind
@@ -196,7 +197,7 @@ theorem degenerateForm_isWhitneyStratification {a : smoothOn (⊤ : Opens ℝ)}
       disjoint degenerateStratum_eq_inter degenerateStratum_subset_closure
   have eq : degenerateStratum 0 =
       {p | ∀ i j, quadraticField (degenerateForm a) i j p = 0}ᶜ := Set.ext fun p ↦
-    (whitney_mem p).1.trans (Iff.trans (by rw [not_and_or, not_or, not_le])
+    (mem_degenerateStratum p).1.trans (Iff.trans (by rw [not_and_or, not_or, not_le])
       (not_congr (degenerateForm_zeros ha p)).symm)
   refine ⟨all, eq, all.comp (Fin.succ_injective 4) (isOpen_compl_iff.mp (eq ▸ whitney_isOpen)) ?_⟩
   refine Set.ext fun p ↦ Iff.trans ?_ ((not_congr (Set.ext_iff.mp eq p)).trans not_not)

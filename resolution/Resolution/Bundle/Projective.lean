@@ -10,10 +10,10 @@ Hausdorff manifold. The smooth sections over the total space of `W` of the exter
 at least two, which are the elements of the exterior dg model of Proposition 9.3, form a finitely
 generated projective module over the smooth functions on the total space.
 
-If the smooth sections `uᵢ` generate the fibres of `W`, then their products generate the exterior
+If the smooth sections `vᵢ` generate the fibres of `W`, then their products generate the exterior
 powers. A smooth right inverse `θ` of the map from the trivial bundle to `W` that is given by the
-`uᵢ` defines the coefficients of a section `a` with respect to these products as linear functions of
-`a`.
+`vᵢ` defines the coefficients of a section `a` with respect to these products as linear functions of
+`a` (`sum_coefficients_ιMulti`).
 -/
 
 @[expose] public section
@@ -81,6 +81,27 @@ def coframeCoefficient (ℓ : Module.Dual ℝ (ExteriorAlgebra ℝ G)) :
 
 end Coefficients
 
+/-- Let the vectors `v i` generate the space `M`, with coefficients that are given by a linear map
+`t : M → ℝⁿ`. Then the elements of an exterior power of `M` are combinations of the products of the
+vectors `v i`, whose coefficients are linear forms in their images under `⋀t`. -/
+theorem sum_coefficients_ιMulti {n k : ℕ}
+    {ℓ : (Fin k → Fin n) → Module.Dual ℝ (ExteriorAlgebra ℝ (Fin n → ℝ))}
+    (hℓ : ∀ y ∈ ⋀[ℝ]^k (Fin n → ℝ),
+      y = ∑ I, ℓ I y • ExteriorAlgebra.ιMulti ℝ k fun j ↦ Pi.single (I j) 1)
+    {M : Type} [AddCommGroup M] [Module ℝ M] {v : Fin n → M} {t : M →ₗ[ℝ] (Fin n → ℝ)}
+    (h : ∀ w, ∑ i, t w i • v i = w) {y : ExteriorAlgebra ℝ M} (hy : y ∈ ⋀[ℝ]^k M) :
+    ∑ I, ℓ I (ExteriorAlgebra.map t y) • ExteriorAlgebra.ιMulti ℝ k (fun j ↦ v (I j)) = y := by
+  let U : (Fin n → ℝ) →ₗ[ℝ] M := Fintype.linearCombination ℝ v
+  have inverse : U ∘ₗ t = LinearMap.id := LinearMap.ext h
+  have expand := congrArg (ExteriorAlgebra.map U) (hℓ _ (map_mem_exteriorPower t hy))
+  rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map, inverse, ExteriorAlgebra.map_id,
+    map_sum] at expand
+  refine Eq.trans (Finset.sum_congr rfl fun I _ ↦ ?_) expand.symm
+  rw [map_smul, ExteriorAlgebra.map_apply_ιMulti]
+  exact congrArg (fun u ↦ ℓ I (ExteriorAlgebra.map t y) • ExteriorAlgebra.ιMulti ℝ k u)
+    (funext fun j ↦ ((Fintype.linearCombination_apply_single ℝ v (I j) 1).trans
+      (one_smul ℝ _)).symm)
+
 variable [FiniteDimensional ℝ E] [T2Space S] [IsManifold 𝓘(ℝ, E) ∞ S] [SigmaCompactSpace S]
 
 variable (E F W) in
@@ -90,13 +111,12 @@ of smooth sections of `W`. -/
 theorem exists_splitting : ∃ (J : Type) (_ : Fintype J) (w : J → exteriorSections E F W)
     (c : exteriorSections E F W →ₗ[TotalFunction E F W] J → TotalFunction E F W),
       ∀ a, ∑ j, c a j • w j = a := by
-  obtain ⟨u, hu⟩ := exists_generatesAt (E := E) (F := F) (W := W)
-  obtain ⟨θ, hθ⟩ := exists_coframe hu
-  choose ℓ hℓ using fun k : ℕ ↦
-    exists_coefficients (3 * (Module.finrank ℝ E + Module.finrank ℝ F)) (k + 2)
-  refine ⟨Σ k : Fin (Module.finrank ℝ F), Fin (k + 2) →
-      Fin (3 * (Module.finrank ℝ E + Module.finrank ℝ F)), inferInstance,
-    fun j ↦ basicWedge fun i ↦ u (j.2 i),
+  obtain ⟨n, v, hv⟩ : ∃ (n : ℕ) (v : Fin n → Cₛ^∞⟮𝓘(ℝ, E); F, W⟯), ∀ s, GeneratesAt v s :=
+    ⟨_, exists_generatesAt⟩
+  obtain ⟨θ, hθ⟩ := exists_coframe hv
+  choose ℓ hℓ using fun k : ℕ ↦ exists_coefficients n (k + 2)
+  refine ⟨Σ k : Fin (Module.finrank ℝ F), Fin (k + 2) → Fin n, inferInstance,
+    fun j ↦ basicWedge fun i ↦ v (j.2 i),
     LinearMap.pi fun j ↦ coframeCoefficient θ (ℓ j.1 j.2 ∘ₗ exteriorComponent (j.1 + 2)),
     fun a ↦ exteriorSections_ext fun x ↦ ?_⟩
   let value : exteriorSections E F W →+ ExteriorAlgebra ℝ (W x.proj) :=
@@ -106,27 +126,12 @@ theorem exists_splitting : ∃ (J : Type) (_ : Fintype J) (w : J → exteriorSec
   refine Eq.trans ?_ (sum_exteriorComponent_apply a x)
   rw [Finset.sum_range]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  -- the map from the trivial bundle to `W` and its right inverse at the point
-  let U : (Fin (3 * (Module.finrank ℝ E + Module.finrank ℝ F)) → ℝ) →ₗ[ℝ] W x.proj :=
-    Fintype.linearCombination ℝ fun i ↦ u i x.proj
-  let t : W x.proj →ₗ[ℝ] (Fin (3 * (Module.finrank ℝ E + Module.finrank ℝ F)) → ℝ) := θ x.proj
-  have inverse : U ∘ₗ t = LinearMap.id := LinearMap.ext fun w ↦ hθ x.proj w
-  have expand := congrArg (ExteriorAlgebra.map U) (hℓ k _
-    (exteriorComponent_mem (k + 2) (ExteriorAlgebra.map t (a.1 x))))
-  have left : ExteriorAlgebra.map U (exteriorComponent (k + 2) (ExteriorAlgebra.map t (a.1 x))) =
-      exteriorComponent (k + 2) (a.1 x) := by
-    rw [map_exteriorComponent, ← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map, inverse,
-      ExteriorAlgebra.map_id]
-    rfl
-  have product (I : Fin (k + 2) → Fin (3 * (Module.finrank ℝ E + Module.finrank ℝ F))) :
-      ExteriorAlgebra.map U (ExteriorAlgebra.ιMulti ℝ (k + 2) fun i ↦ Pi.single (I i) 1) =
-        ExteriorAlgebra.ιMulti ℝ (k + 2) fun i ↦ u (I i) x.proj := by
-    rw [ExteriorAlgebra.map_apply_ιMulti]
-    exact congrArg _ (funext fun i ↦
-      (Fintype.linearCombination_apply_single ℝ _ _ _).trans (one_smul ℝ _))
-  rw [left, map_sum] at expand
-  refine Eq.trans (Finset.sum_congr rfl fun I _ ↦ ?_) expand.symm
-  exact ((map_smul (ExteriorAlgebra.map U) _ _).trans (congrArg _ (product I))).symm
+  let t : W x.proj →ₗ[ℝ] (Fin n → ℝ) := (θ x.proj : W x.proj →L[ℝ] (Fin n → ℝ))
+  have := sum_coefficients_ιMulti (hℓ k) (v := fun i ↦ v i x.proj) (t := t) (hθ x.proj)
+    (exteriorComponent_mem (k + 2) (a.1 x))
+  refine Eq.trans (Finset.sum_congr rfl fun I _ ↦ ?_) this
+  rw [map_exteriorComponent]
+  rfl
 
 /-- The smooth sections over the total space of the exterior powers of degree at least two form a
 projective module. -/

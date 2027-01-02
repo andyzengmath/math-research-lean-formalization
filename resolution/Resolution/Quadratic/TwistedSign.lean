@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Topology.Algebra.Ring.Real
 public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.Instances.Sign
+import Resolution.Quadratic.CircleBundle
 
 /-!
 # The determinants of the holonomies of a complex over the circle
@@ -40,26 +40,9 @@ private theorem twistedSign_det_pos {m n : Type} [Fintype m] [DecidableEq m] [Fi
     [DecidableEq n] {A : ℝ → Matrix m n ℝ} {p : Matrix m m ℝ} {q : Matrix n n ℝ}
     (cA : Continuous A) (hq : q * qᵀ = 1) (bij : ∀ θ, Function.Bijective (A θ).mulVec)
     (eqA : ∀ θ, A (θ + 1) * q = p * A θ) : 0 < p.det * q.det := by
-  obtain ⟨e⟩ : Nonempty (m ≃ n) := Fintype.card_eq.mp <| by
-    simpa using (LinearEquiv.ofBijective (A 0).mulVecLin (bij 0)).finrank_eq.symm
-  let f (θ : ℝ) : ℝ := ((A θ).submatrix id e).det
-  have cf : Continuous f := (cA.matrix_submatrix id e).matrix_det
-  have ne (θ : ℝ) : f θ ≠ 0 := by
-    refine ((Matrix.isUnit_iff_isUnit_det _).mp <|
-      Matrix.mulVec_injective_iff_isUnit.mp fun u v h ↦ ?_).ne_zero
-    simp only [Matrix.submatrix_mulVec_equiv, Function.comp_id] at h
-    exact e.symm.surjective.injective_comp_right ((bij θ).1 h)
-  have rel : f 1 * q.det = p.det * f 0 := by
-    have := congrArg (fun M ↦ (M.submatrix id e).det) (eqA 0)
-    rwa [zero_add, ← Matrix.submatrix_mul_equiv _ _ _ e, Matrix.det_mul,
-      Matrix.det_submatrix_equiv_self, ← Matrix.submatrix_mul_equiv _ _ _ (Equiv.refl m),
-      Matrix.det_mul] at this
-  have sign : SignType.sign (f 0) = SignType.sign (f 1) :=
-    isPreconnected_univ.sign_eq_of_continuousOn cf.continuousOn (fun θ _ ↦ ne θ) trivial trivial
   have unit : q.det ≠ 0 := fun h ↦ by simpa [h] using congrArg Matrix.det hq
-  have := congrArg SignType.sign rel
-  rw [sign_mul, sign_mul, ← sign, mul_comm, mul_left_inj' (by simpa using ne 0)] at this
-  rw [← sign_eq_one_iff, sign_mul, ← this, ← sign_mul, sign_eq_one_iff]
+  rw [← sign_eq_one_iff, sign_mul, ← sign_det_eq_of_bijective cA bij eqA, ← sign_mul,
+    sign_eq_one_iff]
   exact mul_self_pos.mpr unit
 
 /-- If `D`, `T`, `A` is an exact sequence with `A` surjective, then `(u, v) ↦ T u + Aᵀ v` is

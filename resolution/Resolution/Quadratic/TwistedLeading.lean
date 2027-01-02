@@ -62,7 +62,7 @@ theorem hasDerivAt_normalLine {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ
     {Y : ℝ × Coord 3 → G} {θ : ℝ} (h : SmoothNear Y (θ, 0)) (η : Coord 3) :
     HasDerivAt (fun t : ℝ ↦ Y (θ, t • η)) (fderiv ℝ Y (θ, 0) (0, η)) 0 := by
   simpa [HasLineDerivAt] using
-    (h.contDiffAt.differentiableAt (by simp)).hasFDerivAt.hasLineDerivAt (0, η)
+    h.differentiableAt.hasFDerivAt.hasLineDerivAt (0, η)
 
 /-- A property of the points near a point of the zero section holds on a segment of every line in
 the normal space. -/

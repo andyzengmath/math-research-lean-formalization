@@ -1,6 +1,6 @@
 module
 
-public import Resolution.Algebra.FreeResolution
+public import Resolution.Projective
 public import Resolution.Quadratic.Foliation
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 

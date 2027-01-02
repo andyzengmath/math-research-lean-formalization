@@ -49,7 +49,7 @@ variable {X Y ι : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCo
 /-- Hadamard's lemma in several distinguished variables with parameters: a smooth function is equal
 to its restriction to the set where these variables vanish, plus a combination of the variables with
 smooth coefficients. -/
-private theorem exists_smooth_sum {N : (ι → ℝ) × Y → ℝ} (hN : ContDiff ℝ ∞ N) :
+theorem exists_smooth_sum {N : (ι → ℝ) × Y → ℝ} (hN : ContDiff ℝ ∞ N) :
     ∃ M : ι → (ι → ℝ) × Y → ℝ, (∀ l, ContDiff ℝ ∞ (M l)) ∧
       ∀ y w, N (y, w) = N (0, w) + ∑ l, y l * M l (y, w) := by
   classical
@@ -149,7 +149,7 @@ private theorem exists_retraction [FiniteDimensional ℝ X] {x : ι → X → �
   have hφ : SmoothNear φ p := (SmoothNear.pi_iff.mpr hx).prodMk (.of_contDiff L.contDiff)
   have he : HasFDerivAt φ (e : X →L[ℝ] (ι → ℝ) × T.ker) p := by
     have h1 : HasFDerivAt (fun q l ↦ x l q) T p :=
-      hasFDerivAt_pi.mpr fun l ↦ ((hx l).contDiffAt.differentiableAt (by simp)).hasFDerivAt
+      hasFDerivAt_pi.mpr fun l ↦ (hx l).differentiableAt.hasFDerivAt
     exact h1.prodMk L.hasFDerivAt
   obtain ⟨ψ, hψ, left, right⟩ := exists_smooth_inverse hφ he
   -- in the coordinates `φ` the retraction sets the values of the functions `x l` to zero
@@ -205,7 +205,7 @@ this point differ by a combination of the differentials of the `xₗ`. -/
 private theorem fderiv_eq_add_sum (zero : ∀ l, x l p = 0) :
     fderiv ℝ u p = fderiv ℝ v p + ∑ l, H l p • fderiv ℝ (x l) p := by
   have der {f : X → ℝ} (hf : SmoothNear f p) : HasFDerivAt f (fderiv ℝ f p) p :=
-    (hf.contDiffAt.differentiableAt (by simp)).hasFDerivAt
+    hf.differentiableAt.hasFDerivAt
   have sum := (der hv).add
     (HasFDerivAt.fun_sum (u := Finset.univ) fun l _ ↦ (der (hx l)).mul (der (hH l)))
   rw [(sum.congr_of_eventuallyEq eq).fderiv]

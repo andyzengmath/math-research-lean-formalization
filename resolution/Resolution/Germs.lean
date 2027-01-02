@@ -123,6 +123,17 @@ theorem map_fibre_shrink (le : V' ≤ V) (s : V') (A : Matrix (Fin m) (Fin n) (P
   ext1 a b
   simp
 
+/-- Restriction to smaller parameter sets is transitive. -/
+theorem shrink_shrink {V'' : Opens E} (le : V' ≤ V) (le' : V'' ≤ V') (P : Poly V c) :
+    shrink le' (shrink le P) = shrink (le'.trans le) P :=
+  fibre_ext fun s ↦ by rw [fibre_shrink, fibre_shrink, fibre_shrink]
+
+/-- Restriction to smaller parameter sets is transitive, for matrices. -/
+theorem map_shrink_shrink {V'' : Opens E} (le : V' ≤ V) (le' : V'' ≤ V')
+    (A : Matrix (Fin m) (Fin n) (Poly V c)) :
+    (A.map (shrink le)).map (shrink le') = A.map (shrink (le'.trans le)) :=
+  Matrix.ext fun a b ↦ shrink_shrink le le' (A a b)
+
 /-- The matrix-valued function on the tube defined by a polynomial matrix. -/
 def valueMatrix (A : Matrix (Fin m) (Fin n) (Poly V c)) (x : E × Coord c) :
     Matrix (Fin m) (Fin n) ℝ :=

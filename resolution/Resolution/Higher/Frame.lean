@@ -389,8 +389,8 @@ private theorem frame_fderiv_value (a : Fin (e + c)) (P : Poly V c) {x : E × Co
 private theorem frame_fderiv_sum (u v : Fin (e + c) → Poly V c) {x : E × Coord c} (hx : x.1 ∈ V) :
     fderiv ℝ (fun z ↦ ∑ a, value (v a) z • frame β a) x (∑ b, value (u b) x • frame β b) =
       ∑ a, (∑ b, value (u b) x * value (polyFrame V c β b (v a)) x) • frame β a := by
-  have h (a : Fin (e + c)) := ((smoothNear_value (v a) ⟨x.1, hx⟩ x.2).contDiffAt.differentiableAt
-    (by simp)).hasFDerivAt.smul_const (frame β a)
+  have h (a : Fin (e + c)) := (smoothNear_value (v a) ⟨x.1, hx⟩
+    x.2).differentiableAt.hasFDerivAt.smul_const (frame β a)
   rw [(HasFDerivAt.fun_sum fun a _ ↦ h a).fderiv, _root_.sum_apply]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [ContinuousLinearMap.smulRight_apply, map_sum]

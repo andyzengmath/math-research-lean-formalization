@@ -26,18 +26,26 @@ namespace Resolution
 
 section Germs
 
-variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {U : Opens X}
+variable {X F : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [Zero F] {U : Opens X}
 
 open scoped Classical in
-/-- The extension by zero of a function on the open set `U`. -/
-def extend (f : U → ℝ) (x : X) : ℝ := if h : x ∈ U then f ⟨x, h⟩ else 0
+/-- The extension by zero of a function on the open set `U`. Its values can be in any type with a
+zero element, for example real numbers or covectors. -/
+def extend (f : U → F) (x : X) : F := if h : x ∈ U then f ⟨x, h⟩ else 0
 
 omit [NormedSpace ℝ X] in
-theorem extend_of_mem (f : U → ℝ) {x : X} (h : x ∈ U) : extend f x = f ⟨x, h⟩ :=
+theorem extend_of_mem (f : U → F) {x : X} (h : x ∈ U) : extend f x = f ⟨x, h⟩ :=
   dite_eq_left h
 
 omit [NormedSpace ℝ X] in
-@[simp] theorem extend_coe (f : U → ℝ) (x : U) : extend f x = f x := extend_of_mem f x.2
+@[simp] theorem extend_coe (f : U → F) (x : U) : extend f x = f x := extend_of_mem f x.2
+
+omit [NormedSpace ℝ X] in
+/-- Near a point of `U`, the extension by zero agrees with every other extension. -/
+theorem extend_eventuallyEq {f : U → F} {g : X → F} (h : ∀ x : U, g x = f x) (p : U) :
+    extend f =ᶠ[𝓝 (p : X)] g := by
+  filter_upwards [U.isOpen.mem_nhds p.2] with x hx
+  exact (extend_of_mem f hx).trans (h ⟨x, hx⟩).symm
 
 theorem contDiffOn_extend (f : smoothOn U) : ContDiffOn ℝ ∞ (extend f.1) U := by
   obtain ⟨g, hg, e⟩ := f.2

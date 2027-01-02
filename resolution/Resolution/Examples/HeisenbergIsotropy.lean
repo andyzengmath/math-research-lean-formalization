@@ -11,9 +11,10 @@ Consider the forms `x² + a(s) y²` on `ℝ³`, where the smooth function `a` va
 `(0, (0, 0, z₀))` (Proposition 9.6 of the paper). Its isotropy at these points is the Heisenberg
 algebra, of dimension three. For `s < 0`, where `a` is the zero germ, the isotropy at the points
 with `x = 0` is abelian of dimension two, and so is the isotropy of the module that is obtained by
-the restriction of the family to `s = 0`. On the other hand, the cotangent Lie algebra of the
-Poisson structure at the origin of the fibre at `s` is `e(2)` if `a(s) > 0`, and the Heisenberg
-algebra if `a(s) = 0`. So these three notions of isotropy have to be distinguished.
+the restriction of the family to `s = 0`. On the other hand, the isotropy of the cotangent Lie
+algebroid of the fibre over `s` at its origin is `e(2)` if `a(s) > 0`, and the Heisenberg algebra if
+`a(s) = 0` (`degenerateForm_fibre_cotangentIsotropy`). So these three notions of isotropy have to be
+distinguished.
 
 The coordinates `x`, `y`, `z` are the variables with the numbers `0`, `1`, `2`.
 -/
@@ -56,10 +57,10 @@ theorem lieBracket_quadraticField_degenerateForm (a : smoothOn V) (s : V) (y : C
   simp only [lieBracket_quadraticField (isSymm_degenerateForm a)]
   simp [degenerateForm]
 
-/-! ### The cotangent Lie algebra at the origin of a fibre -/
+/-! ### The linear part of the Poisson bracket at the origin of a fibre -/
 
-/-- **The cotangent isotropy.** The differential of `{g, h}` at `(s, 0)` is given by the bracket of
-the Lie algebra with the basis `u₁`, `u₂`, `u₃` and the brackets `[u₂, u₃] = u₁`,
+/-- **The linear part of the bracket.** The differential of `{g, h}` at `(s, 0)` is given by the
+bracket of the Lie algebra with the basis `u₁`, `u₂`, `u₃` and the brackets `[u₂, u₃] = u₁`,
 `[u₃, u₁] = a(s) u₂` and `[u₁, u₂] = 0`, evaluated at the vertical gradients of `g` and `h`. -/
 theorem fderiv_poissonBracket_degenerateForm (a : smoothOn V) {s : V} {g h : E × Coord 3 → ℝ}
     (hg : SmoothNear g ((s : E), 0)) (hh : SmoothNear h ((s : E), 0)) (v : E × Coord 3) :
@@ -73,9 +74,9 @@ theorem fderiv_poissonBracket_degenerateForm (a : smoothOn V) {s : V} {g h : E �
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- The Lie algebra of `fderiv_poissonBracket_degenerateForm`, that is the cotangent Lie algebra at
-the origin of the fibre at `s`, is `e(2)` if `a(s) > 0` and the Heisenberg algebra if
-`a(s) = 0`. -/
+/-- The Lie algebra of `fderiv_poissonBracket_degenerateForm` is `e(2)` if `a(s) > 0` and the
+Heisenberg algebra if `a(s) = 0`. It is the isotropy of the cotangent Lie algebroid of the fibre
+over `s` at its origin (`degenerateForm_fibre_cotangentIsotropy`). -/
 theorem degenerateForm_cotangent (a : smoothOn V) (s : V) :
     (0 < a.1 s → Nonempty (ScaledCross ![1, a.1 s, 0] ≃ₗ⁅ℝ⁆ planeMotions)) ∧
       (a.1 s = 0 → Nonempty (ScaledCross ![1, a.1 s, 0] ≃ₗ⁅ℝ⁆ heisenberg)) := by

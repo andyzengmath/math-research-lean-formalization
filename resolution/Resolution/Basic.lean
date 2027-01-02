@@ -63,6 +63,9 @@ namespace SmoothNear
 
 theorem contDiffAt (h : SmoothNear f p) : ContDiffAt ℝ ∞ f p := h.self_of_nhds
 
+theorem differentiableAt (h : SmoothNear f p) : DifferentiableAt ℝ f p :=
+  h.contDiffAt.differentiableAt (by simp)
+
 theorem of_contDiff (h : ContDiff ℝ ∞ f) : SmoothNear f p :=
   .of_forall fun _ ↦ h.contDiffAt
 
@@ -131,10 +134,17 @@ theorem prodMk {h : X → G} (hf : SmoothNear f p) (hh : SmoothNear h p) :
     SmoothNear (fun x ↦ (f x, h x)) p := by
   filter_upwards [hf, hh] with x a b using a.prodMk b
 
+theorem clm_apply {S : X → F →L[ℝ] G} {v : X → F} (hS : SmoothNear S p) (hv : SmoothNear v p) :
+    SmoothNear (fun x ↦ S x (v x)) p := by
+  filter_upwards [hS, hv] with x a b using ContDiffAt.clm_apply a b
+
 /-- The derivative of a smooth function along a smooth vector field is smooth. -/
 theorem fderiv_apply {v : X → X} (hf : SmoothNear f p) (hv : SmoothNear v p) :
     SmoothNear (fun x ↦ fderiv ℝ f x (v x)) p := by
   filter_upwards [hf, hv] with x a b using (a.fderiv_right (m := ∞) (by simp)).clm_apply b
+
+protected theorem fderiv (hf : SmoothNear f p) : SmoothNear (fderiv ℝ f) p := by
+  filter_upwards [hf] with x a using a.fderiv_right (m := ∞) (by simp)
 
 end SmoothNear
 
@@ -241,6 +251,14 @@ def restrict (le : V' ≤ V) : smoothOn V →ₐ[ℝ] smoothOn V' where
 @[simp] theorem restrict_apply (le : V' ≤ V) (f : smoothOn V) (x : V') :
     (restrict le f).1 x = f.1 ⟨x, le x.2⟩ := rfl
 
+/-- A smooth function without zeros is invertible in the ring of smooth functions. -/
+theorem isUnit_smoothOn {f : smoothOn V} (h : ∀ s : V, f.1 s ≠ 0) : IsUnit f := by
+  obtain ⟨g, hg, e⟩ := f.2
+  have ne : ∀ x ∈ V, g x ≠ 0 := fun x hx ↦ by simpa only [← e] using h ⟨x, hx⟩
+  let inverse : smoothOn V := ⟨fun s ↦ (f.1 s)⁻¹, fun x ↦ (g x)⁻¹, hg.inv ne,
+    fun s ↦ congrArg (·⁻¹) (e s)⟩
+  exact .of_mul_eq_one inverse (Subtype.ext (funext fun s ↦ mul_inv_cancel₀ (h s)))
+
 /-- The fibre at `s` of a polynomial with smooth coefficients. -/
 def fibre (s : V) : Poly V c →+* MvPolynomial (Fin c) ℝ :=
   MvPolynomial.map (evalAt s : smoothOn V →+* ℝ)
@@ -290,6 +308,15 @@ theorem fderiv_coordinate (i : Fin c) (x v : E × Coord c) :
 omit [NormedSpace ℝ E] in
 theorem isOpen_tube (V : Opens E) (c : ℕ) : IsOpen {x : E × Coord c | x.1 ∈ V} :=
   V.isOpen.preimage continuous_fst
+
+omit [NormedSpace ℝ E] in
+/-- A property that holds near the point `(s₀, 0)` holds on a tube around this point. -/
+theorem exists_tube_of_eventually {s₀ : E} {p : E × Coord c → Prop}
+    (h : ∀ᶠ x in 𝓝 (s₀, (0 : Coord c)), p x) :
+    ∃ (V : Opens E) (ε : ℝ), s₀ ∈ V ∧ 0 < ε ∧ ∀ x ∈ (V : Set E) ×ˢ Metric.ball 0 ε, p x := by
+  obtain ⟨V, W, oV, hs, oW, h0, sub⟩ := mem_nhds_prod_iff'.mp h
+  obtain ⟨ε, pos, ball⟩ := Metric.isOpen_iff.mp oW 0 h0
+  exact ⟨⟨V, oV⟩, ε, hs, pos, fun x hx ↦ sub ⟨hx.1, ball hx.2⟩⟩
 
 theorem contDiffOn_value (P : Poly V c) :
     ContDiffOn ℝ ∞ (value P) {x : E × Coord c | x.1 ∈ V} := by

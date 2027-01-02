@@ -12,7 +12,8 @@ public import Mathlib.RingTheory.Finiteness.Prod
 For smooth functions `P` and `Q`, monic along two directions and each constant in the direction of
 the other, every smooth relation `P α + Q β = 0` is a smooth multiple of `(-Q, P)`. For monic
 polynomials in two separate variables whose coefficients depend smoothly on a common parameter in an
-open set, this is Theorem A.1 of the paper.
+open subset of a vector space, this is Theorem A.1 of the paper over a chart. The theorem over a
+manifold is `separated_smooth_monics` in `Resolution/Monics/Manifold.lean`.
 -/
 
 @[expose] public section
@@ -251,16 +252,21 @@ theorem separatedMonics_monicFamily {p : Fin d → E → ℝ} {q : Fin e → E �
   constant_left x t := by simp
   constant_right x t := by simp
 
-/-- Multiplication by a monic family is injective on continuous functions on an open set. -/
-theorem eq_zero_of_monicFamily_mul {p : Fin d → E → ℝ} {W : Set (E × ℝ × ℝ)} (op : IsOpen W)
-    {w : E × ℝ × ℝ → ℝ} (hw : ContinuousOn w W)
+/-- Multiplication by a family of monic polynomials in the first of two variables is injective on
+the continuous functions on an open subset of `E × ℝ × ℝ`. The parameter space `E` is an arbitrary
+topological space, and the coefficients of the family need not be continuous. -/
+theorem eq_zero_of_monicFamily_mul {E : Type} [TopologicalSpace E] {p : Fin d → E → ℝ}
+    {W : Set (E × ℝ × ℝ)} (op : IsOpen W) {w : E × ℝ × ℝ → ℝ} (hw : ContinuousOn w W)
     (h : ∀ x ∈ W, monicFamily p x.1 x.2.1 * w x = 0) : ∀ x ∈ W, w x = 0 := by
-  intro x hx
-  have monic : MonicAlong ((0, 1, 0) : E × ℝ × ℝ) d fun x ↦ monicFamily p x.1 x.2.1 :=
-    monicAlong_monicFamily (by simp) (by simp) p
-  refine tendsto_nhds_unique_of_frequently_eq (hw.continuousAt (op.mem_nhds hx))
-    tendsto_const_nhds (((monic.frequently x).and_eventually (op.eventually_mem hx)).mono ?_)
-  exact fun z hz ↦ (mul_eq_zero.mp (h z hz.2)).resolve_left hz.1
+  rintro ⟨b, y⟩ hx
+  -- over a fixed parameter `b` the polynomial is monic along the lines in the first variable
+  have plane : Continuous (Prod.mk b : ℝ × ℝ → E × ℝ × ℝ) := Continuous.prodMk_right b
+  have monic : MonicAlong ((1, 0) : ℝ × ℝ) d fun y ↦ monicFamily p b y.1 :=
+    monicAlong_monicFamily (π := fun _ ↦ b) (by simp) (by simp) p
+  refine tendsto_nhds_unique_of_frequently_eq
+    ((hw.continuousAt (op.mem_nhds hx)).tendsto.comp plane.continuousAt) tendsto_const_nhds
+    (((monic.frequently y).and_eventually ((op.preimage plane).eventually_mem hx)).mono ?_)
+  exact fun z hz ↦ (mul_eq_zero.mp (h (b, z) hz.2)).resolve_left hz.1
 
 variable [FiniteDimensional ℝ E]
 

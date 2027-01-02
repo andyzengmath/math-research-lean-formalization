@@ -247,8 +247,9 @@ theorem ιInv_contractLeft_basicWedge (B : FibreForm E F W) (u : Fin 2 → Cₛ^
   fin_cases i <;> rfl
 
 omit [FiniteDimensional ℝ E] [T2Space S] [IsManifold 𝓘(ℝ, E) ∞ S] in
-/-- The contraction of a combination of products of two smooth sections of `W` with `B(ξ, ·)`. -/
-private theorem ιInv_contractLeft_sum (B : FibreForm E F W) {ι : Type} (t : Finset ι)
+/-- The contraction of a combination of products `u ∧ v` of smooth sections of `W` with the covector
+`B(ξ, ·)` is the combination of the fields `B(ξ, u) v - B(ξ, v) u`. -/
+theorem ιInv_contractLeft_sum (B : FibreForm E F W) {ι : Type} (t : Finset ι)
     (f : ι → TotalFunction E F W) (u : ι → Fin 2 → Cₛ^∞⟮𝓘(ℝ, E); F, W⟯) (x : TotalSpace F W) :
     ExteriorAlgebra.ιInv (contractLeft (B.form x.proj x.2 : W x.proj →ₗ[ℝ] ℝ)
       ((∑ i ∈ t, f i • basicWedge (k := 0) (u i) : exteriorSections E F W).1 x)) =

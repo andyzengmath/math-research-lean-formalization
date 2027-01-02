@@ -147,20 +147,18 @@ private theorem syzygies_exists_frame [DecidableEq n] {e : X → Matrix n n ℝ}
     (he.mul (.const _)).add (((SmoothMatrix.const 1).sub he).mul (.const _))
   have ne : (u p).det ≠ 0 := by simp [u, h₀.eq, h₀.one_sub.eq]
   refine ⟨r, fun x ↦ u x * K₀, fun x ↦ T₀ * (u x)⁻¹, su.mul (.const _),
-    (SmoothMatrix.const _).mul ?_, ?_⟩
-  · simp only [Matrix.inv_def, Ring.inverse_eq_inv]
-    exact .smul (su.det.inv ne) su.adjugate
-  · filter_upwards [idem, su.det.continuousAt.eventually_ne ne] with x hx hu
-    have comm : u x * e p = e x * u x := by
-      calc u x * e p = e x * (e p * e p) + (1 - e x) * ((1 - e p) * e p) := by
-            simp only [u, add_mul, mul_assoc]
-        _ = e x * e x * e p + e x * (1 - e x) * (1 - e p) := by
-            rw [h₀.eq, h₀.one_sub_mul_self, hx.eq, hx.mul_one_sub_self, mul_zero, zero_mul]
-        _ = e x * u x := by simp only [u, mul_add, mul_assoc]
-    constructor
-    · rw [Matrix.mul_assoc, ← Matrix.mul_assoc K₀, hK, ← Matrix.mul_assoc, comm,
-        Matrix.mul_nonsing_inv_cancel_right _ _ hu.isUnit]
-    · rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul_cancel_left _ _ hu.isUnit, hT]
+    (SmoothMatrix.const _).mul (su.inv ne), ?_⟩
+  filter_upwards [idem, su.det.continuousAt.eventually_ne ne] with x hx hu
+  have comm : u x * e p = e x * u x := by
+    calc u x * e p = e x * (e p * e p) + (1 - e x) * ((1 - e p) * e p) := by
+          simp only [u, add_mul, mul_assoc]
+      _ = e x * e x * e p + e x * (1 - e x) * (1 - e p) := by
+          rw [h₀.eq, h₀.one_sub_mul_self, hx.eq, hx.mul_one_sub_self, mul_zero, zero_mul]
+      _ = e x * u x := by simp only [u, mul_add, mul_assoc]
+  constructor
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc K₀, hK, ← Matrix.mul_assoc, comm,
+      Matrix.mul_nonsing_inv_cancel_right _ _ hu.isUnit]
+  · rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul_cancel_left _ _ hu.isUnit, hT]
 
 /-- If the matrix `S` is smooth near `p` and has a smooth right inverse `R`, then its kernels have a
 smooth frame near `p`: the columns of a matrix `K`. The coordinates with respect to this frame are

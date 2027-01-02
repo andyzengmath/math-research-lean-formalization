@@ -14,10 +14,11 @@ it is skew symmetric, and it satisfies the Leibniz rule and the Jacobi identity.
 the parameter and the quadratic form `B(ξ, ξ)` are Casimir functions, and the Hamiltonian fields
 generate the quadratic-orbit module of `B`.
 
-Let `B` be diagonal with the entries `b`. The cotangent Lie algebra at a point `(s, 0)` is the sum
-of `ℝ³` with the bracket `[u, v]ᵢ = bᵢ(s) (u × v)ᵢ` and of the covectors of the parameter space,
-which are central. The first summand alone is the isotropy of the module at every point `(s, y)`
-where `f` vanishes and where every smooth solution `c` of `c × f = 0` near this point vanishes.
+Let `B` be diagonal with the entries `b`. The isotropy of the cotangent Lie algebroid at a point
+`(s, 0)` is the sum of `ℝ³` with the bracket `[u, v]ᵢ = bᵢ(s) (u × v)ᵢ` and of the covectors of the
+parameter space, which are central (`exists_cotangentIsotropy_diagonal`). The first summand alone is
+the isotropy of the module at every point `(s, y)` where `f` vanishes and where every smooth
+solution `c` of `c × f = 0` near this point vanishes.
 Such a `c` is a relation between the Hamiltonian fields of the three coordinates.
 
 These are the general parts of Example 9.4 and of the remarks after Proposition 9.6 of the paper.
@@ -65,39 +66,8 @@ theorem poisson_jacobi (g h k : R) :
 
 end QuadraticData
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : Opens E} {n : ℕ}
-
-/-! ### The values of the fields -/
-
-/-- Where the covector `f = B ξ` is nonzero, the values of the fields `Xᵢⱼ` span its kernel in the
-space of the vertical vectors (Example 9.4). -/
-theorem mem_span_quadraticField_iff {B : Matrix (Fin n) (Fin n) (smoothOn V)} {x : E × Coord n}
-    {k : Fin n} (hk : value (gradient B k) x ≠ 0) (v : E × Coord n) :
-    v ∈ Submodule.span ℝ (Set.range fun a : Fin n × Fin n ↦ quadraticField B a.1 a.2 x) ↔
-      v.1 = 0 ∧ ∑ i, v.2 i * value (gradient B i) x = 0 := by
-  constructor
-  · intro h
-    induction h using Submodule.span_induction with
-    | mem v h =>
-      obtain ⟨a, rfl⟩ := h
-      refine ⟨rfl, ?_⟩
-      simp [quadraticField, sub_mul, Finset.sum_sub_distrib, Pi.single_apply]
-      ring
-    | zero => simp
-    | add v w _ _ hv hw =>
-      exact ⟨by simp [hv.1, hw.1], by simp [add_mul, Finset.sum_add_distrib, hv.2, hw.2]⟩
-    | smul t v _ hv => exact ⟨by simp [hv.1], by simp [mul_assoc, ← Finset.mul_sum, hv.2]⟩
-  · rintro ⟨h₁, h₂⟩
-    have eq : v = ∑ i, (v.2 i / value (gradient B k) x) • quadraticField B k i x := by
-      refine Prod.ext (by simp [quadraticField, Prod.fst_sum, h₁]) (_root_.funext fun j ↦ ?_)
-      have zero : ∑ i, v.2 i / value (gradient B k) x * value (gradient B i) x = 0 := by
-        simp_rw [div_mul_eq_mul_div, ← Finset.sum_div, h₂, zero_div]
-      simp [quadraticField, Prod.snd_sum, mul_sub, zero, hk, Pi.single_apply]
-    rw [eq]
-    exact Submodule.sum_mem _ fun i _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨(k, i), rfl⟩)
-
-variable {B : Matrix (Fin 3) (Fin 3) (smoothOn V)}
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : Opens E}
+  {B : Matrix (Fin 3) (Fin 3) (smoothOn V)}
 
 /-! ### The bracket of smooth functions -/
 
@@ -325,7 +295,7 @@ theorem lieBracket_hamiltonianField_diagonal (i j : Fin 3) (s : V) (y : Coord 3)
   fin_cases i <;> fin_cases j <;>
     simp [scaledCross, cross_apply, quadraticField, Prod.ext_iff] <;> module
 
-/-- **The cotangent Lie algebra at the origin of a fibre.** The differential of `{g, h}` at the
+/-- **The linear part of the bracket on the zero section.** The differential of `{g, h}` at the
 point `(s, 0)` is the scaled cross product of the vertical gradients of `g` and `h`. It does not
 depend on the derivatives in the parameter directions, and it vanishes in these directions: the
 covectors of the parameter space are a central summand. -/
@@ -339,7 +309,7 @@ theorem fderiv_poissonBracket_diagonal {s : V} {g h : E × Coord 3 → ℝ}
     value (C (b i)) x * crossProduct (verticalGradient g x) (verticalGradient h x) i
   have dq (i : Fin 3) : DifferentiableAt ℝ (q i) ((s : E), 0) :=
     ((smoothNear_value (C (b i)) s 0).mul
-      (poisson_smoothNear_cross hg hh i)).contDiffAt.differentiableAt (by simp)
+      (poisson_smoothNear_cross hg hh i)).differentiableAt
   have near : poissonBracket (Matrix.diagonal b) g h =ᶠ[𝓝 ((s : E), 0)]
       fun x ↦ ∑ i, x.2 i * q i x := by
     filter_upwards [(isOpen_tube V 3).mem_nhds s.2] with x hx

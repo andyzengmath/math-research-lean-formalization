@@ -1,12 +1,8 @@
 module
 
+public import Resolution.Algebra.FreeResolution
 public import Resolution.Germs
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.LinearAlgebra.TensorProduct.Pi
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
 # Consequences of exactness on germs
@@ -26,45 +22,6 @@ open scoped Matrix TensorProduct
 namespace Resolution
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : Opens E} {c l m n : ℕ}
-
-/-- Dimension shifting along `0 → im B → Rⁿ → im A → 0` for an exact pair of matrices `A`, `B`. -/
-private theorem hasProjectiveDimensionLT_range_succ {R : Type} [CommRing R]
-    {A : Matrix (Fin m) (Fin n) R} {B : Matrix (Fin n) (Fin l) R}
-    (ex : Function.Exact B.mulVec A.mulVec) {d : ℕ}
-    (h : CategoryTheory.HasProjectiveDimensionLT
-      (ModuleCat.of R (LinearMap.range B.mulVecLin)) d) :
-    CategoryTheory.HasProjectiveDimensionLT
-      (ModuleCat.of R (LinearMap.range A.mulVecLin)) (d + 1) := by
-  have ker : LinearMap.ker A.mulVecLin.rangeRestrict = LinearMap.range B.mulVecLin := by
-    rw [LinearMap.ker_rangeRestrict]
-    exact LinearMap.exact_iff.mp ex
-  rw [← ker] at h
-  have free : CategoryTheory.Projective (ModuleCat.of R (Fin n → R)) :=
-    ModuleCat.projective_of_categoryTheory_projective _
-  exact (LinearMap.shortExact_shortComplexKer
-    A.mulVecLin.surjective_rangeRestrict).hasProjectiveDimensionLT_X₃ d h inferInstance
-
-/-- The image of the first matrix of a finite exact sequence of free modules has projective
-dimension less than the length. -/
-theorem hasProjectiveDimensionLE_range {R : Type} [CommRing R] {rank : ℕ → ℕ}
-    (D : ∀ i, Matrix (Fin (rank i)) (Fin (rank (i + 1))) R)
-    (ex : ∀ i, Function.Exact (D (i + 1)).mulVec (D i).mulVec) {d : ℕ}
-    (hd : ∀ i, d + 1 < i → rank i = 0) :
-    CategoryTheory.HasProjectiveDimensionLE
-      (ModuleCat.of R (LinearMap.range (D 0).mulVecLin)) d := by
-  induction d generalizing rank with
-  | zero =>
-    refine hasProjectiveDimensionLT_range_succ (ex 0) ?_
-    have : IsEmpty (Fin (rank (0 + 1 + 1))) := by
-      rw [hd 2 (by lia)]
-      infer_instance
-    have : Subsingleton (LinearMap.range (D (0 + 1)).mulVecLin) := by
-      rw [LinearMap.range_eq_bot.mpr (Subsingleton.elim _ 0)]
-      infer_instance
-    exact (ModuleCat.isZero_of_subsingleton _).hasProjectiveDimensionLT_zero
-  | succ d ih =>
-    exact hasProjectiveDimensionLT_range_succ (ex 0)
-      (ih (fun i ↦ D (i + 1)) (fun i ↦ ex (i + 1)) fun i hi ↦ hd (i + 1) (by lia))
 
 theorem GradedComplex.projectiveDimensionLE (K : GradedComplex V c) {s : V} {y : Coord c}
     (ex : K.SmoothExact s y) {d : ℕ} (hd : K.length ≤ d + 1) :

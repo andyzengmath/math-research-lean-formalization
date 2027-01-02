@@ -38,7 +38,7 @@ variable {k R S : Type} [CommRing k] [CommRing R] [Algebra k R] [CommRing S] [Al
   {c m n : ℕ}
 
 /-- A weighted frame of derivations remains one if it is numbered in another way. -/
-private theorem main_isWeightedFrame {w : Fin n → ℤ} {w' : Fin m → ℤ}
+theorem IsWeightedFrame.comp_symm {w : Fin n → ℤ} {w' : Fin m → ℤ}
     {D : Fin n → Derivation k (MvPolynomial (Fin c) S) (MvPolynomial (Fin c) S)}
     (hD : IsWeightedFrame w D) (e₀ : Fin n ≃ Fin m) (weight : ∀ a, w' (e₀ a) = w a) :
     IsWeightedFrame w' (D ∘ e₀.symm) where
@@ -52,7 +52,7 @@ variable {F : FreeComplex R} {D : Fin n → Derivation k R R}
 
 /-- For a frame that is numbered by `e₀`, the coefficients of the anchor are given by the first
 matrix with its rows in the same numbering. -/
-private theorem main_anchor_comp (e₀ : Fin n ≃ Fin (F.rank 0)) (x : F.Total) :
+theorem FreeComplex.anchor_comp_symm (e₀ : Fin n ≃ Fin (F.rank 0)) (x : F.Total) :
     F.anchor (D ∘ e₀.symm) x = ∑ a, ((F.d 0).submatrix e₀ id *ᵥ x 0) a • D a := by
   rw [FreeComplex.anchor_apply]
   refine (Fintype.sum_equiv e₀ _ _ fun a ↦ ?_).symm
@@ -71,7 +71,8 @@ private theorem main_lie_mem_range (comm : ∀ a b, ⁅D a, D b⁆ = 0) (e₀ : 
   rintro _ ⟨x, rfl⟩ _ ⟨z, rfl⟩
   obtain ⟨y, hy⟩ := closed _ ⟨x 0, rfl⟩ _ ⟨z 0, rfl⟩
   refine ⟨Pi.single 0 y, ?_⟩
-  rw [main_anchor_comp, main_anchor_comp, main_anchor_comp, lie_sum_smul comm, Pi.single_eq_same]
+  rw [FreeComplex.anchor_comp_symm, FreeComplex.anchor_comp_symm, FreeComplex.anchor_comp_symm,
+    lie_sum_smul comm, Pi.single_eq_same]
   exact Finset.sum_congr rfl fun a _ ↦ congrArg (· • D a) (congrFun hy a)
 
 end Numbering
@@ -125,7 +126,7 @@ theorem exists_homogeneous_structure (β : Module.Basis (Fin e) ℝ E) (K : Grad
               K.free.Extends (toSmooth hU) S S' := by
   have := β.finiteDimensional_of_finite
   have hP : IsWeightedFrame (frameWeight e c) (polyFrame V c β) := isWeightedFrame_polyFrame β
-  have hD := main_isWeightedFrame hP e₀ weight
+  have hD := hP.comp_symm e₀ weight
   have hA : Homogeneous (frameWeight e c) (K.weight 1) ((K.d 0).submatrix e₀ id) :=
     fun a b l h ↦ weight a ▸ K.homogeneous 0 (e₀ a) b l h
   have closed := main_lie_mem_range (F := K.free) hP.comm e₀
